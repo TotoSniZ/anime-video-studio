@@ -6,6 +6,7 @@ import sys
 import tempfile
 import threading
 import unittest
+import unittest.mock
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -13,7 +14,7 @@ FOLDER = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
 os.environ["STUDIO_SIMULATE"] = os.environ["STUDIO_FAST"] = "1"
 
 import tests                                                       # noqa: E402,F401  (real projects stay out of reach)
-from studio import ais, fetch, making                               # noqa: E402
+from studio import ais, costs, fetch, making                        # noqa: E402
 from studio.actions import Actions                                  # noqa: E402
 from studio.config import Problem                                   # noqa: E402
 from studio.installs import Installs                                # noqa: E402
@@ -29,6 +30,7 @@ class Sharing(unittest.IsolatedAsyncioTestCase):
             pass
         ais.change_settings(ais={}, video_mode=None)
         ais.save_key("fal", "")
+        costs.SEEN.clear()
         self.projects = Projects()
         self.queue = Queue(self.projects, notify, Path(tempfile.mkdtemp(dir=FOLDER.name)) / "jobs.db")
         self.loop = asyncio.create_task(self.queue.loop())
@@ -136,6 +138,50 @@ class Sharing(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(Problem) as refused:
             making.approve(p, self.queue, quote["id"])
         self.assertEqual(refused.exception.code, "quote_changed")
+
+
+    async def test_estimate_then_planned_and_real(self):
+        p, projects = self.p, self.projects
+        found = costs.costs(p, projects)
+        self.assertEqual(found["modes"]["local"], {"low": 0, "usual": 0, "high": 0, "paid_shots": 0})
+        one = {"low": 3 * 0.066 + 3 * 0.246, "usual": 3 * 1.7 * 0.066 + 3 * 0.246, "high": 3 * 5 * 0.066 + 3 * 0.246}    # 3 s at least
+        for name, price in one.items():
+            self.assertAlmostEqual(found["modes"]["auto"][name], price, delta=0.006)
+            self.assertAlmostEqual(found["modes"]["paid"][name], 3 * price, delta=0.006)
+        self.assertEqual((found["mode"], found["planned"], found["real"]), ("auto", {k: v for k, v in found["modes"]["auto"].items() if k != "paid_shots"}, 0))
+        ais.change_settings(ais={"video_paid": ONLINE})                      # without a key, the estimate is already useful
+        self.assertGreater(costs.costs(p, projects)["modes"]["auto"]["usual"], 1)
+        self.assertEqual(costs.costs(p, projects)["planned"]["usual"], 0)    # but today everything would be free
+        ais.change_settings(ais={})
+        making.create(p, self.queue, ["image:1", "image:2", "image:3", "music", "animatic"])
+        await self.calm()
+        p.validate(["style", "image:1", "image:2", "image:3", "music", "animatic"])
+        for _ in range(3):                                                  # two failed tries, then the good one
+            making.approve(p, self.queue, making.create(p, self.queue, ["clip:2"])["quote"]["id"])
+            await self.calm()
+        p.validate(["clip:2"])
+        p.write("shot:2", {"duration_s": 4})                                # the first forecast stays, to compare honestly
+        shot = costs.costs(p, projects)["shots"][1]
+        self.assertEqual((shot["tries"], shot["real"], shot["lost"]), (3, 0.594, 0.396))
+        self.assertAlmostEqual(shot["planned"]["usual"], one["usual"], places=3)
+
+    async def test_own_numbers_after_enough_shots(self):
+        p = self.p
+        for _ in range(9):
+            p.write("shot:new", {"duration_s": 1, "difficulty": 3})
+        for number in p.shots():
+            p.add_version(f"clip:{number}", ai=PAID)
+            p.elements[f"clip:{number}"]["validated"] = "v1"
+            p.state["ledger"] += [{"element": f"clip:{number}", "amount": 0.2, "simulated": True, "at": 0}] * (2 if number % 2 else 4)
+        costs.SEEN.clear()
+        with unittest.mock.patch.object(self.projects, "all", lambda: [{"id": p.id}]):
+            learned = costs.learn(self.projects)
+        self.assertTrue(learned["own"])
+        self.assertEqual(learned[3], {"low": 1, "usual": 3.2, "high": 4})
+        self.assertEqual(learned[1]["usual"], 3)                            # too few simple shots: the general number
+        costs.SEEN.clear()
+        with unittest.mock.patch.object(self.projects, "all", lambda: []):
+            self.assertEqual(costs.learn(self.projects)[3], costs.TRIES)
 
 
 class Install(unittest.IsolatedAsyncioTestCase):

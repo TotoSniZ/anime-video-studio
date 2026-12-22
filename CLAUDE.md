@@ -34,7 +34,7 @@ sentence and offer an original one with the same spirit.
 
 - `studio/launch.py` starts everything. `server.py`: local web server. `project.py`: elements, versions, links, states.
   `making.py`: how each element is made, and the money check. `jobs.py`: task queue. `actions.py`: what the page and Claude may do.
-  `corrections.py`: remarks. `media.py`: FFmpeg. `speech.py`: dictation and commands. `bridge_mcp.py`: the only link with Claude Code,
+  `corrections.py`: remarks. `costs.py`: estimates, never blocking. `media.py`: FFmpeg. `speech.py`: dictation and commands. `bridge_mcp.py`: the only link with Claude Code,
   can be replaced alone. `assistant.py`: what Claude receives. `web/`: the page, without any build step.
 - An AI = one card in `ai/` + one connector in `studio/connectors/`. Its name never appears anywhere else. See `ADD-AN-AI.md`.
 - Steps and links: `templates/*.json`, copied in each project as `my-workflow.json`. File formats: `FORMAT.md`.

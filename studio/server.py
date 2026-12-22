@@ -140,7 +140,7 @@ def create_app(studio):
         result = {"version": studio.version, "claude": studio.claude_state(), "messages": studio.store.recent(name),
                   "queue": studio.queue.view(), "installs": studio.installs.view(),
                   "settings": {"language": chosen.get("language"), "pause_back_s": chosen.get("pause_back_s", 0.8),
-                               "welcomed": bool(chosen.get("welcomed"))}}
+                               "welcomed": bool(chosen.get("welcomed")), "usd_per_euro": ais.usd_per_euro()}}
         if name:
             project = studio.projects.get(name)
             result["project"] = view(project, studio.queue)
@@ -301,6 +301,8 @@ def create_app(studio):
             ais.change_settings(language=data["language"])
         if "pause_back_s" in data:
             ais.change_settings(pause_back_s=min(max(float(data["pause_back_s"]), 0), 5))
+        if "usd_per_euro" in data:
+            ais.change_settings(usd_per_euro=min(max(float(data["usd_per_euro"]), 0), 100))
         if data.get("welcomed"):
             ais.change_settings(welcomed=True)
         if data.get("install"):

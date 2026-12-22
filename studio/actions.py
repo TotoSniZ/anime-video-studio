@@ -9,7 +9,7 @@ import subprocess
 import sys
 import time
 
-from . import ais, corrections, making, media
+from . import ais, corrections, costs, making, media
 from .config import Problem
 from .project import SIZES, kind_of
 
@@ -287,6 +287,7 @@ def view(project, queue):
     return {**project.summary(), "progress": project.progress(), "phases": project.steps(), "elements": elements,
             "shots": project.shots(), "timeline": project.timeline(), "corrections": project.corrections,
             "finish": project.state["finish"], "voice_language": project.state["voice_language"],
+            "costs": costs.costs(project, queue.projects),
             "video_ais": {n: {**making.video_choice(project, n), "own": project.state.get("video_ai", {}).get(str(n))} for n in project.shots()},
             "reserved": round(queue.reserved(project.id), 4),
             "pretend": round(sum(x["amount"] for x in project.state["ledger"] if x["simulated"]), 4),

@@ -2,7 +2,7 @@
 import json
 import re
 
-from . import ais, making
+from . import ais, costs, making
 from .actions import view
 from .config import GUIDES, Problem
 from .project import kind_of
@@ -69,7 +69,7 @@ async def use(name, args, projects, queue, actions):
         if not element:
             return {**overview(project, queue), "finish": project.state["finish"], "steps": [
                 {"id": s["id"], "elements": s["elements"], "done": s["done"]} for p in project.steps() for s in p["steps"]],
-                "ais": {task: chosen(task) for task in ais.TASKS}, "clips": clips(project),
+                "ais": {task: chosen(task) for task in ais.TASKS}, "clips": clips(project), "cost_estimate": estimate(project, queue),
                 "questions": [{"id": q["id"], "question": q.get(project.state["language"], q["en"]),
                                "answers": q["answers"].get(project.state["language"], q["answers"]["en"])}
                               for q in project.template["questions"]]}, []
@@ -87,6 +87,12 @@ async def use(name, args, projects, queue, actions):
         raise Problem("action_unknown", action=name)
     arguments = {k: v for k, v in args.items() if k != "project" and v is not None}
     return actions.run(name, project.id, arguments, by="claude"), []
+
+
+def estimate(project, queue):
+    found = costs.costs(project, queue.projects)
+    return {"note": "Only an indication, it may be wrong. Say so. USD.", "whole_film": found["modes"], "present_mode": found["mode"],
+            "planned": found["planned"], "real": found["real"], "lost_in_failed_tries": found["lost"]}
 
 
 def clips(project):

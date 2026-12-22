@@ -1,4 +1,5 @@
 // « Tools and budget »: one AI for each need, access keys, budget, language.
+import { comparison, estimate } from "./costs.js";
 import { app, confirmBox, h, money, post, redraw, t, toast } from "./core.js";
 
 const named = (value) => value[app.language] ?? value.en ?? value;
@@ -57,7 +58,7 @@ export async function toolsScreen(container, projectId) {
   const local = (name, tool, state) => h("div.ai", h("span"), h("div", h("strong", t(name)), h("p.quiet.small", `${tool}, ${t("on_pc")}, ${t("free")}`)), state);
   const ready = h("span.good.small", t("ready"));
 
-  redraw(container, h("h2", t("an_ai_each")),
+  redraw(container, project?.shots.length ? [h("h2", t("cost_film", { title: project.title })), estimate(project), comparison(project)] : null, h("h2", t("an_ai_each")),
     ["image", "video", "voice", "music"].map((task) => (task === "video" ? video()
       : h("section.panel", h("h3", t(`task_${task}`)), known.ais.filter((ai) => ai.tasks.includes(task)).map((ai) => choice(task, ai))))),
     h("section.panel", local("task_dictation", "Whisper", known.dictation.ready ? ready : install("dictation")),
@@ -65,7 +66,7 @@ export async function toolsScreen(container, projectId) {
     Object.entries(known.keys).map(keyPanel),
     h("section.panel.stack", project ? number(`${t("budget_project")} (${project.title}, ${t("spent")} ${money(project.spent)})`, project.budget.max,
       (value) => post(`/api/projects/${projectId}/do/project_settings`, { budget: value })) : null,
-    number(t("budget_max"), known.budget, (value) => change({ budget: value })), h("p.quiet.small", t("budget_note"))),
+    number(t("budget_max"), known.budget, (value) => change({ budget: value })), number(t("euro_rate"), app.data.settings.usd_per_euro, (value) => change({ usd_per_euro: value })), h("p.quiet.small", t("euro_note")), h("p.quiet.small", t("budget_note"))),
     h("section.panel.stack", h("label", h("span", t("language")), h("select", { onchange: (event) => change({ language: event.target.value }) },
       [["fr", "Français"], ["en", "English"]].map(([id, name]) => h("option", { value: id, selected: id === app.language }, name)))),
     number(t("pause_back"), app.data.settings.pause_back_s, (value) => change({ pause_back_s: value }))),

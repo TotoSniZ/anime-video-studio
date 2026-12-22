@@ -5,4 +5,5 @@
 - `framing`, `action`: precise and visual. `camera`: fixed, slow zoom, tracking... `difficulty`, always given, decides which AI animates the shot:
   1 almost still (look, wind, slow camera), 2 one clear gesture or a walk, 3 fight, contact between characters, fast or acrobatic movement,
   crowd, hands or weapon in close-up. Do not put 3 out of caution: these shots may be paid.
+- When the shots are written, give the estimate in one sentence (`look` > `cost_estimate`): usual cost, low and high. It is only an indication, say it.
 - `prompt`: a description of the picture in English. If the image AI has `prompt_style` "tags", write short English tags separated by commas. `motion_prompt`: the movement, in English.

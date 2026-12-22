@@ -85,7 +85,7 @@ The list is in the order of the film. `prompt` and `motion_prompt` are optional:
 
 ## `state.json`
 
-For each element: its `versions` (`id`, date, `file` or `text`, `ai`, and `inputs`: the exact versions it was made from), the `current` one and the `validated` one. An element must be made again when one of its `inputs` is no longer the current one. `video_ai` holds the AI chosen for some shots only (`{"3": "wan-2.2"}`); the other shots follow the settings. `ledger` lists each payment with the announced and the real price.
+For each element: its `versions` (`id`, date, `file` or `text`, `ai`, and `inputs`: the exact versions it was made from), the `current` one and the `validated` one. An element must be made again when one of its `inputs` is no longer the current one. `video_ai` holds the AI chosen for some shots only (`{"3": "wan-2.2"}`); the other shots follow the settings. `forecast` keeps the estimate made before the first payment of each shot. `ledger` lists each payment with the announced and the real price.
 
 ## The card of an AI: `ai/<id>.json`
 

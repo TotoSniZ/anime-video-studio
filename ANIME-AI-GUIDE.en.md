@@ -144,6 +144,7 @@ Command to install and start, in the downloaded folder. Double-clicking `start.b
 | Images on the PC | Creates, compares, retouches | ComfyUI | Tested |
 | Online images and video | Accepts the price shown | fal.ai, Kling | Tested without spending, with a pretend service |
 | Voices | Listens and corrects | Windows voices; VoxCPM2 | Windows tested, VoxCPM2 prepared |
+| Estimated cost of the film | Reads the low, usual and high costs, then compares planned and real, in dollars and euros | Calculation from the shots, the prices and the failed tries | Tested with the simulator |
 | Sharing of the shots | Chooses automatic, all free or all paid; can change the AI of a single shot | Demanding shots to the paid AI, the others to the free AI | Tested with the simulator |
 | Music and video on the PC | Listens, watches and corrects | ACE-Step, Wan | Prepared, not tested |
 | Draw | Traces the right pose, with tracing paper | Image AI, then video AI | Planned for later |

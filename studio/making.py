@@ -5,7 +5,7 @@ import shutil
 import time
 from pathlib import Path
 
-from . import ais, media
+from . import ais, costs, media
 from .config import Problem
 from .project import kind_of
 
@@ -34,12 +34,12 @@ def demand(project, number):
         return 2 if len(shot.get("characters") or []) > 1 else 1
 
 
-def video_choice(project, number):
-    """The AI that will make the clip of this shot, and why."""
+def video_choice(project, number, mode=None, ready=False):
+    """The AI that will make the clip of this shot, and why. `mode`, `ready`: to imagine other settings."""
     known = ais.cards()
     level, own = demand(project, number), known.get(project.state.get("video_ai", {}).get(str(number)))
     local, paid = ais.video_pair(known)
-    mode, reason = ais.video_mode(known), None
+    mode, reason = mode or ais.video_mode(known), None
     longest = (local.get("duration_s") or [0, 3600])[1]
     if own and "video" in own["tasks"]:
         card, reason = own, "own"
@@ -49,7 +49,7 @@ def video_choice(project, number):
         card, reason = local, "all_local"
     else:
         hard = "long" if project.shot(number).get("duration_s", 0) > longest else "hard" if level == 3 else None
-        if hard and ais.is_ready(paid):
+        if hard and (ready or ais.is_ready(paid)):
             card, reason = paid, hard
         else:
             card, reason = local, f"{hard}_not_ready" if hard else "simple"
@@ -227,6 +227,8 @@ def launch(project, queue, lines, options):
     jobs = []
     for line in lines:
         card = ais.cards().get(line["ai"]) if line["ai"] else None
+        if card and line["price"]:
+            costs.remember(project, line["element"], card, queue.projects)
         first = project.current(line["element"]) is None or bool(options.get("replace", line["count"] == 1))
         for number in range(line["count"]):
             jobs.append(queue.add(project, line["element"], card, {**options, "choose": first and number == 0},
@@ -285,9 +287,11 @@ async def make(project, element, ai, options, price, job):
         project.state["ledger"].append({"at": time.time(), "element": element, "ai": card["id"], "job": job.id,
                                         "amount": round(price if real is None else real, 4), "announced": price,
                                         "simulated": bool(card.get("simulated"))})
-    project.add_version(element, choose=options.get("choose", True), inputs=inputs, ai=card["id"], meta=meta,
+    version = project.add_version(element, choose=options.get("choose", True), inputs=inputs, ai=card["id"], meta=meta,
                         file=target.relative_to(project.folder).as_posix(),
                         **({"instruction": options["instruction"]} if options.get("instruction") else {}))
+    if price:
+        project.state["ledger"][-1]["version"] = version["id"]
 
 
 async def assemble(project, element, options, job):

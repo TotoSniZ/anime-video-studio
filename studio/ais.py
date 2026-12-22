@@ -62,6 +62,12 @@ def default_for(task, known):
     return next(c for c in free if c.get("simulated"))
 
 
+def usd_per_euro():
+    """Dollars for one euro, only to show amounts. 0: euros are not shown. European Central Bank, 22 December 2026."""
+    chosen = settings()
+    return chosen.get("usd_per_euro", 1.069 if chosen.get("language") != "en" else 0)
+
+
 def video_mode(known=None):
     saved = settings()
     if saved.get("video_mode") in MODES:

@@ -1,5 +1,5 @@
 // The page: where we are, the updates from the Studio, the home screen and the conversation.
-import { $, act, app, closeDialog, confirmBox, explain, h, icon, money, nameOf, pause, post, redraw, stepTitle, t, toast } from "./core.js";
+import { $, act, app, closeDialog, confirmBox, explain, h, icon, money, moneys, nameOf, pause, post, redraw, stepTitle, t, toast } from "./core.js";
 import { Microphone } from "./mic.js";
 import { jobsPanel, stepScreen } from "./steps.js";
 import { installLine, toolsScreen } from "./tools.js";
@@ -121,7 +121,7 @@ function approval(card) {
   const names = (card.elements ?? card.redo ?? []).map(nameOf).join(", ");
   return h("div.card", h("strong", t(card.kind === "spend" ? "card_spend" : "card_change")),
     card.kind === "change" ? h("p", nameOf(card.element), h("br"), h("span.quiet", t("back_redo"), " ", names)) : h("p", names),
-    card.price ? h("p", h("strong", money(card.price))) : null,
+    card.price ? h("p", h("strong", moneys(card.price))) : null,
     h("div.actions", h("button.accent.tiny", { onclick: () => act("answer_approval", { id: card.id, yes: true }) },
       card.kind === "spend" ? t("paid_launch", { price: money(card.price) }) : t("accept")),
     h("button.tiny", { onclick: () => act("answer_approval", { id: card.id, yes: false }) }, t("refuse"))));
@@ -210,7 +210,7 @@ function draw() {
   if (place.screen === "tools") {
     shell ??= install(h("header.top"), h("main.tools"));
     part("top", shell[0], [stateOf()], () => [back(), h("h1", t("tools_budget")), h("span.push"), claudeState()]);
-    const mark = JSON.stringify(Object.entries(data.installs).map(([name, one]) => [name, one.state, one.step]));
+    const mark = JSON.stringify(Object.entries(data.installs).map(([name, one]) => [name, one.state, one.step]).concat([[data.project?.costs, data.settings.usd_per_euro]]));
     if (drawn.tools !== mark) { drawn.tools = mark; toolsScreen(shell[1], place.project); } else installLine(data.installs);
     return;
   }

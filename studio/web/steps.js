@@ -1,6 +1,7 @@
 // The centre of the screen: one function for each kind of step. The kind comes from my-workflow.json.
 import { act, app, closeDialog, create, currentOf, dialog, field, fileUrl, forget, h, icon, importFile, kindOf, linkTo, nameOf, partOf,
   save, stepTitle, t, toast, typed } from "./core.js";
+import { costLine, estimate } from "./costs.js";
 import { circleDialog } from "./draw.js";
 
 const COLOUR = { validated: "good", review: "warn", provisional: "warn", redo: "warn", failed: "bad" };
@@ -175,7 +176,8 @@ function script() {
   h("div.actions", h("button", { onclick: async () => {
     const made = await act("write", { element: "shot:new", data: {} });
     if (made) open.add(Number(partOf(made.element)));
-  } }, icon("more"), t("add_shot")), ready.length ? validate(ready, t("validate_all")) : null)];
+  } }, icon("more"), t("add_shot")), ready.length ? validate(ready, t("validate_all")) : null),
+  project.shots.length ? estimate(project) : null];
 }
 
 function newSheet(kind) {
@@ -235,7 +237,7 @@ function shots(elements, element) {
   if (!elements.length) return h("p.quiet", t("e_no_shot"));
   const chosen = elements.includes(element) ? element : elements.find((e) => !["validated", "todo"].includes(item(e).state)) ?? elements[0];
   const kind = kindOf(chosen), version = currentOf(chosen);
-  return [h(`div.grid${wide()}`, elements.map((e) => tile(e, e === chosen))), groupButtons(elements), kind === "clip" ? sharing() : null,
+  return [h(`div.grid${wide()}`, elements.map((e) => tile(e, e === chosen))), groupButtons(elements), kind === "clip" ? [sharing(), costLine(project)] : null,
     h("div.panel.big", version ? media(version, { className: "show", ...(kind === "image" ? {} : { controls: true }) }) : h("p.quiet", t(`state_${item(chosen).state}`)),
       h("div.stack", h("div.title", h("h2", nameOf(chosen)), stateLine(chosen)), whyRedo(chosen), h("p.quiet", currentOf(`shot:${partOf(chosen)}`)?.data?.action),
         kind === "clip" ? generator(chosen) : null, buttons(chosen, { picture: kind !== "final", accept: { image: "image/*", clip: "video/*" }[kind] }), versionsRow(chosen)))];

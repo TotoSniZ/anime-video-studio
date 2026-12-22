@@ -33,6 +33,14 @@ export const money = (amount) => new Intl.NumberFormat(app.language, {
   style: "currency", currency: "USD", currencyDisplay: "narrowSymbol", minimumFractionDigits: amount % 1 ? 2 : 0, maximumFractionDigits: amount < 1 ? 3 : 2,
 }).format(amount);
 
+/** The amount, with its value in euros if the user wants it. */
+export function moneys(amount) {
+  const rate = app.data?.settings?.usd_per_euro;
+  if (!rate || !amount) return money(amount);
+  const euros = new Intl.NumberFormat(app.language, { style: "currency", currency: "EUR", maximumFractionDigits: 2 }).format(amount / rate);
+  return `${money(amount)} (≈ ${euros})`;
+}
+
 export const clock = (seconds) => `${Math.floor(seconds / 60)}:${(seconds % 60).toFixed(1).padStart(4, "0")}`;
 export const kindOf = (element) => element.split(":")[0];
 export const partOf = (element) => element.split(":")[1] ?? "";
@@ -135,12 +143,12 @@ export function showQuote(quote, launch) {
   const links = quote.missing.map((name) => h("a", { href: linkTo(name), onclick: closeDialog }, nameOf(name)));
   const pretend = quote.lines.every((line) => !line.price || line.ai?.startsWith("simulator"));
   dialog(h("h2", quote.missing.length ? t("paid_blocked") : t("paid_title")),
-    h("p", quote.lines.filter((line) => line.price).map((line) => `${nameOf(line.element)} : ${money(line.price)}`).join(", ")),
+    h("p", quote.lines.filter((line) => line.price).map((line) => `${nameOf(line.element)} : ${moneys(line.price)}`).join(", ")),
     quote.missing.length ? h("p", t("paid_missing"), " ", links.flatMap((link, i) => (i ? [", ", link] : [link]))) : null,
-    h("p.quiet", t(quote.too_expensive ? "paid_over" : "paid_left", { left: money(quote.left) })),
+    h("p.quiet", t(quote.too_expensive ? "paid_over" : "paid_left", { left: moneys(quote.left) })),
     pretend ? h("p.quiet", t("paid_pretend")) : null,
     h("div.actions", quote.id ? h("button.accent", { onclick: async () => { closeDialog(); await launch(quote.id); } },
-      t("paid_launch", { price: money(quote.price) })) : null, h("button.plain", { onclick: closeDialog }, t("stay"))));
+      t("paid_launch", { price: moneys(quote.price) })) : null, h("button.plain", { onclick: closeDialog }, t("stay"))));
 }
 
 export async function create(elements, options = {}) {
@@ -166,7 +174,7 @@ export async function save(element, data, done = () => {}) {
   if (!effect) return;
   if (!effect.redo.length) return run();
   dialog(h("h2", t("back_title", { name: nameOf(element) })), h("p", t("back_redo"), " ", effect.redo.map(nameOf).join(", ")),
-    h("p.quiet", t("back_same", { n: effect.same.length }), " ", effect.price ? t("back_price", { price: money(effect.price) }) : "",
+    h("p.quiet", t("back_same", { n: effect.same.length }), " ", effect.price ? t("back_price", { price: moneys(effect.price) }) : "",
       " ", t("back_kept")),
     h("div.actions", h("button.main", { onclick: () => { closeDialog(); run(); } }, t("back_do")),
       h("button.plain", { onclick: closeDialog }, t("stay"))));

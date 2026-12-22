@@ -1,5 +1,5 @@
 // The page: where we are, the updates from the Studio, the home screen and the conversation.
-import { $, act, app, closeDialog, confirmBox, explain, h, icon, money, linkTo, moneys, nameOf, paidClip, pause, post, redraw, stepTitle, t, toast } from "./core.js";
+import { $, act, app, closeDialog, confirmBox, dialog, explain, h, icon, lengthBox, lengthText, money, linkTo, moneys, nameOf, paidClip, pause, post, redraw, stepTitle, t, toast } from "./core.js";
 import { Microphone } from "./mic.js";
 import { jobsPanel, stepScreen } from "./steps.js";
 import { installLine, toolsScreen } from "./tools.js";
@@ -40,25 +40,44 @@ function spentLine(project) {
 // --- Home -----------------------------------------------------------------------------------------
 function shape(video) {
   const kind = { "9:16": "vertical", "4:5": "vertical", "16:9": "horizontal", "1:1": "square" }[video.ratio];
-  return `${video.duration_s} s, ${t(kind)}`;
+  return `${lengthText(video.duration_s)}, ${t(kind)}`;
+}
+
+/** Change the length at any time. The shots only follow if the user asks Claude for it. */
+function changeLength(project) {
+  let wanted = project.video.duration_s;
+  dialog(h("h2", t("film_length")), lengthBox(wanted, (seconds) => { wanted = seconds; }), h("div.actions",
+    h("button.main", { onclick: async () => {
+      if (!wanted) return toast(t("e_bad_length"));
+      closeDialog();
+      const done = await act("project_settings", { duration_s: wanted });
+      if (!done) return;
+      if (!done.shots_s || Math.abs(done.shots_s - wanted) <= wanted * 0.05) return toast(t("saved"));
+      confirmBox(t("length_fit", { now: lengthText(done.shots_s), wanted: lengthText(wanted) }), t("length_fit_yes"),
+        () => say(t("length_fit_words", { wanted: lengthText(wanted) })));
+    } }, t("save")), h("button", { onclick: closeDialog }, t("cancel"))));
 }
 
 async function begin() {
   const idea = (app.drafts.get("idea-box") ?? "").trim();
   if (!idea) return toast(t("e_text"));
-  const made = await post("/api/projects", { idea, language: app.language, template: app.drafts.get("template") });
-  if (made) { app.drafts.delete("idea-box"); location.hash = `#/p/${made.id}`; }
+  const length = app.drafts.has("length") ? app.drafts.get("length") : usualLength(app.data);
+  if (!length) return toast(t("e_bad_length"));
+  const made = await post("/api/projects", { idea, language: app.language, template: app.drafts.get("template"), duration_s: length });
+  if (made) { app.drafts.delete("idea-box"); app.drafts.delete("length"); location.hash = `#/p/${made.id}`; }
 }
+
+const usualLength = (data) => (data.templates.find((one) => one.id === app.drafts.get("template")) ?? data.templates[0])?.duration_s ?? 45;
 
 function home(data) {
   const box = h("textarea", { id: "idea-box", rows: 3, placeholder: t("idea_example"), "aria-label": t("what_video"),
     oninput: (event) => app.drafts.set("idea-box", event.target.value) });
   box.value = app.drafts.get("idea-box") ?? "";
   const chosen = app.drafts.get("template") ?? data.templates[0]?.id;
-  const template = h("select", { "aria-label": t("template"), style: { width: "auto" }, onchange: (event) => app.drafts.set("template", event.target.value) },
+  const template = h("select", { "aria-label": t("template"), style: { width: "auto" }, onchange: (event) => { app.drafts.set("template", event.target.value); if (!app.drafts.has("length")) draw(); } },
     data.templates.map((one) => h("option", { value: one.id, selected: one.id === chosen }, one.name[app.language] ?? one.name.en)));
   return [h("h1", t("what_video")), box,
-    h("div.actions", h("button.accent", { onclick: begin }, t("lets_go")), template, h("p.quiet.small", { style: { flex: "1 1 300px" } }, t("home_note"))),
+    h("div.actions", h("button.accent", { onclick: begin }, t("lets_go")), h("label.row", h("span", t("length")), lengthBox(app.drafts.has("length") ? app.drafts.get("length") : usualLength(data), (seconds) => app.drafts.set("length", seconds))), template, h("p.quiet.small", { style: { flex: "1 1 300px" } }, t("home_note"))),
     data.settings.welcomed ? null : h("div.panel.row", h("p", t("rights_note")),
       h("button.push", { onclick: () => post("/api/tools", { welcomed: true }) }, t("understood"))),
     h("h2", t("your_projects")),
@@ -239,7 +258,7 @@ function draw() {
   shell ??= install(h("header.top"), h("main.work", h("nav.panel.steps", { "aria-label": t("projects") }),
     h("div.centre", { onfocusin: stay, onpointerdown: stay, oninput: stay }, h("div.screen"), h("div")), chat()));
   const [left, centre, talk] = shell[1].children, step = currentStep(project);
-  head("", () => h("span.quiet", shape(project.video)));
+  head("", () => h("button.link", { title: t("change_length"), onclick: () => changeLength(project) }, shape(project.video)));
   part("steps", left, [project.phases, step, project.video_ais, project.shots.map((n) => project.elements[`clip:${n}`]?.current)], () => stepsColumn(data));
   if (left.dataset.step !== step) { left.dataset.step = step; left.querySelector(".here")?.scrollIntoView({ block: "nearest", inline: "center" }); }
   const { progress, updated_at, spent, approvals, reserved, pretend, ...content } = project;

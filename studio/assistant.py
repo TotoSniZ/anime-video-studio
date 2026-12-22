@@ -72,7 +72,7 @@ async def use(name, args, projects, queue, actions):
                 "ais": {task: chosen(task) for task in ais.TASKS}, "clips": clips(project), "cost_estimate": estimate(project, queue),
                 "questions": [{"id": q["id"], "question": q.get(project.state["language"], q["en"]),
                                "answers": q["answers"].get(project.state["language"], q["answers"]["en"])}
-                              for q in project.template["questions"]]}, []
+                              for q in project.template["questions"] if q["id"] != "duration" or not project.state["video"].get("duration_chosen")]}, []
         if element == "shots":
             return {"shots": [{"shot": n, **project.shot(n)} for n in project.shots()]}, []
         item = view(project, queue)["elements"].get(element)

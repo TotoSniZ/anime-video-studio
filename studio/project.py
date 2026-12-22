@@ -58,6 +58,17 @@ def upgrade(workflow):
     return workflow
 
 
+def film_length(value):
+    """The wanted length of the whole film, in seconds: from 5 seconds to 2 hours."""
+    try:
+        seconds = round(float(value), 1)
+    except (TypeError, ValueError):
+        raise Problem("bad_length") from None
+    if not 5 <= seconds <= 7200:                      # also refuses nan
+        raise Problem("bad_length")
+    return int(seconds) if seconds == int(seconds) else seconds
+
+
 class Project:
     def __init__(self, folder):
         self.folder = folder
@@ -85,7 +96,8 @@ class Project:
         write_json(folder / "state.json", {
             "format": FORMAT, "title": title, "template": template, "language": language, "voice_language": language,
             "created_at": time.time(),
-            "video": {"ratio": ratio or model["video"]["ratio"], "duration_s": duration_s or model["video"]["duration_s"]},
+            "video": {"ratio": ratio or model["video"]["ratio"], "duration_s": duration_s or model["video"]["duration_s"],
+                      "duration_chosen": bool(duration_s)},
             "budget": {"max": budget, "currency": "USD"}, "ledger": [], "shot_order": [], "elements": {},
             "finish": {"subtitles": True, "look": "none", "credits": ""}, "approvals": []})
         project = cls(folder)

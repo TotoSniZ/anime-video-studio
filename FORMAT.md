@@ -63,6 +63,8 @@ Remove a step, move it, or add a check by editing `phases`. The names of the ste
 
 The list is in the order of the film. `dialogue` may hold several lines, one for each reply; `Kaen: Come.` names who speaks, otherwise it is `speaker`. `prompt` and `motion_prompt` are optional: tags for picture AIs that prefer them, and a description of the movement. `state` is written for other programs; the Studio computes it.
 
+`video` in `state.json` holds `ratio`, `duration_s` (wanted length of the film) and `duration_chosen` (the user set it).
+
 ## The editing folder: `episodes/01/renders/handoff-v1/`
 
 `film.xml` (Final Cut Pro 7 XML, read by DaVinci Resolve and Premiere Pro), `media/` (one ProRes file for each shot with its unused part, one WAV for each voice, sound and for the music), `subtitles.srt`, `subtitles.ass` (white letters, black edge) and `READ-ME.txt`. `media/subtitles.mov` holds the same subtitles on a transparent background, already on their own track.

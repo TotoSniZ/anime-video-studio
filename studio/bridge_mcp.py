@@ -194,7 +194,7 @@ async def studio(project: str, action: str, title: str | None = None, ratio: str
                  credits: str | None = None, step: str | None = None, shot: int | None = None, player: str | None = None,
                  job_action: str | None = None, job: int | None = None, mode: str | None = None, shots: list[int] | None = None,
                  ai: str | None = None):
-    """action settings: title, ratio (9:16, 16:9, 1:1, 4:5), duration_s, voice_language, subtitles, look (none, warm, cool,
+    """action settings: title, ratio (9:16, 16:9, 1:1, 4:5), duration_s (wanted length of the whole film), voice_language, subtitles, look (none, warm, cool,
     contrast), credits. action show: open a step or a shot on the user's screen, player: play or pause.
     action queue: job_action pause_all, resume_all, cancel, first, hold, release, with the job number.
     action generators: which AI makes the clips. mode, for all projects: auto (demanding shots with the paid AI, the others free),

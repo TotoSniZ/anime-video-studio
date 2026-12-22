@@ -11,7 +11,7 @@ import time
 
 from . import ais, corrections, costs, making, media
 from .config import Problem
-from .project import MIX, SIZES, kind_of
+from .project import MIX, SIZES, film_length, kind_of
 
 
 def number(value, low, high):
@@ -287,8 +287,8 @@ class Actions:
             if args["ratio"] != state["video"]["ratio"] and any(project.current(f"image:{n}") for n in project.shots()):
                 raise Problem("ratio_too_late")
             state["video"]["ratio"] = args["ratio"]
-        if args.get("duration_s"):
-            state["video"]["duration_s"] = min(max(float(args["duration_s"]), 1), 7200)
+        if args.get("duration_s") is not None:
+            state["video"].update(duration_s=film_length(args["duration_s"]), duration_chosen=True)
         if args.get("voice_language"):
             state["voice_language"] = str(args["voice_language"])[:5]
         for key in ("subtitles", "look", "credits"):
@@ -301,6 +301,9 @@ class Actions:
             if by != "user":
                 raise Problem("user_only")
             state["budget"]["max"] = min(max(float(args["budget"]), 0), 10_000)
+        if args.get("duration_s") is not None:
+            return {"wanted_s": state["video"]["duration_s"], "shots_s": round(sum(project.shot(n)["duration_s"] for n in project.shots()), 1),
+                    "note": "Only the wanted length changed. The shots keep theirs until they are written again."}
 
     def do_open_folder(self, project, args, by):
         if by != "user":

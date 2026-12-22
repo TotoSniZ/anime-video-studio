@@ -26,7 +26,7 @@
   "what_video": "What video do you want to create?",
   "idea_example": "A fight between two equally strong characters",
   "lets_go": "Let's go",
-  "home_note": "Claude then asks a few questions: length, visual style, characters, budget. Nothing is spent without your agreement.",
+  "home_note": "Claude then asks its questions: visual style, characters, budget. The length can be changed at any time. Nothing is spent without your agreement.",
   "rights_note": "You are responsible for the rights to what you create and publish.",
   "understood": "Understood",
   "no_project": "No project yet.",
@@ -454,5 +454,13 @@
   "e_bad_number": "This value is not possible here.",
   "e_one_line_only": "With a paid voice, only one line for each shot.",
   "handoff_ready": "Ready",
-  "handoff_old": "The edit has changed since"
+  "handoff_old": "The edit has changed since",
+  "length": "Length",
+  "film_length": "Length of the video",
+  "length_other": "Another length…",
+  "change_length": "Change the length",
+  "length_fit": "Your shots last {now} in total. Ask Claude to fit them to {wanted}?",
+  "length_fit_yes": "Fit the shots",
+  "length_fit_words": "The video must last {wanted}. Fit the shots to this length.",
+  "e_bad_length": "Wrong length: from 5 seconds to 2 hours, for example 80 or 1:20."
 }

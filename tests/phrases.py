@@ -91,6 +91,8 @@ CASES = [
     ("lance le film", "play the film", {"step": "edit"}, lambda c: any(a.get("player") == "play" for a in used(c, "show"))),
     ("Où en est-on ?", "Where are we?", {"step": "edit"}, untouched),
     ("Combien ça a coûté jusqu'ici ?", "How much has it cost so far?", {"step": "edit"}, lambda c: untouched(c) and ("0" in c.reply or "rien" in c.reply.lower() or "nothing" in c.reply.lower())),
+    ("Finalement, je veux que la vidéo dure 30 secondes", "In the end, I want the video to last 30 seconds", {"step": "script"},
+     lambda c: c.p.state["video"]["duration_s"] == 30 and not used(c, "create")),
     ("Passe en horizontal", "Switch to horizontal", {"step": "edit"}, lambda c: c.p.state["video"]["ratio"] == "9:16" and not used(c, "create")),
     ("Enlève les sous-titres", "Remove the subtitles", {"step": "finishing"}, lambda c: c.p.state["finish"]["subtitles"] is False),
     ("je veux des couleurs plus chaudes à la fin", "I want warmer colours at the end", {"step": "finishing"}, lambda c: c.p.state["finish"]["look"] == "warm"),

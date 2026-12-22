@@ -11,11 +11,11 @@ FOLDER = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
 os.environ["STUDIO_FAST"] = os.environ["STUDIO_SIMULATE"] = "1"
 
 import tests                                                       # noqa: E402,F401  (real projects stay out of reach)
-from studio import ais, corrections, making, media               # noqa: E402
+from studio import ais, assistant, corrections, making, media               # noqa: E402
 from studio.actions import Actions                               # noqa: E402
 from studio.config import Problem, read_json, write_json         # noqa: E402
 from studio.jobs import Queue                                    # noqa: E402
-from studio.project import Project, Projects                     # noqa: E402
+from studio.project import Project, Projects, film_length                     # noqa: E402
 
 PAID = "simulator-paid"
 
@@ -185,6 +185,22 @@ class Path12(unittest.IsolatedAsyncioTestCase):
             mix(shot=shot, values={"start_s": 0, "length_s": None, "join": "cut", "clip_volume": 1})
         self.assertEqual(p.state["mix"], {})
         self.assertTrue(sound.is_file())
+
+    async def test_the_length_is_chosen_at_the_start_and_changed_later(self):
+        p = self.projects.create(title="Court", idea="x", duration_s=film_length("80"))
+        self.assertEqual(p.state["video"]["duration_s"], 80)
+
+        async def asked(project):
+            found, _ = await assistant.use("look", {"project": project.id}, self.projects, self.queue, self.actions)
+            return [question["id"] for question in found["questions"]]
+        self.assertNotIn("duration", await asked(p))
+        self.assertIn("duration", await asked(self.p))
+        done = self.actions.run("project_settings", self.p.id, {"duration_s": 30}, by="claude")
+        self.assertEqual((done["wanted_s"], done["shots_s"], self.p.state["video"]["duration_s"]), (30, 3, 30))
+        self.assertNotIn("duration", await asked(self.p))
+        for bad in ("x", 0, 2, 9000, float("nan")):
+            with self.assertRaises(Problem):
+                self.actions.run("project_settings", self.p.id, {"duration_s": bad})
 
     async def test_an_older_project_gets_the_new_settings(self):
         p = self.p

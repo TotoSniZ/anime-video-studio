@@ -16,7 +16,7 @@ from . import ais, assistant, installs, media
 from .actions import Actions, view
 from .config import DATA, LONG_POLL_S, TEMPLATES, Problem, read_json
 from .jobs import Queue
-from .project import Projects, kind_of
+from .project import Projects, film_length, kind_of
 from .speech import recognizer
 
 WEB = Path(__file__).parent / "web"
@@ -158,7 +158,7 @@ def create_app(studio):
             result["show"] = studio.actions.screens.get(name)
         else:
             result["projects"] = studio.projects.all()
-            result["templates"] = [{"id": t["id"], "name": t["name"]} for t in map(read_json, sorted(TEMPLATES.glob("*.json"))) if t]
+            result["templates"] = [{"id": t["id"], "name": t["name"], "duration_s": t["video"]["duration_s"]} for t in map(read_json, sorted(TEMPLATES.glob("*.json"))) if t]
         return reply(result)
 
     async def send(request):
@@ -183,9 +183,10 @@ def create_app(studio):
         if not idea:
             return reply({"error": "text"}, 400)
         title = " ".join(idea.split()[:7])[:60]
+        length = data.get("duration_s") and film_length(data["duration_s"])
         project = studio.projects.create(title=title, idea=idea, template=data.get("template") or "anime",
                                          language="en" if data.get("language") == "en" else "fr",
-                                         budget=ais.settings().get("budget", 20))
+                                         duration_s=length, budget=ais.settings().get("budget", 20))
         studio.store.add(idea, project.id, {"screen": "home", "step": "idea", "language": data.get("language"),
                                             "event": "new_project"})
         await studio.notify()

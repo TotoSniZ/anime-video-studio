@@ -56,6 +56,29 @@ export function moneys(amount) {
 }
 
 export const clock = (seconds) => `${Math.floor(seconds / 60)}:${(seconds % 60).toFixed(1).padStart(4, "0")}`;
+// The length of the whole film: usual ones, or « 1:20 », « 80 », « 1 min 20 ».
+const LENGTHS = [15, 30, 45, 60, 90, 120, 180, 300, 600];
+export function lengthText(seconds) {
+  const minutes = Math.floor(seconds / 60), rest = Math.round((seconds - minutes * 60) * 10) / 10;
+  return minutes ? `${minutes} min${rest ? ` ${rest} s` : ""}` : `${rest} s`;
+}
+export function readLength(text) {
+  const found = String(text).trim().toLowerCase().replace(",", ".").match(/^(?:(\d+)\s*(?:min(?:utes?)?|m|:)\s*)?(\d+(?:\.\d+)?)?\s*(?:s|sec|secondes?|seconds?)?$/);
+  if (!found || (found[1] === undefined && found[2] === undefined)) return null;
+  const seconds = Number(found[1] ?? 0) * 60 + Number(found[2] ?? 0);
+  return seconds >= 5 && seconds <= 7200 ? seconds : null;
+}
+/** onchange receives seconds, or null while what is typed is not a length. */
+export function lengthBox(seconds, onchange) {
+  const own = h("input", { "aria-label": t("length_other"), placeholder: "1:20", hidden: seconds !== null, style: { width: "110px" }, oninput: () => onchange(readLength(own.value)) });
+  const known = [...new Set([...LENGTHS, ...(seconds ? [seconds] : [])])].sort((a, b) => a - b);
+  const list = h("select", { "aria-label": t("film_length"), style: { width: "auto" }, onchange: () => {
+    own.hidden = list.value !== "other";
+    if (own.hidden) onchange(Number(list.value)); else { onchange(readLength(own.value)); own.focus(); }
+  } }, known.map((one) => h("option", { value: String(one), selected: one === seconds }, lengthText(one))), h("option", { value: "other", selected: seconds === null }, t("length_other")));
+  return h("span.row", list, own);
+}
+
 export const kindOf = (element) => element.split(":")[0];
 export const partOf = (element) => element.split(":")[1] ?? "";
 

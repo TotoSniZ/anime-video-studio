@@ -26,7 +26,7 @@
   "what_video": "Quelle vidéo voulez-vous créer ?",
   "idea_example": "Un combat entre deux personnages de même force",
   "lets_go": "C'est parti",
-  "home_note": "Claude pose ensuite ses questions : durée, style graphique, personnages, budget. Rien n'est dépensé sans votre accord.",
+  "home_note": "Claude pose ensuite ses questions : style graphique, personnages, budget. La durée se change à tout moment. Rien n'est dépensé sans votre accord.",
   "rights_note": "Vous êtes responsable des droits sur ce que vous créez et publiez.",
   "understood": "Compris",
   "no_project": "Aucun projet pour le moment.",
@@ -454,5 +454,13 @@
   "e_bad_number": "Cette valeur n'est pas possible ici.",
   "e_one_line_only": "Avec une voix payante, une seule réplique par plan.",
   "handoff_ready": "Prêt",
-  "handoff_old": "Le montage a changé depuis"
+  "handoff_old": "Le montage a changé depuis",
+  "length": "Durée",
+  "film_length": "Durée de la vidéo",
+  "length_other": "Autre durée…",
+  "change_length": "Changer la durée",
+  "length_fit": "Vos plans font {now} au total. Demander à Claude de les adapter à {wanted} ?",
+  "length_fit_yes": "Adapter les plans",
+  "length_fit_words": "La vidéo doit durer {wanted}. Adapte les plans à cette durée.",
+  "e_bad_length": "Durée incorrecte : de 5 secondes à 2 heures, par exemple 80 ou 1:20."
 }

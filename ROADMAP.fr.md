@@ -38,6 +38,15 @@ Aujourd'hui : une fiche dans `ai/`, et souvent aucun code ([Ajouter une IA](ADD-
 - **Une liste commune de fiches**, chacune avec les ordinateurs où elle a marché (`tested_on`).
 - Une alerte quand le prix d'une fiche n'a pas été vérifié depuis trois mois.
 
+### Choisir son assistant : ChatGPT et les autres
+
+Aujourd'hui, seul **Claude Code** peut travailler derrière la page. Le but : que chacun utilise l'assistant qu'il a déjà, comme ChatGPT, Gemini, ou une IA gratuite sur son propre ordinateur.
+
+- Le Studio parle à Claude par MCP, un standard ouvert, dans un seul fichier à part (`studio/bridge_mcp.py`). Le démarrage (`studio/launch.py`), la boucle d'attente (`studio/hooks.py`) et les consignes (`CLAUDE.md`) sont encore faits pour Claude Code.
+- À construire : une fiche par assistant, comme pour les IA d'image et de vidéo, et un choix dans « Outils et budget ».
+- À vérifier pour chacun : reste-t-il à l'écoute, a-t-on le droit de l'utiliser ainsi avec l'abonnement de la personne, peut-on le limiter aux outils du Studio, sans accès aux fichiers ni aux commandes ?
+- Un nouvel assistant est accepté quand il réussit les mêmes 30 phrases d'essai que Claude (`tests/phrases.py`), en anglais et en français.
+
 ## 3. Améliorer le workflow
 
 **Le workflow actuel est un point de départ, sûrement pas le meilleur.** Il n'a jamais été testé de bout en bout avec des IA payantes. Chaque étape peut être remise en question : son ordre, ce qu'on demande à la personne, ce que Claude fait seul, les liaisons avec les IA.

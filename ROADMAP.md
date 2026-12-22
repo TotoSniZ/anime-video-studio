@@ -38,6 +38,15 @@ Today: a card in `ai/`, and often no code ([Add an AI](ADD-AN-AI.md)). To build:
 - **A shared list of cards**, each with the computers where it worked (`tested_on`).
 - A warning when the price on a card has not been checked for three months.
 
+### Choose your assistant: ChatGPT and others
+
+Today, only **Claude Code** can work behind the page. The goal: each person uses the assistant they already have, such as ChatGPT, Gemini, or a free AI on their own computer.
+
+- The Studio talks to Claude through MCP, an open standard, in one separate file (`studio/bridge_mcp.py`). The start (`studio/launch.py`), the waiting loop (`studio/hooks.py`) and the instructions (`CLAUDE.md`) are still made for Claude Code.
+- To build: one card for each assistant, as for picture and video AIs, and a choice in "Tools and budget".
+- To check for each one: does it stay listening, may it be used this way with the person's subscription, can it be limited to the Studio tools only, without access to files or commands?
+- A new assistant is accepted when it passes the same 30 test phrases as Claude (`tests/phrases.py`), in English and French.
+
 ## 3. Improve the workflow
 
 **The current workflow is a starting point, certainly not the best one.** It has never been tested end to end with paid AIs. Every step may be questioned: its order, what is asked of the person, what Claude does alone, the links with the AIs.

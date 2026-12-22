@@ -1,6 +1,7 @@
 {
   "title": "Studio",
   "claude_connected": "Claude connecté",
+  "claude_starting": "Claude démarre…",
   "claude_busy": "Claude travaille",
   "claude_disconnected": "Claude déconnecté",
   "claude_not_listening": "Claude n'écoute plus",

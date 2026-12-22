@@ -1,6 +1,7 @@
 {
   "title": "Studio",
   "claude_connected": "Claude connected",
+  "claude_starting": "Claude is starting…",
   "claude_busy": "Claude is working",
   "claude_disconnected": "Claude disconnected",
   "claude_not_listening": "Claude stopped listening",

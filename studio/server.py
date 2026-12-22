@@ -16,6 +16,7 @@ WEB = Path(__file__).parent / "web"
 COOKIE = "studio_session"
 MAX_TEXT = 20_000
 HEARTBEAT_LIMIT_S = 7
+STARTING_LIMIT_S = 60
 SECURITY_HEADERS = {
     "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
     "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Cache-Control": "no-store",
@@ -33,6 +34,8 @@ class Studio:
         self.last_seen = 0.0
         self.waiting = 0
         self.working_on = None
+        self.linked_at = 0.0
+        self.listened = False         # has this Claude waited for a request yet?
         self.version = 0
         self.changed = asyncio.Condition()
 
@@ -41,7 +44,10 @@ class Studio:
             return "disconnected"
         if self.waiting:
             return "connected"
-        return "busy" if self.working_on else "not_listening"
+        if self.working_on:
+            return "busy"
+        starting = not self.listened and time.monotonic() - self.linked_at < STARTING_LIMIT_S
+        return "starting" if starting else "not_listening"
 
     async def notify(self):
         async with self.changed:
@@ -130,6 +136,7 @@ def create_app(studio):
                 return reply({"active": False})
         if studio.bridge_id != bridge:
             studio.bridge_id, studio.working_on = bridge, None
+            studio.linked_at, studio.listened = time.monotonic(), False
         studio.last_seen = time.monotonic()
         await studio.notify() if request.query_params.get("take") else None
         return reply({"active": True})
@@ -142,6 +149,7 @@ def create_app(studio):
             return reply({"action": "stop"})
         studio.last_seen = time.monotonic()
         studio.waiting += 1
+        studio.listened = True
         await studio.notify()
         try:
             end = time.monotonic() + LONG_POLL_S

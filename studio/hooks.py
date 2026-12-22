@@ -32,7 +32,7 @@ def ready(limit=30):
 
 
 def stop():
-    if claude_state() in ("busy", "not_listening"):
+    if claude_state() in ("busy", "starting", "not_listening"):
         print(json.dumps({"decision": "block", "reason":
               "The user only sees the Studio. If a request is unanswered, call reply_and_wait with your answer; "
               "otherwise call wait_for_request. These tools are connected now."}))

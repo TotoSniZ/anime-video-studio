@@ -10,7 +10,7 @@ p { margin: 0; }
 #state::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px;
   border-radius: 50%; background: #e5564f; }
 #state.connected::before { background: #45c08a; }
-#state.busy::before { background: var(--accent); }
+#state.busy::before, #state.starting::before { background: var(--accent); }
 main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
 main p { max-width: 80%; padding: 10px 14px; border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .user { align-self: flex-end; background: #4b3427; }

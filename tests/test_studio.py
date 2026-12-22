@@ -130,6 +130,9 @@ class Running(unittest.TestCase):
         self.assertEqual(hook(), "")
         self.studio.bridge_id, self.studio.last_seen = "x", time.monotonic() + 60
         self.assertIn("block", hook())
+        self.assertEqual(self.studio.claude_state(), "not_listening")
+        self.studio.linked_at = time.monotonic()
+        self.assertEqual(self.studio.claude_state(), "starting")
 
 
 if __name__ == "__main__":

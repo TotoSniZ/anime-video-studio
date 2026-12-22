@@ -141,7 +141,7 @@ def remember_session(claude):
                                          headers={"X-Studio-Token": runtime["token"]})
         try:
             with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request, timeout=3) as response:
-                if json.load(response)["claude"] == "connected":
+                if json.load(response)["claude"] in ("connected", "busy"):
                     write_json(SESSION, session)
         except (OSError, ValueError):
             pass

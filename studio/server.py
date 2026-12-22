@@ -20,7 +20,7 @@ from .project import Projects, kind_of
 from .speech import recognizer
 
 WEB = Path(__file__).parent / "web"
-COOKIE = "studio_session"
+COOKIE = "studio_session"              # followed by the port: two Studios may be open in the same browser
 MAX_TEXT = 20_000
 MAX_JSON = 8_000_000
 MAX_IMPORT = 600_000_000
@@ -92,7 +92,7 @@ def create_app(studio):
             if origin is not None and origin not in allowed_origins:
                 return reply({"error": "origin"}, 403)
             if kind == "page":
-                given, expected = request.cookies.get(COOKIE, ""), studio.page_token
+                given, expected = request.cookies.get(f"{COOKIE}_{studio.port}", ""), studio.page_token
             elif kind == "bridge":
                 given, expected = request.headers.get("x-studio-token", ""), studio.bridge_token
             else:
@@ -121,7 +121,7 @@ def create_app(studio):
     # --- Page -------------------------------------------------------------
     async def index(request):
         response = FileResponse(WEB / "index.html", headers=SECURITY_HEADERS)
-        response.set_cookie(COOKIE, studio.page_token, httponly=True, samesite="strict")
+        response.set_cookie(f"{COOKIE}_{studio.port}", studio.page_token, httponly=True, samesite="strict")
         return response
 
     async def asset(request):

@@ -13,7 +13,7 @@ from pathlib import Path
 import httpx2
 
 from .. import ais, media
-from ..config import AI_CARDS, DATA, Problem, quiet_process
+from ..config import AI_CARDS, DATA, Problem, quiet_process, tie
 from .base import Connector as Base
 
 PLACES = [Path(p) for p in ("C:/ComfyUI_windows_portable", "D:/ComfyUI_windows_portable", Path.home() / "ComfyUI_windows_portable",
@@ -71,6 +71,7 @@ async def start(http, job):
             started["process"] = process = subprocess.Popen(
                 [str(python_of(path)), "-s", "main.py", "--listen", "127.0.0.1", "--port", port, "--disable-all-custom-nodes",
                  "--disable-auto-launch"], cwd=path, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, **quiet_process())
+        started["job"] = tie(process)
     for _ in range(180):
         if await alive(http):
             return

@@ -24,16 +24,30 @@ An element is `kind` or `kind:name`: `idea`, `script`, `style`, `music`, `animat
 
 ## `my-workflow.json`: the steps
 
-A copy of `templates/<name>.json`, that each project can change.
+The `workflow` part of a template, copied in each project, that can change it.
+
+```json
+{ "format": 1,
+  "phases": [ { "id": "story", "steps": [
+    { "id": "script", "screen": "script", "elements": ["script", "shot"] },
+    { "id": "check-story", "screen": "check", "check": true, "elements": ["idea", "style", "script", "shot", "character", "location"] } ] } ],
+  "elements": {
+    "image": { "per": "shot", "task": "image", "needs": ["shot#visual", "characters", "location", "style"] },
+    "clip":  { "per": "shot", "task": "video", "needs": ["image", "shot#motion"], "gates": ["characters", "location", "animatic"] } } }
+```
 
 | Field | Content |
 | --- | --- |
-| `questions` | Asked at the beginning, with suggested answers in each language |
-| `kinds` | How each kind of element is made: the AI task it uses, and what it depends on |
-| `phases` | The order shown on the left. Each phase has `steps`; a step has an `id`, a screen and its elements, and a human check has its list of points to verify |
-| `prompts` | Sentences sent to the AIs, with `{description}`, `{action}`, `{style}`... |
+| `phases` | The order shown on the left. A step has a stable `id`, a `screen` and its `elements`. `check: true` is a human check |
+| `elements` | How each kind of element is made: `per` `shot` or `name`, the AI `task`, and what it `needs`: a change there means making it again |
+| `needs` | `shot#visual`, `shot#dialogue`, `shot#motion` and `shots#timing` are parts of a shot: changing a line does not change the picture |
+| `gates` | What must also be validated before a paid creation, besides everything in `needs` |
 
 Remove a step, move it, or add a check by editing `phases`. The names of the steps are stable: `idea`, `script`, `characters`, `check-story`, `images`, `audio`, `animatic`, `check-animatic`, `clips`, `sorting`, `edit`, `check-draft`, `conversion`, `finishing`, `export`, `check-final`.
+
+## A template: `templates/<id>.json`
+
+`name`, `video` (`ratio`, `duration_s`), `style`, `questions` with suggested answers, `checks` (what to look at), each in `fr` and `en`; `prompts` (sentences sent to the AIs, with `{description}`, `{action}`, `{style}`...); and `workflow`, as above. A new file here is a new kind of project: nothing else to change.
 
 ## `shots.json`
 
@@ -67,7 +81,7 @@ The list is in the order of the film. `prompt` and `motion_prompt` are optional:
 | `scope` | `moment`, `shot` or `episode` |
 | `stage` | Film watched: `animatic`, `edit` or `finish` |
 | `fix` | What to make again: `auto`, `image`, `clip`, `voice` or `edit` |
-| `status` | `todo`, `doing`, then the user's decision |
+| `status` | `todo`, `doing`, `to_check` (compare before and after), then `done` or `refused` |
 
 ## `state.json`
 

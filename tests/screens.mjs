@@ -11,7 +11,7 @@ const pages = rest.filter((a) => !a.startsWith("--size="));
 const browser = ["C:/Program Files/Google/Chrome/Application/chrome.exe", "/usr/bin/google-chrome", "/usr/bin/chromium"].find(existsSync);
 const base = `http://127.0.0.1:${language === "fr" ? 47850 : 47851}`;      // opened at once: a browser started on an empty page gives white pictures
 const port = 9300 + Math.floor(Math.random() * 500), pause = (ms) => new Promise((done) => setTimeout(done, ms));
-const program = spawn(browser, ["--headless=new", "--hide-scrollbars", "--no-first-run", "--autoplay-policy=no-user-gesture-required",
+const program = spawn(browser, ["--headless=new", "--hide-scrollbars", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--no-first-run", "--autoplay-policy=no-user-gesture-required",
   `--user-data-dir=${mkdtempSync(join(tmpdir(), "studio-screens-"))}`, `--remote-debugging-port=${port}`, `--window-size=${width},${height}`, base], { stdio: "ignore" });
 let tabs;
 for (let i = 0; i < 60 && !tabs; i++) { await pause(200); tabs = await fetch(`http://127.0.0.1:${port}/json`).then((r) => r.json()).catch(() => null); }

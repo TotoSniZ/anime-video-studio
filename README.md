@@ -8,16 +8,8 @@ Version 0.1.0, first version. Volunteer project: no answer and no delay is guara
 
 ## The order of the steps
 
-![4 phases, 12 steps and 4 human checks](maquettes/ordre-des-etapes.png)
+![4 phases, 12 steps and 4 human checks](maquettes/step-order.en.png)
 
-The picture is in French for now. In text:
-
-```
-Phase 1, story         : 1 Idea > 2 Script > 3 Characters and settings > CHECK 1
-Phase 2, animatic      : 4 Pictures > 5 Voices and music > 6 Animatic > CHECK 2
-Phase 3, draft         : 7 Clips in 480p > 8 Sorting > 9 Edit > CHECK 3
-Phase 4, final version : 10 Conversion to 1080p > 11 Finishing > 12 Export > CHECK 4
-```
 
 You can work on several steps at once. Only a paid creation waits until everything it uses is validated.
 

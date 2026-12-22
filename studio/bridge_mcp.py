@@ -96,6 +96,7 @@ async def wait_for_request(ctx: Context):
 async def reply_and_wait(request_id: int, text: str, ctx: Context, choices: list[str] | None = None):
     """Show an answer in the Studio, then wait for the next request.
 
+    text: 1 to 3 short sentences, a list only if it was asked for. In French always "vous", never "tu", even if the user says "tu".
     choices: 2 to 4 short answers shown as buttons, when you ask a question. The recommended one first.
     """
     while True:
@@ -143,7 +144,7 @@ async def edit(project: str, action: str, element: str | None = None, elements: 
                version: str | None = None, order: list[int] | None = None):
     """remove (a shot, character or location), order_shots (order), choose (element, version: use an older version),
     keep (elements: accept them as they are in spite of a change), impact (element: what a change would make outdated),
-    validate (elements: ONLY when the user clearly says so)."""
+    validate (elements: ONLY when the user clearly says so. "The story" or "the script" includes idea, style, script and every shot)."""
     if action not in ("remove", "order_shots", "choose", "keep", "impact", "validate"):
         return content({"error": "action_unknown"})
     return await use(action, project=project, element=element, elements=elements, version=version, order=order)

@@ -56,7 +56,7 @@ ADDRESS = os.environ["STUDIO_FAL_ADDRESS"] = f"http://127.0.0.1:{SERVER.server_p
 threading.Thread(target=SERVER.serve_forever, daemon=True).start()
 
 from studio import ais, making, media                               # noqa: E402
-from studio.config import AI_CARDS                                  # noqa: E402
+from studio.config import AI_CARDS, Problem                         # noqa: E402
 from studio.jobs import Queue                                       # noqa: E402
 from studio.project import Projects                                 # noqa: E402
 
@@ -148,6 +148,61 @@ class Online(unittest.IsolatedAsyncioTestCase):
         await self.calm()
         self.assertEqual(self.p.spent(), 0.198)
         self.assertEqual(self.p.get("clip:1")["error"]["details"]["detail"], "Refused picture")
+
+
+class SecondAi(unittest.IsolatedAsyncioTestCase):
+    """A made-up AI with other limits, added with its card only, as ADD-AN-AI.md says."""
+
+    async def test_card_only(self):
+        cards = Path(tempfile.mkdtemp(dir=FOLDER.name))
+        for path in AI_CARDS.glob("*.json"):
+            (cards / path.name).write_bytes(path.read_bytes())
+        (cards / "short-ai.json").write_text(json.dumps({
+            "format": 1, "id": "short-ai", "name": {"fr": "IA courte", "en": "Short AI"}, "connector": "simulator", "tasks": ["video"],
+            "access": "online", "lane": "online", "inputs": ["text", "start_image"], "duration_s": [1, 10], "draft": False, "sound": False,
+            "price": {"per_s": 0.1}, "checked_on": "2026-12-22"}), encoding="utf-8")
+
+        async def notify():
+            pass
+        original, ais.AI_CARDS = ais.AI_CARDS, cards
+        projects = Projects()
+        queue = Queue(projects, notify, cards / "jobs.db")
+        loop = asyncio.create_task(queue.loop())
+
+        async def make(*elements):
+            quote = making.create(p, queue, list(elements)).get("quote")
+            if quote:
+                making.approve(p, queue, quote["id"])
+            async with asyncio.timeout(60):
+                while queue.rows("state IN ('queued','running')"):
+                    await asyncio.sleep(0.02)
+            self.assertEqual(queue.rows("state='failed'"), [])
+            p.validate(list(elements))
+            return quote and quote["price"]
+        try:
+            ais.change_settings(ais={"video": "short-ai"})
+            p = projects.create(title="Second", idea="Test", budget=5)
+            p.write("shot:new", {"duration_s": 2, "action": "Le vent"})
+            await make("image:1", "music", "animatic")
+            p.validate(["style"])
+            self.assertAlmostEqual(await make("clip:1"), 0.2)
+            self.assertNotIn("draft_id", p.current("clip:1")["meta"])
+            await make("edit")
+            self.assertFalse(await make("final:1"))                    # nothing to convert: no second payment
+            await make("finish")
+            await make("export")
+            self.assertTrue(p.path_of("export").is_file())
+            self.assertEqual(p.spent(), 0.2)
+            p.write("shot:new", {"duration_s": 12, "action": "Trop long"})
+            await make("image:2", "animatic")
+            with self.assertRaises(Problem) as refused:
+                quote = making.create(p, queue, ["clip:2"])["quote"]
+                making.approve(p, queue, quote["id"])
+            self.assertEqual(refused.exception.code, "too_long")
+        finally:
+            ais.AI_CARDS = original
+            loop.cancel()
+            await queue.close()
 
 
 class Cards(unittest.TestCase):

@@ -197,6 +197,7 @@
             "check": true,
             "elements": [
               "idea",
+              "style",
               "script",
               "shot",
               "character",

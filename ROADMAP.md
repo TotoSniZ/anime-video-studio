@@ -11,7 +11,7 @@ What is missing, in the suggested order. Nothing is promised or dated: the order
 | System | State | What is left |
 | --- | --- | --- |
 | Windows 11 | Done | |
-| Linux 🖐 | Planned in the code, never tried | Run `start.sh`, make a film with the simulator, then with ComfyUI; a free voice, since the Windows one does not exist there |
+| Linux 🖐 | The automatic tests pass (Ubuntu, with the simulator); never tried by a person | Run `start.sh`, make a film with the simulator, then with ComfyUI; a free voice, since the Windows one does not exist there |
 | Mac (Apple chip) 🖐 | Planned in the code, never tried | The same; measure whether local video is usable |
 | Android, iPhone | Not possible as a program: Claude Code, FFmpeg and the AIs need a computer | Study a **remote control**: watch and correct from the phone, on the home network. Today the Studio only answers its own computer; opening it needs real security work |
 
@@ -28,7 +28,6 @@ To build:
 - Recognise the card and its memory at the first start, then suggest the AIs that fit in it.
 - Install ComfyUI from "Tools and budget", in the version that suits the card.
 - Recipes for 8 and 12 GB of memory (Wan 2.2 5B, lighter versions).
-- Automatic tests on Windows, Linux and Mac at each change, with the simulator.
 
 ## 2. Add an AI in a few minutes
 

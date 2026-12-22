@@ -4,7 +4,7 @@
 
 First version.
 - Length of the video chosen when the project is created, and changed at any time from the top of the page or by telling Claude.
-- Roadmap, idea and bug forms, and a monthly list of the feedback already sorted by the community. `start.sh` for Linux and Mac (never tried yet).
+- Roadmap, idea and bug forms, and a monthly list of the feedback already sorted by the community. `start.sh` for Linux and Mac (never tried by a person). The tests run on Windows, Linux and Mac at each change.
 - Automatic subtitles like those of anime fans: white letters, black edge, no background, placed on the voice heard. On the animatic, the edit and the final film. Dialogue shown on the pictures of the storyboard.
 - Edit: beginning and length of each shot, dissolve, through black, volumes, imported sounds, several lines in one shot. No clip is made again.
 - Kling 4.5 says the lines itself: dialogue, voice and sounds are now in the request, and the separate voice is no longer added on top (not tried with the real service).

@@ -11,7 +11,7 @@ Ce qui manque, dans l'ordre conseillé. Rien n'est promis ni daté : l'ordre cha
 | Système | État | Ce qu'il reste |
 | --- | --- | --- |
 | Windows 11 | Fait | |
-| Linux 🖐 | Prévu dans le code, jamais essayé | Lancer `start.sh`, faire un film avec le simulateur, puis avec ComfyUI ; une voix gratuite, car celle de Windows n'y existe pas |
+| Linux 🖐 | Les tests automatiques passent (Ubuntu, avec le simulateur) ; jamais essayé par une personne | Lancer `start.sh`, faire un film avec le simulateur, puis avec ComfyUI ; une voix gratuite, car celle de Windows n'y existe pas |
 | Mac (puce Apple) 🖐 | Prévu dans le code, jamais essayé | La même chose ; mesurer si la vidéo locale est utilisable |
 | Android, iPhone | Pas possible comme programme : Claude Code, FFmpeg et les IA demandent un ordinateur | Étudier une **télécommande** : regarder et corriger depuis le téléphone, sur le réseau de la maison. Le Studio ne répond aujourd'hui qu'à son propre ordinateur ; l'ouvrir demande un vrai travail de sécurité |
 
@@ -28,7 +28,6 @@ Ce qui manque, dans l'ordre conseillé. Rien n'est promis ni daté : l'ordre cha
 - Reconnaître la carte et sa mémoire au premier lancement, puis conseiller les IA qui y tiennent.
 - Installer ComfyUI depuis « Outils et budget », dans la version qui convient à la carte.
 - Des recettes pour 8 et 12 Go de mémoire (Wan 2.2 5B, versions allégées).
-- Des essais automatiques sous Windows, Linux et Mac à chaque changement, avec le simulateur.
 
 ## 2. Ajouter une IA en quelques minutes
 

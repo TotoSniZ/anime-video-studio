@@ -1,0 +1,16 @@
+{
+  "title": "Studio",
+  "claude_connected": "Claude connecté",
+  "claude_busy": "Claude travaille",
+  "claude_disconnected": "Claude déconnecté",
+  "claude_not_listening": "Claude n'écoute plus",
+  "studio_closed": "Studio fermé",
+  "restart": "Reconnecter Claude",
+  "empty": "Écrivez un message, Claude vous répond ici.",
+  "placeholder": "Écrivez à Claude",
+  "send": "Envoyer",
+  "waiting": "En attente de Claude",
+  "working": "Claude répond…",
+  "not_sent": "Message non envoyé. Le Studio est-il encore ouvert ?",
+  "seconds": "{n} s"
+}

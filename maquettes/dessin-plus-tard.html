@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Dessiner la correction</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#16181C}
+a{color:#FFB27D}a:hover{color:#FFD0AE}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
+</style>
+</helmet>
+<div style="box-sizing: border-box; background: #16181C; color: #ECEEF1; font-family: Archivo, system-ui, sans-serif; font-size: 15px; line-height: 1.4; padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 14px">
+
+  <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+    <a href="Main.dc.html" style="min-height: 44px; box-sizing: border-box; padding: 0 14px; border-radius: 8px; background: #2A2E35; color: #ECEEF1; text-decoration: none; display: flex; align-items: center">Retour aux remarques</a>
+    <h1 style="margin: 0; font-size: 19px; font-weight: 700">Dessiner la correction, plan 3</h1>
+    <div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px">
+      <button type="button" aria-pressed="{{onion}}" onClick="{{toggleOnion}}" style="min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid {{onionLine}}; background: {{onionBg}}; color: #ECEEF1">Papier calque</button>
+      <label for="op" style="display: flex; align-items: center; gap: 10px; color: #B9BEC7">Vidéo dessous <input id="op" type="range" min="0" max="100" value="{{op}}" onChange="{{setOp}}" style="width: 130px; height: 44px; accent-color: #FF8A3D"></label>
+      <label for="taille" style="display: flex; align-items: center; gap: 10px; color: #B9BEC7">Trait <input id="taille" type="range" min="3" max="30" value="{{size}}" onChange="{{setSize}}" style="width: 110px; height: 44px; accent-color: #FF8A3D"></label>
+    </div>
+  </header>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: stretch">
+    <div role="toolbar" aria-label="Outils de dessin" style="flex: none; background: #22252B; border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 6px">
+      <sc-for list="{{tools}}" as="t" hint-placeholder-count="6">
+        <button type="button" aria-label="{{t.label}}" aria-pressed="{{t.on}}" title="{{t.label}}" onClick="{{t.pick}}" style="width: 72px; height: 58px; border: 0; border-radius: 8px; background: {{t.bg}}; color: {{t.fg}}; padding: 0; font-size: 13px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px"><strong style="font-size: 17px">{{t.key}}</strong>{{t.label}}</button>
+      </sc-for>
+      <button type="button" onClick="{{undo}}" style="width: 72px; height: 48px; border: 1px solid #4A505A; border-radius: 8px; background: transparent; color: #ECEEF1; font-size: 13px; margin-top: auto; padding: 0">Annuler</button>
+    </div>
+
+    <main style="flex: 999 1 560px; min-width: 0; background: #F6F5F1; border-radius: 10px; overflow: hidden">
+      <svg viewBox="0 0 1600 900" role="img" aria-label="Plan 3 avec les traits de correction" onPointerDown="{{down}}" onPointerMove="{{move}}" onPointerUp="{{up}}" onPointerLeave="{{up}}" style="display: block; width: 100%; height: auto; touch-action: none; cursor: crosshair">
+        <g opacity="{{opv}}"><rect width="1600" height="900" fill="#2B3D63"></rect>
+              <circle cx="1240" cy="190" r="92" fill="#F3EBD2" stroke="none" stroke-width="0"></circle>
+              <path d="M0 520 L210 300 L360 430 L560 210 L800 470 L990 320 L1220 500 L1400 380 L1600 520 L1600 900 L0 900 Z" fill="#415681" stroke="none" stroke-width="0"></path>
+              <path d="M560 210 L500 276 L545 268 L575 300 L612 268 Z M210 300 L160 352 L205 346 L238 372 L262 344 Z" fill="#DDE5F0"></path>
+              <path d="M0 640 Q400 560 800 620 T1600 600 L1600 900 L0 900 Z" fill="#2F4468" stroke="none" stroke-width="0"></path>
+              <g stroke="none" stroke-width="0">
+                <path d="M130 600 h190 v120 h-190 Z M1290 590 h200 v130 h-200 Z M1100 570 h130 v90 h-130 Z" fill="#3A3036"></path>
+                <path d="M95 606 L225 508 L355 606 Z M1250 596 L1390 484 L1530 596 Z M1070 576 L1165 500 L1260 576 Z" fill="#211D26"></path>
+                <path d="M200 630 h46 v46 h-46 Z M1364 624 h52 v50 h-52 Z M1146 594 h36 v34 h-36 Z" fill="#FFC45E"></path>
+              </g>
+              <path d="M0 740 Q500 680 900 730 T1600 716 L1600 900 L0 900 Z" fill="#DDE5F0" stroke="none" stroke-width="0"></path>
+              <g stroke="none" stroke-width="0" stroke-linejoin="round">
+                <path d="M748 398 C660 372 600 430 520 392 C460 366 420 400 372 380 C420 444 480 432 540 456 C620 486 690 452 770 456 Z" fill="#C8393B"></path>
+                <path d="M716 640 L650 868 L742 868 L792 700 L852 868 L944 868 L872 640 Z" fill="#1C2130"></path>
+                <path d="M700 430 Q790 392 880 430 L900 660 L690 660 Z" fill="#28304A"></path>
+                <path d="M694 596 L898 596 L901 634 L691 634 Z" fill="#C8393B"></path>
+                <path d="M712 440 L640 580 L700 676 L738 648 L706 584 L768 480 Z" fill="#28304A"></path>
+                <path d="M864 440 L980 520 L1064 508 L1068 556 L966 578 L846 506 Z" fill="#28304A"></path>
+                <path d="M1100 500 L1420 300 L1434 308 L1112 536 Z" fill="#E8EEF6"></path>
+                <circle cx="1084" cy="528" r="34" fill="#EDBE9C"></circle>
+                <path d="M1098 500 l34 -20 M1108 516 l38 -14 M1110 532 l38 -4 M1106 546 l34 8 M1096 558 l26 18 M1080 562 l10 26" fill="none" stroke="#EDBE9C" stroke-width="13" stroke-linecap="round"></path>
+                <ellipse cx="790" cy="330" rx="66" ry="78" fill="#EDBE9C"></ellipse>
+                <path d="M718 330 C700 220 770 196 812 206 C880 214 876 280 864 318 L838 270 L812 296 L782 262 L752 304 Z" fill="#14161F"></path>
+                <path d="M723 308 L857 308 L855 342 L725 342 Z" fill="#F4F1EA"></path>
+              </g>
+              </g>
+        <sc-if value="{{onion}}" hint-placeholder-val="{{true}}">
+          <g fill="none" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" opacity="0.75">
+            <path d="M748 398 C660 372 600 430 520 392 M700 430 Q790 392 880 430 L900 660 L690 660 Z M716 640 L650 868 L742 868 L792 700 L852 868 L944 868 L872 640 M864 440 L980 520 L1064 508 M724 330 a66 78 0 1 0 132 0 a66 78 0 1 0 -132 0" transform="translate(-90 6)" stroke="#2F7FD0"></path>
+            <path d="M748 398 C660 372 600 430 520 392 M700 430 Q790 392 880 430 L900 660 L690 660 Z M716 640 L650 868 L742 868 L792 700 L852 868 L944 868 L872 640 M864 440 L980 520 L1064 508 M724 330 a66 78 0 1 0 132 0 a66 78 0 1 0 -132 0" transform="translate(96 -8)" stroke="#2E9A6A"></path>
+          </g>
+        </sc-if>
+        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <sc-for list="{{strokes}}" as="k" hint-placeholder-count="6">
+            <path d="{{k.d}}" stroke="#D3261F" stroke-width="{{k.w}}" onPointerDown="{{k.hit}}"></path>
+          </sc-for>
+        </g>
+      </svg>
+    </main>
+
+    <aside aria-label="Calques et consignes" style="flex: 1 1 290px; min-width: 0; background: #22252B; border-radius: 10px; padding: 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 17px">Calques</h2>
+      <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px">
+        <li style="background: #3B2B21; border: 2px solid #FF8A3D; border-radius: 8px; padding: 8px 12px">Ma correction</li>
+        <li style="background: #16181C; border: 2px solid #16181C; border-radius: 8px; padding: 8px 12px">Personnage</li>
+        <li style="background: #16181C; border: 2px solid #16181C; border-radius: 8px; padding: 8px 12px">Décor <span style="color: #B9BEC7">· verrouillé</span></li>
+      </ul>
+      <fieldset style="border: 0; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px">
+        <legend style="padding: 0 0 6px; font-size: 17px; font-weight: 700">Mon dessin montre</legend>
+        <label style="min-height: 40px; display: flex; align-items: center; gap: 10px"><input type="checkbox" checked style="width: 20px; height: 20px; accent-color: #FF8A3D">La pose</label>
+        <label style="min-height: 40px; display: flex; align-items: center; gap: 10px"><input type="checkbox" checked style="width: 20px; height: 20px; accent-color: #FF8A3D">Le mouvement</label>
+        <label style="min-height: 40px; display: flex; align-items: center; gap: 10px"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #FF8A3D">Le trait exact</label>
+      </fieldset>
+      <label for="fid" style="display: flex; flex-direction: column; color: #B9BEC7">Fidélité au dessin<input id="fid" type="range" min="0" max="100" value="{{fid}}" onChange="{{setFid}}" style="width: 100%; box-sizing: border-box; margin: 0; height: 40px; accent-color: #FF8A3D"></label>
+      <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px">
+        <button type="button" style="min-height: 44px; border-radius: 8px; border: 1px solid #4A505A; background: transparent; color: #ECEEF1">Ouvrir dans mon logiciel</button>
+        <button type="button" style="min-height: 48px; border: 0; border-radius: 8px; background: #FF8A3D; color: #16181C; font-weight: 700">Refaire le plan</button>
+      </div>
+    </aside>
+  </div>
+
+  <section aria-label="Feuille d'exposition" style="background: #22252B; border-radius: 10px; padding: 12px; overflow-x: auto">
+    <div style="min-width: 960px; display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 6px 10px; align-items: center">
+      <span style="color: #B9BEC7; font-size: 14px">Image</span>
+      <div style="display: grid; grid-template-columns: repeat(48, minmax(0, 1fr)); font-size: 13px; color: #B9BEC7"><sc-for list="{{cells}}" as="c" hint-placeholder-count="48"><span style="white-space: nowrap; overflow: visible">{{c.label}}</span></sc-for></div>
+      <span style="color: #B9BEC7; font-size: 14px">Mes dessins</span>
+      <div style="display: grid; grid-template-columns: repeat(48, minmax(0, 1fr)); gap: 2px"><sc-for list="{{cells}}" as="c" hint-placeholder-count="48"><span style="height: 36px; border-radius: 4px; background: {{c.bg}}; display: flex; align-items: center; justify-content: center"><span style="width: 12px; height: 12px; border-radius: 6px; background: {{c.dot}}"></span></span></sc-for></div>
+      <span style="color: #B9BEC7; font-size: 14px">IA</span>
+      <div style="display: grid; grid-template-columns: 25fr 12fr 11fr; gap: 2px; font-size: 13px; color: #16181C"><span style="background: #9FC7B4; border-radius: 4px; padding: 6px 8px">Reste comme la vidéo</span><span style="background: #F0B58C; border-radius: 4px; padding: 6px 8px">Dessine les intervalles</span><span style="background: #F0B58C; border-radius: 4px; padding: 6px 8px">Dessine les intervalles</span></div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":800}}'>
+class Component extends DCLogic {
+  state = { tool: 'P', onion: true, op: 45, size: 9, fid: 70, live: null, strokes: [
+    { d: 'M724 332 a66 78 0 1 0 132 0 a66 78 0 1 0 -132 0', w: 9 },
+    { d: 'M706 432 Q790 396 876 430 M706 432 L692 656 M876 430 L896 652', w: 9 },
+    { d: 'M872 438 C930 440 976 408 1010 366 C1040 330 1064 296 1094 262', w: 11 },
+    { d: 'M860 500 C940 506 1000 470 1042 414 C1072 378 1098 340 1126 296', w: 11 },
+    { d: 'M1094 262 C1084 226 1120 196 1150 212 C1178 228 1166 284 1126 296', w: 10 },
+    { d: 'M1136 210 L1214 24 M1160 220 L1232 30 L1214 24', w: 9 },
+    { d: 'M748 402 C680 320 610 344 556 300 C500 256 450 292 392 246 M768 450 C690 402 620 420 560 372 C508 332 456 356 400 314 L392 246', w: 9 },
+    { d: 'M1010 640 C1130 600 1216 500 1236 392 M1236 392 L1206 432 M1236 392 L1254 440', w: 7 } ] };
+  pt(e) { const svg = e.currentTarget; const r = svg.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * 1600), Math.round((e.clientY - r.top) / r.height * 900)]; }
+  renderVals() {
+    const st = this.state;
+    const tools = [['P', 'Crayon'], ['B', 'Pinceau'], ['E', 'Gomme'], ['G', 'Remplir'], ['M', 'Sélection'], ['K', 'Déplacer']].map(([key, label]) => ({
+      key, label, on: st.tool === key, bg: st.tool === key ? '#ECEEF1' : 'transparent', fg: st.tool === key ? '#16181C' : '#ECEEF1', pick: () => this.setState({ tool: key }) }));
+    const draws = st.tool === 'P' || st.tool === 'B';
+    const all = st.live ? [...st.strokes, st.live] : st.strokes;
+    const strokes = all.map((k, i) => ({ ...k, hit: () => { if (this.state.tool === 'E') this.setState({ strokes: this.state.strokes.filter((_, j) => j !== i) }); } }));
+    const keys = [25, 37, 48];
+    const cells = Array.from({ length: 48 }, (_, i) => { const n = i + 1; return { label: n === 1 || n % 6 === 0 ? String(n) : '', bg: n === 37 ? '#ECEEF1' : '#16181C', dot: keys.includes(n) ? '#F0503F' : 'transparent' }; });
+    return { tools, strokes, cells, onion: st.onion, op: st.op, opv: st.op / 100, size: st.size, fid: st.fid,
+      onionBg: st.onion ? '#3A3F48' : 'transparent', onionLine: st.onion ? '#ECEEF1' : '#4A505A',
+      toggleOnion: () => this.setState({ onion: !st.onion }),
+      setOp: (e) => this.setState({ op: Number(e.target.value) }),
+      setSize: (e) => this.setState({ size: Number(e.target.value) }),
+      setFid: (e) => this.setState({ fid: Number(e.target.value) }),
+      undo: () => this.setState({ strokes: st.strokes.slice(0, -1) }),
+      down: (e) => { if (!draws) return; const [x, y] = this.pt(e); this.setState({ live: { d: 'M' + x + ' ' + y, w: st.size * (st.tool === 'B' ? 2 : 1) } }); },
+      move: (e) => { if (!this.state.live) return; const [x, y] = this.pt(e); this.setState({ live: { ...this.state.live, d: this.state.live.d + ' L' + x + ' ' + y } }); },
+      up: () => { const l = this.state.live; if (l) this.setState({ strokes: [...this.state.strokes, l], live: null }); } };
+  }
+}
+</script>
+</body>
+</html>

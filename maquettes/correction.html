@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Correction du brouillon</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#16181C}
+a{color:#FFB27D}a:hover{color:#FFD0AE}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
+</style>
+</helmet>
+<div style="box-sizing: border-box; background: #16181C; color: #ECEEF1; font-family: Archivo, system-ui, sans-serif; font-size: 15px; line-height: 1.4; padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 14px">
+
+  <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px">
+    <h1 style="margin: 0; font-size: 19px; font-weight: 700">Le gardien aveugle, épisode 1</h1>
+    <nav aria-label="Étape" style="display: flex; gap: 4px; background: #22252B; border-radius: 8px; padding: 4px">
+      <button type="button" style="min-height: 40px; padding: 0 14px; border: 0; border-radius: 6px; background: transparent; color: #B9BEC7">1. Animatique</button>
+      <button type="button" aria-current="step" style="min-height: 40px; padding: 0 14px; border: 0; border-radius: 6px; background: #ECEEF1; color: #16181C; font-weight: 600">2. Brouillon</button>
+      <button type="button" style="min-height: 40px; padding: 0 14px; border: 0; border-radius: 6px; background: transparent; color: #B9BEC7">3. Version finale</button>
+    </nav>
+    <div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+      <span style="color: #B9BEC7">Dépensé : <strong style="color: #ECEEF1">9 € sur 20 €</strong></span>
+      <button type="button" style="min-height: 48px; padding: 0 20px; border: 0; border-radius: 8px; background: #FF8A3D; color: #16181C; font-weight: 700">Lancer 3 corrections, environ 2 €</button>
+    </div>
+  </header>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch">
+
+    <main style="flex: 999 1 620px; min-width: 0; max-width: 860px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px">
+        <strong style="font-size: 17px">Plan 3</strong>
+        <span style="color: #B9BEC7">00:22,6 · image en pause</span>
+        <div role="group" aria-label="Affichage" style="margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px">
+          <sc-for list="{{modes}}" as="m" hint-placeholder-count="3">
+            <button type="button" aria-pressed="{{m.on}}" onClick="{{m.pick}}" style="min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid {{m.line}}; background: {{m.bg}}; color: #ECEEF1">{{m.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 10px; background: #0D0E11; border-radius: 10px; padding: 10px; align-items: center">
+        <sc-for list="{{panels}}" as="p" hint-placeholder-count="1">
+          <figure style="margin: 0; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+            <svg viewBox="0 0 1600 900" role="img" aria-label="{{p.alt}}" style="display: block; width: 100%; height: auto; border-radius: 6px">
+              <rect width="1600" height="900" fill="{{p.sky}}"></rect>
+              <circle cx="1240" cy="190" r="92" fill="{{p.moon}}" stroke="{{p.ink}}" stroke-width="{{p.w}}"></circle>
+              <path d="M0 520 L210 300 L360 430 L560 210 L800 470 L990 320 L1220 500 L1400 380 L1600 520 L1600 900 L0 900 Z" fill="{{p.far}}" stroke="{{p.ink}}" stroke-width="{{p.w}}"></path>
+              <path d="M560 210 L500 276 L545 268 L575 300 L612 268 Z M210 300 L160 352 L205 346 L238 372 L262 344 Z" fill="{{p.snow}}"></path>
+              <path d="M0 640 Q400 560 800 620 T1600 600 L1600 900 L0 900 Z" fill="{{p.mid}}" stroke="{{p.ink}}" stroke-width="{{p.w}}"></path>
+              <g stroke="{{p.ink}}" stroke-width="{{p.w}}">
+                <path d="M130 600 h190 v120 h-190 Z M1290 590 h200 v130 h-200 Z M1100 570 h130 v90 h-130 Z" fill="{{p.house}}"></path>
+                <path d="M95 606 L225 508 L355 606 Z M1250 596 L1390 484 L1530 596 Z M1070 576 L1165 500 L1260 576 Z" fill="{{p.roof}}"></path>
+                <path d="M200 630 h46 v46 h-46 Z M1364 624 h52 v50 h-52 Z M1146 594 h36 v34 h-36 Z" fill="{{p.light}}"></path>
+              </g>
+              <path d="M0 740 Q500 680 900 730 T1600 716 L1600 900 L0 900 Z" fill="{{p.snow}}" stroke="{{p.ink}}" stroke-width="{{p.w}}"></path>
+              <g stroke="{{p.ink}}" stroke-width="{{p.w}}" stroke-linejoin="round">
+                <path d="M748 398 C660 372 600 430 520 392 C460 366 420 400 372 380 C420 444 480 432 540 456 C620 486 690 452 770 456 Z" fill="{{p.scarf}}"></path>
+                <path d="M716 640 L650 868 L742 868 L792 700 L852 868 L944 868 L872 640 Z" fill="{{p.legs}}"></path>
+                <path d="M700 430 Q790 392 880 430 L900 660 L690 660 Z" fill="{{p.body}}"></path>
+                <path d="M694 596 L898 596 L901 634 L691 634 Z" fill="{{p.scarf}}"></path>
+                <path d="M712 440 L640 580 L700 676 L738 648 L706 584 L768 480 Z" fill="{{p.body}}"></path>
+                <path d="M864 440 L980 520 L1064 508 L1068 556 L966 578 L846 506 Z" fill="{{p.body}}"></path>
+                <path d="M1100 500 L1420 300 L1434 308 L1112 536 Z" fill="{{p.blade}}"></path>
+                <circle cx="1084" cy="528" r="34" fill="{{p.skin}}"></circle>
+                <path d="M1098 500 l34 -20 M1108 516 l38 -14 M1110 532 l38 -4 M1106 546 l34 8 M1096 558 l26 18 M1080 562 l10 26" fill="none" stroke="{{p.finger}}" stroke-width="13" stroke-linecap="round"></path>
+                <ellipse cx="790" cy="330" rx="66" ry="78" fill="{{p.skin}}"></ellipse>
+                <path d="M718 330 C700 220 770 196 812 206 C880 214 876 280 864 318 L838 270 L812 296 L782 262 L752 304 Z" fill="{{p.hair}}"></path>
+                <path d="M723 308 L857 308 L855 342 L725 342 Z" fill="{{p.band}}"></path>
+              </g>
+              <sc-if value="{{p.notes}}" hint-placeholder-val="{{true}}">
+                <g fill="none" stroke-width="9" stroke-linecap="round">
+                  <path d="M1046 470 C1110 424 1196 470 1184 540 C1176 610 1080 630 1040 580 C1012 540 1018 496 1064 462" stroke="#FF8A3D"></path>
+                  <path d="M392 340 C500 312 640 352 660 420 C672 490 520 506 420 474 C340 446 330 372 412 334" stroke="#5AB0FF"></path>
+                  <path d="M1340 604 C1384 584 1440 600 1444 646 C1444 700 1370 706 1344 676 C1326 650 1330 616 1356 598" stroke="#FFD84D"></path>
+                </g>
+                <g font-family="Archivo, sans-serif" font-size="34" font-weight="700" text-anchor="middle" fill="#16181C">
+                  <circle cx="1198" cy="452" r="30" fill="#FF8A3D"></circle><text x="1198" y="464">1</text>
+                  <circle cx="384" cy="318" r="30" fill="#5AB0FF"></circle><text x="384" y="330">2</text>
+                  <circle cx="1470" cy="586" r="30" fill="#FFD84D"></circle><text x="1470" y="598">3</text>
+                </g>
+              </sc-if>
+            </svg>
+            <sc-if value="{{p.caption}}" hint-placeholder-val="{{false}}"><figcaption style="color: #B9BEC7">{{p.caption}}</figcaption></sc-if>
+          </figure>
+        </sc-for>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+        <button type="button" aria-label="Image précédente" style="width: 44px; height: 44px; border: 0; border-radius: 8px; background: #2A2E35; color: #ECEEF1"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 L6 9 L12 15"></path></svg></button>
+        <button type="button" aria-label="Lecture" style="width: 52px; height: 44px; border: 0; border-radius: 8px; background: #ECEEF1; color: #16181C"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path d="M4 2 L15 9 L4 16 Z"></path></svg></button>
+        <button type="button" aria-label="Image suivante" style="width: 44px; height: 44px; border: 0; border-radius: 8px; background: #2A2E35; color: #ECEEF1"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3 L12 9 L6 15"></path></svg></button>
+        <button type="button" style="min-height: 44px; padding: 0 14px; border: 0; border-radius: 8px; background: #2A2E35; color: #ECEEF1">Rejouer le plan en boucle</button>
+        <a href="Dessin.dc.html" style="margin-left: auto; min-height: 44px; box-sizing: border-box; padding: 0 16px; border-radius: 8px; border: 1px solid #FF8A3D; color: #FFB27D; text-decoration: none; font-weight: 600; display: flex; align-items: center">Dessiner la correction</a>
+      </div>
+
+      <section aria-label="Nouvelle remarque" style="background: #22252B; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+          <div role="group" aria-label="Couleur de la remarque" style="display: flex; gap: 6px">
+            <sc-for list="{{colors}}" as="c" hint-placeholder-count="5">
+              <button type="button" aria-label="{{c.name}}" aria-pressed="{{c.on}}" onClick="{{c.pick}}" style="width: 44px; height: 44px; border-radius: 22px; background: {{c.hex}}; border: 3px solid {{c.ring}}; color: #16181C; font-weight: 700; padding: 0">{{c.n}}</button>
+            </sc-for>
+          </div>
+          <label for="portee" style="margin-left: auto; color: #B9BEC7">Corriger</label>
+          <select id="portee" style="min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid #4A505A; background: #16181C; color: #ECEEF1; font: inherit">
+            <option>tout le plan</option>
+            <option>ce moment seulement</option>
+            <option>tout l'épisode</option>
+          </select>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <label for="remarque" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Remarque</label>
+          <input id="remarque" type="text" placeholder="{{hint}}" style="flex: 1 1 260px; min-width: 0; box-sizing: border-box; min-height: 48px; padding: 0 14px; border-radius: 8px; border: 1px solid #4A505A; background: #16181C; color: #ECEEF1; font: inherit">
+          <button type="button" aria-pressed="{{rec}}" onClick="{{toggleRec}}" style="min-height: 48px; padding: 0 16px; border-radius: 8px; border: 1px solid {{recLine}}; background: {{recBg}}; color: #ECEEF1; font-weight: 600; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="1.5" width="6" height="9" rx="3"></rect><path d="M3 8.5 a6 6 0 0 0 12 0 M9 14.5 v2.5"></path></svg>{{recLabel}}</button>
+          <button type="button" style="min-height: 48px; padding: 0 18px; border: 0; border-radius: 8px; background: #ECEEF1; color: #16181C; font-weight: 600">Ajouter</button>
+        </div>
+      </section>
+    </main>
+
+    <aside aria-label="Remarques" style="flex: 1 1 340px; min-width: 0; background: #22252B; border-radius: 10px; padding: 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 17px">Remarques</h2>
+      <p style="margin: 0; color: #B9BEC7">Plan 3 · refait une seule fois pour les trois</p>
+      <sc-for list="{{remarks}}" as="r" hint-placeholder-count="3">
+        <button type="button" aria-pressed="{{r.on}}" onClick="{{r.pick}}" style="text-align: left; border-radius: 8px; border: 2px solid {{r.line}}; background: #16181C; color: #ECEEF1; padding: 12px; display: flex; gap: 12px; align-items: flex-start">
+          <span style="flex: none; width: 28px; height: 28px; border-radius: 14px; background: {{r.hex}}; color: #16181C; font-weight: 700; display: flex; align-items: center; justify-content: center">{{r.n}}</span>
+          <span style="display: flex; flex-direction: column; gap: 4px; min-width: 0"><span>{{r.text}}</span><span style="color: #B9BEC7; font-size: 13px">{{r.meta}}</span></span>
+        </button>
+      </sc-for>
+      <div style="height: 1px; background: #3A3F48; margin: 4px 0"></div>
+      <p style="margin: 0; color: #B9BEC7">Plan 5 · corrigé, à valider</p>
+      <div style="background: #16181C; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+        <span>Le village disparaît à la fin du plan</span>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <button type="button" onClick="{{showCompare}}" style="flex: 1 1 100%; min-height: 44px; border-radius: 8px; border: 1px solid #4A505A; background: transparent; color: #ECEEF1">Comparer avant et après</button>
+          <button type="button" style="flex: 1 1 120px; min-height: 44px; border: 0; border-radius: 8px; background: #ECEEF1; color: #16181C; font-weight: 600">Garder le nouveau</button>
+          <button type="button" style="flex: 1 1 120px; min-height: 44px; border-radius: 8px; border: 1px solid #4A505A; background: transparent; color: #ECEEF1">Garder l'ancien</button>
+        </div>
+      </div>
+      <p style="margin: auto 0 0; color: #B9BEC7; font-size: 14px">Une demande plus large ? Parlez à Claude : « Le combat est trop lent, coupe 10 secondes. »</p>
+    </aside>
+  </div>
+
+  <section aria-label="Ligne de temps" style="background: #22252B; border-radius: 10px; padding: 12px; overflow-x: auto">
+    <div style="min-width: 900px; display: grid; grid-template-columns: 92px minmax(0, 1fr); column-gap: 10px">
+      <div style="display: flex; flex-direction: column; gap: 6px; color: #B9BEC7; font-size: 14px">
+        <span style="height: 20px">Temps</span>
+        <span style="height: 58px; display: flex; align-items: center">Vidéo</span>
+        <span style="height: 58px; display: flex; align-items: center">Animatique</span>
+        <span style="height: 32px; display: flex; align-items: center">Voix</span>
+        <span style="height: 32px; display: flex; align-items: center">Musique</span>
+      </div>
+      <div style="position: relative; display: flex; flex-direction: column; gap: 6px">
+        <div style="height: 20px; display: flex; justify-content: space-between; color: #B9BEC7; font-size: 13px"><span>0:00</span><span>0:15</span><span>0:30</span><span>0:45</span><span>1:00</span></div>
+        <div style="height: 58px; display: flex; gap: 3px">
+          <sc-for list="{{shots}}" as="s" hint-placeholder-count="7">
+            <div style="flex: {{s.d}} 1 0; min-width: 0; box-sizing: border-box; border-radius: 6px; border: 2px solid {{s.line}}; background: {{s.bg}}; padding: 5px 8px; overflow: hidden"><div style="font-weight: 600; white-space: nowrap">Plan {{s.n}}</div><div style="font-size: 13px; color: {{s.ink}}; white-space: nowrap">{{s.state}}</div></div>
+          </sc-for>
+        </div>
+        <div style="height: 58px; display: flex; gap: 3px">
+          <sc-for list="{{shots}}" as="s" hint-placeholder-count="7">
+            <div style="flex: {{s.d}} 1 0; min-width: 0; border-radius: 6px; background: #E9EAEC; overflow: hidden"><svg aria-hidden="true" viewBox="0 0 120 58" preserveAspectRatio="xMidYMid meet" style="display: block; width: 100%; height: 100%" fill="none" stroke="#4A4F58" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{s.sketch}}"></path></svg></div>
+          </sc-for>
+        </div>
+        <div style="height: 32px; position: relative; font-size: 13px; color: #16181C">
+          <div style="position: absolute; left: 14%; width: 14%; top: 0; bottom: 0; box-sizing: border-box; background: #9FC7B4; border-radius: 6px; padding: 7px 8px; overflow: hidden; white-space: nowrap">« Qui est là ? »</div>
+          <div style="position: absolute; left: 38.5%; width: 17%; top: 0; bottom: 0; box-sizing: border-box; background: #9FC7B4; border-radius: 6px; padding: 7px 8px; overflow: hidden; white-space: nowrap">« Restez derrière moi. »</div>
+          <div style="position: absolute; left: 76%; width: 18%; top: 0; bottom: 0; box-sizing: border-box; background: #9FC7B4; border-radius: 6px; padding: 7px 8px; overflow: hidden; white-space: nowrap">« Le village dort. »</div>
+        </div>
+        <div style="height: 32px; display: flex; gap: 3px; font-size: 13px; color: #16181C">
+          <div style="flex: 24 1 0; box-sizing: border-box; background: #B7B3D6; border-radius: 6px; padding: 7px 8px">Calme</div>
+          <div style="flex: 27 1 0; box-sizing: border-box; background: #B7B3D6; border-radius: 6px; padding: 7px 8px">Combat</div>
+          <div style="flex: 9 1 0; box-sizing: border-box; background: #B7B3D6; border-radius: 6px; padding: 7px 8px">Calme</div>
+        </div>
+        <div aria-hidden="true" style="position: absolute; left: 37.7%; top: 16px; bottom: 0; width: 2px; background: #FFFFFF"></div>
+        <div aria-hidden="true" style="position: absolute; left: calc(37.7% - 6px); top: 10px; width: 14px; height: 14px; border-radius: 7px; background: #FFFFFF"></div>
+      </div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  state = { mode: 'video', color: 3, remark: 0, rec: false };
+  renderVals() {
+    const st = this.state;
+    const col = { ink: 'none', w: 0, sky: '#2B3D63', moon: '#F3EBD2', far: '#415681', mid: '#2F4468', snow: '#DDE5F0', house: '#3A3036', roof: '#211D26', light: '#FFC45E', scarf: '#C8393B', legs: '#1C2130', body: '#28304A', blade: '#E8EEF6', skin: '#EDBE9C', finger: '#EDBE9C', hair: '#14161F', band: '#F4F1EA' };
+    const pen = { ink: '#4A4F58', w: 6, sky: '#F4F4F2', moon: '#F4F4F2', far: '#ECECEA', mid: '#E4E4E1', snow: '#F4F4F2', house: '#DADAD6', roof: '#C6C6C1', light: '#F4F4F2', scarf: '#CFCFCA', legs: '#BDBDB8', body: '#D6D6D1', blade: '#F4F4F2', skin: '#F4F4F2', finger: '#4A4F58', hair: '#8D9098', band: '#F4F4F2' };
+    let panels;
+    if (st.mode === 'split') panels = [
+      { ...col, notes: true, alt: 'Image vidéo du plan 3 avec trois remarques entourées', caption: 'Vidéo' },
+      { ...pen, notes: false, alt: 'Croquis du plan 3 dans l’animatique', caption: 'Animatique, au même instant' }];
+    else if (st.mode === 'compare') panels = [
+      { ...col, notes: false, alt: 'Ancienne version', caption: 'Avant' },
+      { ...col, finger: '#28304A', light: '#FFB03B', notes: false, alt: 'Nouvelle version', caption: 'Après' }];
+    else panels = [{ ...col, notes: true, alt: 'Image vidéo du plan 3 avec trois remarques entourées', caption: '' }];
+
+    const modes = [['video', 'Vidéo'], ['split', 'Vidéo + animatique'], ['compare', 'Avant / après']].map(([id, label]) => ({
+      label, on: st.mode === id, bg: st.mode === id ? '#3A3F48' : 'transparent', line: st.mode === id ? '#ECEEF1' : '#4A505A',
+      pick: () => this.setState({ mode: id }) }));
+
+    const pal = [['Orange', '#FF8A3D'], ['Bleu', '#5AB0FF'], ['Jaune', '#FFD84D'], ['Rose', '#FF9CCB'], ['Vert', '#4FC08D']];
+    const colors = pal.map(([name, hex], i) => ({ name: name + ', remarque ' + (i + 1), hex, n: i + 1, on: st.color === i,
+      ring: st.color === i ? '#FFFFFF' : '#22252B', pick: () => this.setState({ color: i }) }));
+
+    const remarks = [
+      ['La main a six doigts', 'Vocal · tout le plan'],
+      ['L’écharpe est trop raide, elle doit flotter au vent', 'Texte · tout le plan'],
+      ['Cette fenêtre doit être éteinte', 'Texte · tout l’épisode']
+    ].map(([text, meta], i) => ({ text, meta, n: i + 1, hex: pal[i][1], on: st.remark === i,
+      line: st.remark === i ? pal[i][1] : '#16181C', pick: () => this.setState({ remark: i, color: i }) }));
+
+    const sk = ['M4 44 L30 18 L48 36 L72 12 L112 46 M88 14 a6 6 0 1 0 .1 0', 'M10 48 h100 M24 48 V28 L40 16 L56 28 V48 M70 48 V32 L84 22 L98 32 V48', 'M58 12 a7 7 0 1 0 .1 0 M58 28 V44 L48 54 M58 44 L68 54 M58 32 L82 26 L104 12', 'M40 30 a16 16 0 1 0 40 0 a16 16 0 1 0 -40 0 M44 28 H76 M44 34 H76', 'M34 14 a6 6 0 1 0 .1 0 M34 28 V52 M34 34 L56 26 M88 14 a6 6 0 1 0 .1 0 M88 28 V52 M88 34 L64 24', 'M16 48 L104 10 M30 14 L46 26 M78 34 L98 46', 'M8 46 Q60 30 112 46 M60 16 a6 6 0 1 0 .1 0 M60 30 V42'];
+    const kinds = { ok: ['Validé', '#3F6B57', '#26352F', '#B5DCC8'], fix: ['3 remarques', '#FF8A3D', '#3B2B21', '#FFC9A5'], check: ['À valider', '#5AB0FF', '#1F3042', '#B5DAFF'], see: ['À revoir', '#4A505A', '#2A2E35', '#B9BEC7'] };
+    const shots = [[8, 'ok'], [10, 'ok'], [6, 'fix'], [8, 'ok'], [12, 'check'], [7, 'see'], [9, 'see']].map(([d, k], i) => ({
+      n: i + 1, d, state: kinds[k][0], line: kinds[k][1], bg: kinds[k][2], ink: kinds[k][3], sketch: sk[i] }));
+
+    return { panels, modes, colors, remarks, shots,
+      hint: st.rec ? 'Claude écrit ce que vous dites…' : 'Décrivez le problème, par exemple : le ciel est trop clair',
+      rec: st.rec, recLabel: st.rec ? 'Arrêter' : 'Parler', recBg: st.rec ? '#8E2B2B' : '#2A2E35', recLine: st.rec ? '#FF9C9C' : '#4A505A',
+      toggleRec: () => this.setState({ rec: !st.rec }),
+      showCompare: () => this.setState({ mode: 'compare' }) };
+  }
+}
+</script>
+</body>
+</html>

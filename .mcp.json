@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "studio": {
+      "command": "${STUDIO_PYTHON:-python}",
+      "args": ["-m", "studio.bridge_mcp"],
+      "env": {
+        "PYTHONPATH": "${STUDIO_ROOT:-.}",
+        "PYTHONUTF8": "1",
+        "STUDIO_DATA": "${STUDIO_DATA:-}"
+      }
+    }
+  }
+}

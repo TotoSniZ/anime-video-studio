@@ -77,7 +77,9 @@ On Windows, FFmpeg can also be installed with: `winget install Gyan.FFmpeg`
 
 The first time, the installation takes a minute or two. The page then opens in your browser. Keep the other window open: it is your Claude Code. Without a picture AI, the free simulator makes test drawings, so that you can discover every step without spending anything.
 
-Mac and Linux are not tested yet. Planned command: `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/python -m studio.launch`
+Mac and Linux are not tested yet: if you have one, your try helps us. Planned command: `sh start.sh`
+
+Graphics cards: tried with NVIDIA. AMD, Intel Arc and Apple go through ComfyUI, which supports them, but have not been tried here yet: see the [roadmap](ROADMAP.md).
 
 ## Uninstall everything
 
@@ -93,4 +95,5 @@ The Studio adds nothing to the Windows startup or registry.
 - [Terms of use and copyright](TERMS.md): you are responsible for what you create and publish.
 - [The complete guide](ANIME-AI-GUIDE.en.md), to create an anime episode.
 - [Add an AI](ADD-AN-AI.md), [file formats](FORMAT.md), [contribute](CONTRIBUTING.md), [report a security problem](SECURITY.md).
+- [Roadmap](ROADMAP.md): what is missing and where to help.
 - [Version history](CHANGELOG.md). [MIT](LICENSE) licence.

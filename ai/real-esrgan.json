@@ -37,5 +37,6 @@
   },
   "price": {},
   "link": "https://huggingface.co/Comfy-Org/Real-ESRGAN_repackaged",
+  "tested_on": ["Windows 11, NVIDIA RTX 5080, 16 GB"],
   "checked_on": "2026-12-22"
 }

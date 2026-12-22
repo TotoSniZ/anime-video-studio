@@ -76,7 +76,9 @@ Sous Windows, FFmpeg s'installe aussi avec : `winget install Gyan.FFmpeg`
 
 La première fois, l'installation prend une minute ou deux. La page s'ouvre ensuite dans votre navigateur. Gardez l'autre fenêtre ouverte : c'est votre Claude Code. Sans IA d'image installée, le simulateur gratuit fait des dessins d'essai, pour découvrir toutes les étapes sans rien dépenser.
 
-Mac et Linux ne sont pas encore testés. Commande prévue : `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/python -m studio.launch`
+Mac et Linux ne sont pas encore testés : si vous en avez un, votre essai nous aide. Commande prévue : `sh start.sh`
+
+Cartes graphiques : essayé avec NVIDIA. AMD, Intel Arc et Apple passent par ComfyUI, qui les prend en charge, mais n'ont pas encore été essayées ici : voir la [feuille de route](ROADMAP.fr.md).
 
 ## Tout désinstaller
 
@@ -92,4 +94,5 @@ Le Studio n'ajoute rien au démarrage de Windows ni au registre.
 - [Conditions d'utilisation et droits d'auteur](TERMS.fr.md) : vous êtes responsable de ce que vous créez et publiez.
 - [Le guide complet](GUIDE-ANIME-IA.md), pour créer un épisode d'animé.
 - [Ajouter une IA](ADD-AN-AI.fr.md), [format des fichiers](FORMAT.md) (en anglais), [contribuer](CONTRIBUTING.fr.md), [signaler un problème de sécurité](SECURITY.md).
+- [Feuille de route](ROADMAP.fr.md) : ce qui manque et où aider.
 - [Historique des versions](CHANGELOG.md). Licence [MIT](LICENSE).

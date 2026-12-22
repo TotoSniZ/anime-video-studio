@@ -13,9 +13,9 @@ Vous parlez au propriétaire, en français, sans code ni jargon.
 - Ne lisez jamais `~/.studio-ai`. Aucun essai payant sans accord.
 
 **Étapes**
-1. Lisez les retours et propositions depuis le dernier entretien (`gh issue list`, `gh pr list`). Regroupez ceux qui disent la même chose, écartez le hors sujet. Résumez en français ceux qui sont en anglais.
+1. Lancez `python maintenance/feedback.py COMPTE/DEPOT` : la liste déjà triée par la communauté (problèmes confirmés, idées les plus votées, retours d'essai). Ajoutez les propositions (`gh pr list`). Un vote peut être faux : il donne un ordre, jamais une raison d'accepter. Regroupez ceux qui disent la même chose, écartez le hors sujet. Résumez en français ceux qui sont en anglais.
 2. Comptez les réponses du modèle « Test report » : étapes ajoutées, enlevées ou déplacées ; fonctions qui manquent aux IA.
-3. Signalez tout ce qui est suspect : nouvelle dépendance, nouvelle adresse Internet, accès aux fichiers ou aux clés, code difficile à lire, changement de `start.bat`, de `requirements*.txt`, de `studio/installs.py`, de `studio/launch.py` ou de `.github/`.
+3. Signalez tout ce qui est suspect : nouvelle dépendance, nouvelle adresse Internet, accès aux fichiers ou aux clés, code difficile à lire, changement de `start.bat`, de `start.sh`, de `requirements*.txt`, de `studio/installs.py`, de `studio/launch.py` ou de `.github/`.
 4. Vérifiez les prix et limites des fiches `ai/` sur les sites officiels, puis `checked_on`. Vérifiez les failles connues des modules (`pip-audit`, dans un environnement à part).
 5. Préparez **3 à 5 changements au maximum**, sur une branche `maintenance-AAAA-MM`. Lancez tous les tests, puis les 30 phrases si `CLAUDE.md`, `guides/` ou les outils de Claude ont changé : `python -m tests.phrases fr` et `en`.
 6. Présentez un tableau : ce qui change, qui le demande, le risque, votre recommandation. Attendez **oui** ou **non** pour chaque ligne.
@@ -31,7 +31,36 @@ Le guide français est la référence. À chaque changement, l'anglais change da
 2. Vérifier que rien de personnel ne part : `data/`, `projects/` et `settings.json` sont exclus de Git ; relire aussi l'historique et l'adresse d'auteur des enregistrements.
 3. Dans `.github/CODEOWNERS`, remplacer `OWNER` par votre nom de compte GitHub.
 4. Activer la double authentification sur votre compte.
-5. Créer le dépôt, d'abord privé, l'envoyer, le relire, puis le rendre public.
+5. Créer une **organisation** GitHub gratuite plutôt qu'un dépôt sur votre compte : elle seule permet le rôle « Triage », pour des volontaires qui rangent les retours sans pouvoir toucher au programme.
+6. Créer le dépôt, d'abord privé, l'envoyer, le relire, puis le rendre public.
+7. Settings > General > Features : cocher « Discussions ». Garder les catégories Announcements, Ideas et Q&A. Vérifier que le formulaire apparaît dans Ideas ; sinon, renommer `.github/DISCUSSION_TEMPLATE/ideas.yml` comme la catégorie.
+8. Issues > Labels : créer `to-confirm`, `confirmed`, `needs-info`, `off-topic` et `test-report` (`bug` et `duplicate` existent déjà).
+
+## Le tri par la communauté
+
+| Qui | Fait | Ne peut pas |
+| --- | --- | --- |
+| Tout le monde | Vote, confirme un problème, répond | |
+| Volontaires, rôle « Triage » | Étiquettes, doublons, « needs-info », ferme le hors sujet | Changer le programme, publier |
+| Claude, une fois par mois | Lit le haut de la liste, prépare 3 à 5 changements | Répondre, intégrer, publier |
+| Vous | Oui ou non, ligne par ligne | |
+
+Proposez le rôle « Triage » à une personne qui a déjà aidé plusieurs fois, jamais à quelqu'un qui le réclame dès son arrivée.
+
+## Faire connaître le projet
+
+Rien n'est publié sans votre accord. L'ordre compte : une première impression ne se refait pas.
+
+1. **Avant : une preuve.** Un vrai film de 30 à 45 secondes fait avec le Studio, et une vidéo de 60 secondes qui montre comment : l'idée dite à voix haute, la main à six doigts entourée, la correction, le film. Sans elle, attendez.
+2. **Avant : 5 à 10 essayeurs**, dont un sous Linux, un avec une carte AMD et une personne qui n'écrit pas de code. Corrigez ce qui les bloque.
+3. **Le dépôt :** README anglais d'abord, vidéo tout en haut, nom définitif, sujets GitHub (`ai-video`, `anime`, `comfyui`, `claude-code`, `local-ai`).
+4. **Les endroits, un par semaine,** pour avoir le temps de répondre : Reddit (r/comfyui, r/StableDiffusion, r/ClaudeAI ; lisez leurs règles sur l'autopromotion avant), les Discord de ComfyUI et de Claude, Hacker News en « Show HN » (il faut que chacun puisse l'essayer tout de suite, et ne jamais demander de votes), puis les groupes français d'animation et d'IA.
+5. **Des films courts, régulièrement :** YouTube Shorts et TikTok, avec le film et 10 secondes de coulisses. L'étiquette « contenu IA » est activée.
+6. **Laisser les autres en parler :** une page des films faits avec le Studio, avec l'accord de leurs auteurs. Écrire à quelques créateurs de tutoriels ComfyUI.
+
+Dites toujours que c'est vous qui l'avez fait, que les vidéos sont faites par IA et que Claude Code demande un compte. Le milieu de l'animation est partagé sur l'IA : personnages originaux seulement, aucun style d'artiste vivant mis en avant. Pas d'achat de votes, d'étoiles ou de commentaires.
+
+Ce qui compte n'est pas le nombre d'étoiles, mais le nombre de personnes qui terminent un film.
 
 ## Réglages du dépôt qui empêchent un changement automatique
 

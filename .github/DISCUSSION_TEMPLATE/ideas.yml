@@ -1,0 +1,23 @@
+body:
+  - type: markdown
+    attributes:
+      value: "Search first: if the idea exists, vote for it (arrow ↑) instead. / Cherchez d'abord : si l'idée existe déjà, votez pour elle (flèche ↑)."
+  - type: textarea
+    id: problem
+    attributes: { label: "What you wanted to do, and what stopped you / Ce que vous vouliez faire, et ce qui a bloqué" }
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes: { label: "Your idea, in one or two sentences / Votre idée, en une ou deux phrases" }
+    validations: { required: true }
+  - type: dropdown
+    id: subject
+    attributes: { label: "Subject / Sujet", options: ["A step of the work / Une étape", "A new AI / Une nouvelle IA", "A computer or graphics card / Un ordinateur ou une carte", "The page / La page", "The guide / Le guide", "Other / Autre"] }
+    validations: { required: true }
+  - type: checkboxes
+    id: help
+    attributes:
+      label: "You / Vous"
+      options:
+        - label: "I can test it / Je peux l'essayer"
+        - label: "I can write it / Je peux l'écrire"

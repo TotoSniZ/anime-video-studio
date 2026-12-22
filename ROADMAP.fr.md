@@ -1,0 +1,58 @@
+# La suite du Studio
+
+[English](ROADMAP.md)
+
+Ce qui manque, dans l'ordre conseillé. Rien n'est promis ni daté : l'ordre change avec les retours. « Fait » veut dire essayé pour de vrai.
+
+**Vous voulez aider ?** Les lignes 🖐 n'attendent que quelqu'un qui a le bon ordinateur. Voir [Contribuer](CONTRIBUTING.fr.md).
+
+## 1. Marcher sur plus d'ordinateurs
+
+| Système | État | Ce qu'il reste |
+| --- | --- | --- |
+| Windows 11 | Fait | |
+| Linux 🖐 | Prévu dans le code, jamais essayé | Lancer `start.sh`, faire un film avec le simulateur, puis avec ComfyUI ; une voix gratuite, car celle de Windows n'y existe pas |
+| Mac (puce Apple) 🖐 | Prévu dans le code, jamais essayé | La même chose ; mesurer si la vidéo locale est utilisable |
+| Android, iPhone | Pas possible comme programme : Claude Code, FFmpeg et les IA demandent un ordinateur | Étudier une **télécommande** : regarder et corriger depuis le téléphone, sur le réseau de la maison. Le Studio ne répond aujourd'hui qu'à son propre ordinateur ; l'ouvrir demande un vrai travail de sécurité |
+
+| Carte graphique | Images, vidéo, agrandissement (ComfyUI) | Voix d'acteur (VoxCPM2) |
+| --- | --- | --- |
+| NVIDIA | Fait avec une RTX 5080 | Prévu, pas essayé |
+| AMD 🖐 | Prise en charge par ComfyUI (sous Windows : RX 6000 et plus récentes) ; pas essayée avec le Studio | L'installation du Studio est faite pour NVIDIA : à adapter |
+| Intel Arc 🖐 | Prise en charge par ComfyUI ; pas essayée avec le Studio | À adapter |
+| Puce Apple 🖐 | Prise en charge par ComfyUI ; pas essayée avec le Studio | À adapter |
+| Une autre marque | Dès que ComfyUI la prend en charge : le Studio ne parle jamais directement à la carte | |
+| Aucune | IA en ligne, ou simulateur | Voix de Windows |
+
+À construire :
+- Reconnaître la carte et sa mémoire au premier lancement, puis conseiller les IA qui y tiennent.
+- Installer ComfyUI depuis « Outils et budget », dans la version qui convient à la carte.
+- Des recettes pour 8 et 12 Go de mémoire (Wan 2.2 5B, versions allégées).
+- Des essais automatiques sous Windows, Linux et Mac à chaque changement, avec le simulateur.
+
+## 2. Ajouter une IA en quelques minutes
+
+Aujourd'hui : une fiche dans `ai/`, et souvent aucun code ([Ajouter une IA](ADD-AN-AI.fr.md)). À construire :
+- **Un bouton « Ajouter une IA »** : on dépose un workflow ComfyUI, le Studio reconnaît les champs, écrit la fiche et fait un essai.
+- **Un contrôle de la fiche** qui dit en clair ce qui manque.
+- **Un essai comparatif** : la même image et le même mouvement avec deux IA, côte à côte, avec le temps et le prix.
+- **Une liste commune de fiches**, chacune avec les ordinateurs où elle a marché (`tested_on`).
+- Une alerte quand le prix d'une fiche n'a pas été vérifié depuis trois mois.
+
+## 3. Améliorer le travail
+
+- Essayer pour de vrai Kling 4.5 avec un dialogue, et l'ouverture du montage dans DaVinci Resolve et Premiere Pro.
+- Garder le même visage d'un plan à l'autre : comparer les méthodes d'images de référence.
+- Une banque de bruitages libres, et des bruitages créés par une IA locale.
+- Sous-titres en plusieurs langues, couleur par personnage, police au choix.
+- Plusieurs épisodes dans un projet, avec les mêmes personnages et décors.
+- Reprendre un modèle d'étapes partagé par quelqu'un d'autre.
+- Rendu de nuit : lancer tous les clips gratuits le soir, avec un résumé le matin.
+
+## 4. Vérifier que c'est mieux
+
+Un changement du workflow entre dans la version officielle s'il améliore une de ces mesures sans abîmer les autres : étapes terminées sans aide, temps de la personne, nombre de plans refaits, coût, note du résultat. Le même petit film (7 plans, 19 secondes) sert de comparaison à chaque version.
+
+## Ce qui ne changera pas
+
+Rien de payant sans votre clic. Pas de mesure d'audience. Pas de compte à créer pour le Studio. Vos projets restent chez vous, dans des fichiers lisibles.

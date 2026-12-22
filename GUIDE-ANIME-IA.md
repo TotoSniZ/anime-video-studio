@@ -205,6 +205,8 @@ Chaque IA a une petite fiche dans le dossier `ai/` :
   "price_per_s": { "480p": 0.066, "1080p": 0.246 }, "checked_on": "2026-12-22" }
 ```
 
+La suite prévue est dans la [feuille de route](ROADMAP.fr.md) : autres cartes graphiques (AMD, Intel, Apple), Linux et Mac, ajout d’une IA par un bouton, essais comparatifs.
+
 ### Personnaliser son workflow
 
 Chacun peut enlever une étape, en ajouter une, changer d’IA ou régler le nombre de contrôles. Claude note ces choix dans `my-workflow.json` et les suit avant les conseils du guide. Trois règles ne se retirent pas : accord avant une dépense ou une installation, budget maximum, clés d’accès hors de la conversation.
@@ -768,9 +770,9 @@ Chacun peut copier le guide et le Studio, les modifier et en faire ce qu’il ve
 
 Le projet est entretenu bénévolement : aucune réponse ni aucun délai n’est garanti. Les retours sont examinés environ une fois par mois.
 
-1. Claude regroupe les retours semblables et signale ce qui paraît suspect.
-2. Il prépare et teste les changements les plus demandés, sans les publier.
-3. L’auteur accepte ou refuse chaque changement.
+1. **La communauté trie d’abord.** Une idée se propose dans les Discussions et monte avec les votes. Un problème attend qu’une deuxième personne le confirme. Des volontaires rangent les doublons.
+2. Claude prend le haut de la liste, regroupe les retours semblables et signale ce qui paraît suspect. Il prépare et teste les changements les plus demandés, sans les publier.
+3. L’auteur accepte ou refuse chaque changement. Les votes donnent un ordre, pas une décision.
 4. Les changements acceptés entrent dans la version suivante, avec une ligne dans l’historique.
 
 **Aucun changement n’est accepté automatiquement,** car le Studio s’exécute sur l’ordinateur des utilisateurs.

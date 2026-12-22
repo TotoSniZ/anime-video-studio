@@ -57,4 +57,5 @@ Règles :
 1. `.venv\Scripts\python.exe -m unittest discover -t . -s tests`
 2. D'abord sans payer : remplacez le service par un faux, comme dans `tests/test_ais.py`.
 3. Relancez le Studio, choisissez l'IA dans « Outils et budget », puis « Essayer une autre IA » sur un plan pour comparer côte à côte.
-4. Un seul essai payant, le plus petit possible, et seulement avec l'accord du propriétaire.
+4. Notez dans `tested_on` votre système, votre carte graphique et sa mémoire, seulement après un vrai résultat. Une autre personne ajoute le sien à la suite.
+5. Un seul essai payant, le plus petit possible, et seulement avec l'accord du propriétaire.

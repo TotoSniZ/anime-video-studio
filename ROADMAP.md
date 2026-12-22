@@ -1,0 +1,58 @@
+# What comes next
+
+[Français](ROADMAP.fr.md)
+
+What is missing, in the suggested order. Nothing is promised or dated: the order changes with your feedback. "Done" means really tried.
+
+**Want to help?** The lines with 🖐 only need someone who has the right computer. See [Contributing](CONTRIBUTING.md).
+
+## 1. Work on more computers
+
+| System | State | What is left |
+| --- | --- | --- |
+| Windows 11 | Done | |
+| Linux 🖐 | Planned in the code, never tried | Run `start.sh`, make a film with the simulator, then with ComfyUI; a free voice, since the Windows one does not exist there |
+| Mac (Apple chip) 🖐 | Planned in the code, never tried | The same; measure whether local video is usable |
+| Android, iPhone | Not possible as a program: Claude Code, FFmpeg and the AIs need a computer | Study a **remote control**: watch and correct from the phone, on the home network. Today the Studio only answers its own computer; opening it needs real security work |
+
+| Graphics card | Pictures, video, enlargement (ComfyUI) | Actor voices (VoxCPM2) |
+| --- | --- | --- |
+| NVIDIA | Done with an RTX 5080 | Planned, not tried |
+| AMD 🖐 | Supported by ComfyUI (on Windows: RX 6000 and newer); not tried with the Studio | The Studio's installation is made for NVIDIA: to be adapted |
+| Intel Arc 🖐 | Supported by ComfyUI; not tried with the Studio | To be adapted |
+| Apple chip 🖐 | Supported by ComfyUI; not tried with the Studio | To be adapted |
+| Another brand | As soon as ComfyUI supports it: the Studio never talks to the card directly | |
+| None | Online AIs, or the simulator | Windows voices |
+
+To build:
+- Recognise the card and its memory at the first start, then suggest the AIs that fit in it.
+- Install ComfyUI from "Tools and budget", in the version that suits the card.
+- Recipes for 8 and 12 GB of memory (Wan 2.2 5B, lighter versions).
+- Automatic tests on Windows, Linux and Mac at each change, with the simulator.
+
+## 2. Add an AI in a few minutes
+
+Today: a card in `ai/`, and often no code ([Add an AI](ADD-AN-AI.md)). To build:
+- **An "Add an AI" button**: drop a ComfyUI workflow, the Studio recognises the fields, writes the card and makes a try.
+- **A check of the card** that says plainly what is missing.
+- **A comparison**: the same picture and movement with two AIs, side by side, with time and price.
+- **A shared list of cards**, each with the computers where it worked (`tested_on`).
+- A warning when the price on a card has not been checked for three months.
+
+## 3. Improve the work
+
+- Really try Kling 4.5 with a dialogue, and opening the edit in DaVinci Resolve and Premiere Pro.
+- Keep the same face from shot to shot: compare the methods for reference pictures.
+- A library of free sound effects, and effects made by a local AI.
+- Subtitles in several languages, a colour for each character, a choice of font.
+- Several episodes in one project, with the same characters and settings.
+- Use a template of steps shared by someone else.
+- Night rendering: start all the free clips in the evening, with a summary in the morning.
+
+## 4. Check that it is better
+
+A change of the workflow enters the official version if it improves one of these measures without spoiling the others: steps finished without help, the person's time, number of shots made again, cost, mark given to the result. The same small film (7 shots, 19 seconds) is the comparison for each version.
+
+## What will not change
+
+Nothing paid without your click. No usage tracking. No account to create for the Studio. Your projects stay with you, in readable files.

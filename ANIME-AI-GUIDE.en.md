@@ -205,6 +205,8 @@ Each AI has a small card in the `ai/` folder:
   "price_per_s": { "480p": 0.066, "1080p": 0.246 }, "checked_on": "2026-12-22" }
 ```
 
+What is planned is in the [roadmap](ROADMAP.md): other graphics cards (AMD, Intel, Apple), Linux and Mac, adding an AI with a button, comparisons.
+
 ### Customising your workflow
 
 Anyone can remove a step, add one, change AI or adjust the number of checkpoints. Claude records these choices in `my-workflow.json` and follows them ahead of the guide's advice. Three rules cannot be removed: approval before spending or installing, maximum budget, access keys kept out of the conversation.
@@ -768,9 +770,9 @@ Anyone can copy the guide and the Studio, modify them and do what they want with
 
 The project is maintained by volunteers: no reply or timescale is guaranteed. Feedback is reviewed about once a month, in French or English.
 
-1. Claude groups similar feedback and flags anything that looks suspicious.
-2. It prepares and tests the most requested changes, without publishing them.
-3. The author accepts or refuses each change.
+1. **The community sorts first.** An idea is proposed in the Discussions and rises with votes. A bug waits until a second person confirms it. Volunteers put duplicates aside.
+2. Claude takes the top of the list, groups similar feedback and flags anything that looks suspicious. It prepares and tests the most requested changes, without publishing them.
+3. The author accepts or refuses each change. Votes give an order, not a decision.
 4. Accepted changes go into the next version, with a line in the history.
 
 **No change is accepted automatically,** because the Studio runs on users' computers.

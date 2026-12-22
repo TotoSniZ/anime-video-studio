@@ -110,6 +110,7 @@ For each element: its `versions` (`id`, date, `file` or `text`, `ai`, and `input
 | `price` | In USD: `per_image`, `draft_per_s`, `final_per_s`, or `per_s`. Empty = free |
 | `key` | Name of the access key it needs |
 | `checked_on` | Date the price and limits were last checked |
+| `tested_on` | Computers where a real try worked: system, graphics card, memory |
 | `recommended` | For a free local AI: chosen by itself if it is ready, highest number first |
 | `size_gb`, `link`, `licence`, `install` | Information shown before an installation |
 

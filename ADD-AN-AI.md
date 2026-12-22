@@ -57,4 +57,5 @@ Rules:
 1. `.venv\Scripts\python.exe -m unittest discover -t . -s tests`
 2. First without paying: replace the service with a pretend one, as in `tests/test_ais.py`.
 3. Restart the Studio, choose the AI in "Tools and budget", and use "Try another AI" on one shot to compare it side by side.
-4. One paid test at most, the smallest possible, only with the owner's agreement.
+4. Write in `tested_on` your system, graphics card and its memory, only after a real result. Someone else adds theirs after it.
+5. One paid test at most, the smallest possible, only with the owner's agreement.

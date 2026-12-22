@@ -1,0 +1,19 @@
+name: Bug / Problème
+description: Something does not work, in English or French. / Quelque chose ne marche pas, en français ou en anglais.
+labels: [bug, to-confirm]
+body:
+  - type: markdown
+    attributes:
+      value: "Search first: if the bug is already there, add 👍 and your computer in a comment. Remove names, addresses, folder paths and keys. Security: see SECURITY.md, never here. / Cherchez d'abord : si le problème y est déjà, ajoutez 👍 et votre ordinateur en commentaire. Retirez les noms, adresses, chemins de dossiers et clés. Sécurité : voir SECURITY.md, jamais ici."
+  - type: input
+    attributes: { label: "Studio version, system, graphics card and its memory / Version du Studio, système, carte graphique et sa mémoire" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: "What you did, step by step / Ce que vous avez fait, étape par étape" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: "What happened, with the exact message / Ce qui s'est passé, avec le message exact" }
+    validations: { required: true }
+  - type: dropdown
+    attributes: { label: "Does it also happen with the simulator? / Est-ce pareil avec le simulateur ?", options: ["Yes / Oui", "No / Non", "Not tried / Pas essayé"] }
+    validations: { required: true }

@@ -33,7 +33,7 @@
   "size_gb": 0.07,
   "licence": "BSD-3-Clause",
   "usual_s": {
-    "upscale": 20
+    "upscale": 28
   },
   "price": {},
   "link": "https://huggingface.co/Comfy-Org/Real-ESRGAN_repackaged",

@@ -21,9 +21,10 @@ Celle du jour, pas de mémoire : entrées, limites, prix, licence, ce qu'elle fa
 
 Tous les champs : [FORMAT.md](FORMAT.md). Les écrans suivent la fiche : pas de bouton brouillon si `draft` vaut false, un plan de plus de 10 secondes est refusé avant tout paiement, le champ de la clé apparaît seul.
 
-Trois connecteurs peuvent déjà suffire :
+Quatre connecteurs peuvent déjà suffire :
 - `comfyui` : placez un workflow exporté au **format API** dans `ai/workflows/`, remplacez les valeurs par `"{prompt}"`, `"{negative}"`, `"{seed}"`, `"{width}"`, `"{height}"`, `"{frames}"`, `"{seconds}"`, `"{start_image}"`, `"{source_image}"`, `"{reference_1}"`, et indiquez les `models` nécessaires. Exemple : `ai/comfyui-anime.json`. Pour proposer un bouton « Installer », ajoutez `downloads` (`url` sur huggingface.co avec une version fixe, `to`, `bytes`, `sha256`) et `install`, égal à l’`id`. Exemple : `ai/wan-2.2.json`.
 - `fal` : décrivez le modèle et ses champs dans `requests`. Exemple : `ai/fal-kling.json`.
+- `higgsfield` : les mêmes mots que `fal`. Exemple : `ai/higgsfield-kling.json`.
 - `simulator` : faux résultats, pour essayer une fiche sans rien dépenser.
 
 ## 3. Sinon, écrire `studio/connectors/<connecteur>.py`

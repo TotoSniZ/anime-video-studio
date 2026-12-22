@@ -142,7 +142,7 @@ Command to install and start, in the downloaded folder. Double-clicking `start.b
 | Circle | Draws a circle while speaking | Claude links the circle to the sentence | Tested |
 | Editing | Asks for a cut or a change of pace | FFmpeg | Tested |
 | Images on the PC | Creates, compares, retouches | ComfyUI | Tested |
-| Online images and video | Accepts the price shown | fal.ai, Kling | Tested without spending, with a pretend service |
+| Online images and video | Accepts the price shown | Higgsfield or fal.ai, Kling | Tested without spending, with a pretend service |
 | Voices | Listens and corrects | Windows voices; VoxCPM2 | Windows tested, VoxCPM2 prepared |
 | Estimated cost of the film | Reads the low, usual and high costs, then compares planned and real, in dollars and euros | Calculation from the shots, the prices and the failed tries | Tested with the simulator |
 | Sharing of the shots | Chooses automatic, all free or all paid; can change the AI of a single shot | Demanding shots to the paid AI, the others to the free AI | Tested with the simulator |
@@ -238,7 +238,9 @@ It helps on websites. To install software, Claude Code is faster and safer with 
 
 ### Connecting online video
 
-Recommended provider: [fal](https://fal.ai/kling-4.5). It is pay-as-you-go, with no subscription, and can turn an approved draft into a 1080p version.
+In the Studio, the same Kling 4.5 also goes through [Higgsfield](https://open.higgsfield.ai/pricing), at $0.049 then $0.197 per second on 22 December 2026, but a draft is kept for only 7 days.
+
+By hand, without the Studio: [fal](https://fal.ai/kling-4.5). It is pay-as-you-go, with no subscription, and can turn an approved draft into a 1080p version.
 
 1. The person creates their own fal account and adds a small amount, for example $20.
 2. They create an access key in their dashboard.

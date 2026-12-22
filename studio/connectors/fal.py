@@ -38,17 +38,21 @@ def explain(answer):
     return str(detail)[:400]
 
 
-def trusted(url):
+def trusted(url, service=QUEUE):
     """The key only goes to the service itself."""
-    return urlsplit(url)[:2] == urlsplit(QUEUE)[:2]
+    return urlsplit(url)[:2] == urlsplit(service)[:2]
 
 
 class Connector(Base):
-    async def picture(self, path, job):
-        """A picture inside the request itself: nothing stays on a sharing site."""
+    async def shrink(self, path, job):
         small = job.folder / "sent.jpg"
         await media.ffmpeg("-i", path, "-vf", "scale='min(1600,iw)':'min(1600,ih)':force_original_aspect_ratio=decrease", "-q:v", "3",
                            "-frames:v", "1", small)
+        return small
+
+    async def picture(self, path, job):
+        """A picture inside the request itself: nothing stays on a sharing site."""
+        small = await self.shrink(path, job)
         return "data:image/jpeg;base64," + base64.b64encode(small.read_bytes()).decode()
 
     async def fields(self, recipe, request, job, seed):
@@ -109,25 +113,28 @@ class Connector(Base):
             if answer.status_code >= 400:
                 raise Problem("ai_refused", detail=explain(answer))
             result = answer.json()
-            url = at(result, recipe["output"])
-            if not url or not (url.startswith("https://") or trusted(url)):
-                raise Problem("ai_failed", detail="No file in the answer")
-            target = job.folder / ("image.png" if request["task"] == "image" else "clip.mp4")
-            received = job.folder / "received"
-            async with http.stream("GET", url, follow_redirects=True) as stream:       # without the key
-                if stream.status_code != 200:
-                    raise Problem("ai_failed", detail=f"HTTP {stream.status_code}")
-                with received.open("wb") as file:
-                    async for part in stream.aiter_bytes():
-                        file.write(part)
-        if request["task"] == "image":
-            await media.clean_picture(received, target)
-        else:
-            received.replace(target)
+            target = await self.receive(http, at(result, recipe["output"]), request, job, QUEUE)
         meta = {name: at(result, path) for name, path in recipe.get("keep", {}).items()}
         cost = at(result, recipe["cost"]) if recipe.get("cost") else None
         return {"file": target, "meta": {**meta, "seed": job.remote.get("seed"), "request_id": job.remote["request_id"]},
                 "cost": cost if isinstance(cost, (int, float)) else None}
+
+    async def receive(self, http, url, request, job, service):
+        if not url or not (url.startswith("https://") or trusted(url, service)):
+            raise Problem("ai_failed", detail="No file in the answer")
+        target = job.folder / ("image.png" if request["task"] == "image" else "clip.mp4")
+        received = job.folder / "received"
+        async with http.stream("GET", url, follow_redirects=True) as stream:       # without the key
+            if stream.status_code != 200:
+                raise Problem("ai_failed", detail=f"HTTP {stream.status_code}")
+            with received.open("wb") as file:
+                async for part in stream.aiter_bytes():
+                    file.write(part)
+        if request["task"] == "image":
+            await media.clean_picture(received, target)
+        else:
+            received.replace(target)
+        return target
 
     async def ask(self, http, url, headers):
         for attempt in range(PATIENCE):

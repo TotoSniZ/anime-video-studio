@@ -18,7 +18,7 @@ class Job:
     """What a connector receives."""
 
     def __init__(self, queue, row):
-        self.queue, self.id = queue, row["id"]
+        self.queue, self.id, self.price = queue, row["id"], row["price"]
         self.remote = json.loads(row["remote"] or "{}")
         self.folder = DATA / "work" / f"job-{self.id}"
         shutil.rmtree(self.folder, ignore_errors=True)

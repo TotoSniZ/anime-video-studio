@@ -47,6 +47,7 @@ Optional items are only installed after your click, in "Tools and budget". Comfy
 **Internet connections**
 - Claude Code talks to Anthropic, with your account: your requests, the texts of the project and the pictures Claude looks at.
 - pypi.org at the first start, then the sources of the table if you install an optional item.
+- Higgsfield, only if you enter a key and accept a price: the description and the picture of the shot, kept on its storage for some days, at an address that is not protected by your key.
 - fal.ai, only if you enter a key and accept a price: the description and the pictures of the shot.
 - Nothing else. Without Claude and without online AIs, the buttons of the Studio work offline.
 

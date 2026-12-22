@@ -46,6 +46,7 @@ Les éléments facultatifs ne s'installent qu'après votre clic, dans « Outils 
 **Connexions Internet**
 - Claude Code parle à Anthropic, avec votre compte : vos demandes, les textes du projet et les images que Claude regarde.
 - pypi.org au premier lancement, puis les sources du tableau si vous installez un élément facultatif.
+- Higgsfield, seulement si vous saisissez une clé et acceptez un prix : la description et l’image du plan, gardées quelques jours chez lui, à une adresse que votre clé ne protège pas.
 - fal.ai, seulement si vous saisissez une clé et acceptez un prix : la description et les images du plan concerné.
 - Rien d'autre. Sans Claude et sans IA en ligne, les boutons du Studio marchent hors ligne.
 

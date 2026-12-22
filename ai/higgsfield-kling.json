@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "id": "higgsfield-kling",
+  "name": {
+    "fr": "Kling 4.5 par Higgsfield",
+    "en": "Kling 4.5 through Higgsfield"
+  },
+  "connector": "higgsfield",
+  "tasks": [
+    "video"
+  ],
+  "access": "online",
+  "recommended": 1,
+  "lane": "online",
+  "key": "higgsfield",
+  "inputs": [
+    "text",
+    "start_image",
+    "end_image"
+  ],
+  "duration_s": [
+    3,
+    45
+  ],
+  "whole_seconds": true,
+  "draft": true,
+  "draft_days": 7,
+  "sound": false,
+  "price": {
+    "draft_per_s": 0.049,
+    "final_per_s": 0.197
+  },
+  "requests": {
+    "video": {
+      "model": "kling-video/v4.5-preview/image-to-video",
+      "input": {
+        "prompt": "{prompt}",
+        "image_url": "{start_image}",
+        "duration": "{duration_s}",
+        "draft": true,
+        "resolution": "480p"
+      },
+      "output": "video.url"
+    },
+    "convert": {
+      "model": "kling-video/v4.5-preview/finalize-draft",
+      "input": {
+        "draft_id": "{draft_id}"
+      },
+      "output": "video.url"
+    }
+  },
+  "link": "https://open.higgsfield.ai/models/kling-video/v4.5-preview/image-to-video/playground",
+  "checked_on": "2026-12-22"
+}

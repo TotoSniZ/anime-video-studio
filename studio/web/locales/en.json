@@ -392,6 +392,7 @@
   "e_model_missing": "The AI model is missing in ComfyUI.",
   "e_windows_only": "This voice only exists on Windows.",
   "e_ai_failed": "The AI failed: {detail}",
+  "e_price_changed": "The price has changed: ${price} instead of ${announced}. Nothing was sent or paid.",
   "e_ai_refused": "The service refused: {detail}",
   "e_job_finished": "This task is already finished.",
   "e_remark_incomplete": "Describe the defect and choose a shot.",

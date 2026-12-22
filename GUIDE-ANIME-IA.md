@@ -142,7 +142,7 @@ Commande d’installation et de lancement, dans le dossier téléchargé. Un dou
 | Entourer | Trace un cercle en parlant | Claude relie le cercle à la phrase | Testé |
 | Montage | Demande une coupe ou un changement de rythme | FFmpeg | Testé |
 | Images sur le PC | Crée, compare, retouche | ComfyUI | Testé |
-| Images et vidéo en ligne | Accepte le prix annoncé | fal.ai, Kling | Testé sans dépense, avec un faux service |
+| Images et vidéo en ligne | Accepte le prix annoncé | Higgsfield ou fal.ai, Kling | Testé sans dépense, avec un faux service |
 | Voix | Écoute et corrige | Voix de Windows ; VoxCPM2 | Windows testé, VoxCPM2 préparé |
 | Coût estimé du film | Lit le bas, la référence et le haut, puis compare le prévu et le réel, en dollars et en euros | Calcul à partir des plans, des tarifs et des essais ratés | Testé avec le simulateur |
 | Répartition des plans | Choisit automatique, tout gratuit ou tout payant ; peut changer l’IA d’un seul plan | Plans exigeants à l’IA payante, les autres à l’IA gratuite | Testé avec le simulateur |
@@ -238,7 +238,9 @@ Elle aide sur les sites web. Pour installer des logiciels, Claude Code reste plu
 
 ### Connecter la vidéo en ligne
 
-Fournisseur conseillé : [fal](https://fal.ai/kling-4.5). Il se paie à l’usage, sans abonnement, et sait transformer un brouillon validé en version 1080p.
+Dans le Studio, le même Kling 4.5 passe aussi par [Higgsfield](https://open.higgsfield.ai/pricing), à 0,049 $ puis 0,197 $ la seconde le 22 décembre 2026, mais un brouillon n’y est gardé que 7 jours.
+
+À la main, sans le Studio : [fal](https://fal.ai/kling-4.5). Il se paie à l’usage, sans abonnement, et sait transformer un brouillon validé en version 1080p.
 
 1. La personne crée elle-même son compte sur fal et y ajoute un petit montant, par exemple 20 $.
 2. Elle crée une clé d’accès dans son tableau de bord.

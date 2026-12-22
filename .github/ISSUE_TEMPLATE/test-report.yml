@@ -1,0 +1,26 @@
+name: Test report / Retour d'essai
+description: How your project went, in English or French. / Comment s'est passé votre projet, en français ou en anglais.
+labels: [test-report]
+body:
+  - type: markdown
+    attributes:
+      value: "Remove names, addresses, folder paths and keys. / Retirez les noms, adresses, chemins de dossiers et clés."
+  - type: input
+    attributes: { label: "Studio version, system, graphics card / Version du Studio, système, carte graphique" }
+    validations: { required: true }
+  - type: dropdown
+    attributes: { label: "Setup / Configuration", options: ["Simulator only / Simulateur seul", "Local / Locale", "Online / En ligne", "Both / Hybride"] }
+    validations: { required: true }
+  - type: dropdown
+    attributes: { label: "Last step reached / Étape atteinte", options: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"] }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: "Steps added, removed or moved, and why / Étapes ajoutées, enlevées ou déplacées, et pourquoi" }
+  - type: textarea
+    attributes: { label: "Function missing in an AI, and at which step / Fonction qui manquait à une IA, et à quelle étape" }
+  - type: textarea
+    attributes: { label: "What blocked you, with the exact message / Ce qui a bloqué, avec le message exact" }
+  - type: input
+    attributes: { label: "Your time, machine time, total cost / Votre temps, temps machine, coût total" }
+  - type: input
+    attributes: { label: "Marks out of 10: pictures, video, voices, music, ease / Notes sur 10 : images, vidéo, voix, musique, facilité" }

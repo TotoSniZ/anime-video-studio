@@ -232,6 +232,7 @@ function draw() {
   const [left, centre, talk] = shell[1].children, step = currentStep(project);
   head("", () => h("span.quiet", shape(project.video)));
   part("steps", left, [project.phases, step, data.ais.video.paid], () => stepsColumn(data));
+  if (left.dataset.step !== step) { left.dataset.step = step; left.querySelector(".here")?.scrollIntoView({ block: "nearest" }); }
   const { progress, updated_at, spent, approvals, reserved, pretend, ...content } = project;
   const here = `${step} ${place.element ?? ""}`;
   if (drawn.here !== here) { drawn.here = here; delete drawn.screen; }

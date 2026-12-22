@@ -1,10 +1,12 @@
-"""A Studio with a ready-made seven-shot project, without Claude and without spending anything.
+"""A Studio with a ready-made seven-shot project, without spending anything.
+With --claude, your own Claude Code listens to it.
 
-python -m tests.demo [fr|en] [--until edit]      then open http://127.0.0.1:47850/
+python -m tests.demo [fr|en] [--until edit] [--pictures comfyui-anime] [--claude]      then open http://127.0.0.1:47850/
 """
 import asyncio
 import contextlib
 import os
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -15,8 +17,8 @@ os.environ.update(STUDIO_SIMULATE="1", STUDIO_DATA=str(FOLDER), STUDIO_SETTINGS=
 
 import uvicorn                                                    # noqa: E402
 
-from studio import making                                         # noqa: E402
-from studio.config import SETTINGS, write_json                    # noqa: E402
+from studio import launch, making                                 # noqa: E402
+from studio.config import ROOT, RUNTIME, SETTINGS, write_json     # noqa: E402
 from studio.server import Studio, create_app                      # noqa: E402
 from studio.store import Store                                    # noqa: E402
 
@@ -43,9 +45,12 @@ async def fill(studio, until):
     """Create the whole project with the free simulator, up to an element."""
     p = studio.projects.create(title=WORDS["title"], idea=WORDS["idea"], language=LANGUAGE)
     p.state["video"]["duration_s"] = 19
-    p.write("character:kaen", {"name": "Kaen", "description": WORDS["kaen"], "voice": "grave"})
-    p.write("character:yuki", {"name": "Yuki", "description": WORDS["yuki"]})
-    p.write("location:peak", {"name": "Sommet" if LANGUAGE == "fr" else "Summit", "description": WORDS["peak"]})
+    p.write("character:kaen", {"name": "Kaen", "description": WORDS["kaen"], "voice": "grave",
+                              "prompt": "1boy, solo, upper body, looking at viewer, short red hair, orange jacket, scar on chin, katana, 25 years old"})
+    p.write("character:yuki", {"name": "Yuki", "description": WORDS["yuki"],
+                              "prompt": "1girl, solo, upper body, looking at viewer, long white hair, dark blue coat, blue eyes, 25 years old"})
+    p.write("location:peak", {"name": "Sommet" if LANGUAGE == "fr" else "Summit", "description": WORDS["peak"],
+                             "prompt": "no humans, scenery, snowy mountain peak, night, full moon"})
     p.write("script", {"text": WORDS["script"]})
     p.write("music", {"description": WORDS["music"]})
     for index, (action, line, seconds, framing) in enumerate(WORDS["lines"]):
@@ -71,15 +76,25 @@ async def fill(studio, until):
 
 async def main():
     port = 47850 if LANGUAGE == "fr" else 47851
-    write_json(SETTINGS, {"language": LANGUAGE, "welcomed": True})
+    write_json(SETTINGS, {"language": LANGUAGE, "welcomed": True, "ais": {"image": sys.argv[sys.argv.index("--pictures") + 1]} if "--pictures" in sys.argv else {}})
     studio = Studio(Store(FOLDER / "messages.db"), port)
     server = uvicorn.Server(uvicorn.Config(create_app(studio), host="127.0.0.1", port=port, log_level="warning"))
     running = asyncio.create_task(server.serve())
     until = sys.argv[sys.argv.index("--until") + 1] if "--until" in sys.argv else "edit"
     await asyncio.sleep(0.5)
     await fill(studio, until)
+    process = None
+    if "--claude" in sys.argv:
+        write_json(RUNTIME, {"port": port, "token": studio.bridge_token})
+        claude = launch.Claude()
+        process = subprocess.Popen([*claude.command(), "-p", launch.FIRST_PROMPT], cwd=ROOT, env=claude.environment(),
+                                   stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
     print(f"http://127.0.0.1:{port}/", flush=True)
-    await running
+    try:
+        await running
+    finally:
+        if process:
+            process.terminate()
 
 
 if __name__ == "__main__":

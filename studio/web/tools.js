@@ -6,8 +6,8 @@ const named = (value) => value[app.language] ?? value.en ?? value;
 function cost(ai) {
   const price = ai.price ?? {};
   if (!ai.paid) return t("free");
-  return price.per_image ? t("per_image", { price: `$${price.per_image}` })
-    : t("per_s", { price: [...new Set([price.draft_per_s ?? price.per_s, price.final_per_s])].filter(Boolean).map((one) => `$${one}`).join(" - ") });
+  return price.per_image ? t("per_image", { price: money(price.per_image) })
+    : t("per_s", { price: [...new Set([price.draft_per_s ?? price.per_s, price.final_per_s])].filter(Boolean).map(money).join(" - ") });
 }
 
 export async function toolsScreen(container, projectId) {

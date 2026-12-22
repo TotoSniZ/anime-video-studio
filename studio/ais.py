@@ -15,6 +15,9 @@ def cards():
         card = read_json(path)
         if card and card.get("format") and card.get("id") and card.get("connector"):
             found[card["id"]] = card
+    if not os.environ.get("STUDIO_SIMULATE"):               # pretend prices are only for the tests
+        chosen = settings().get("ais", {}).values()
+        found = {name: card for name, card in found.items() if not card.get("tests_only") or name in chosen}
     return found
 
 
@@ -70,7 +73,7 @@ def price(card, request):
         return round(prices.get("per_image", 0), 4)
     if request["task"] in ("video", "convert"):
         quality = "draft" if request.get("draft") else "final"
-        return round(prices.get(f"{quality}_per_s", 0) * request["duration_s"], 4)
+        return round(prices.get(f"{quality}_per_s", prices.get("per_s", 0)) * request["duration_s"], 4)
     return round(prices.get("per_s", 0) * request.get("duration_s", 0), 4)
 
 

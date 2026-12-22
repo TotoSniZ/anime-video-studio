@@ -30,7 +30,7 @@ export function t(key, values = {}) {
 }
 
 export const money = (amount) => new Intl.NumberFormat(app.language, {
-  style: "currency", currency: "USD", currencyDisplay: "narrowSymbol", minimumFractionDigits: amount % 1 ? 2 : 0,
+  style: "currency", currency: "USD", currencyDisplay: "narrowSymbol", minimumFractionDigits: amount % 1 ? 2 : 0, maximumFractionDigits: amount < 1 ? 3 : 2,
 }).format(amount);
 
 export const clock = (seconds) => `${Math.floor(seconds / 60)}:${(seconds % 60).toFixed(1).padStart(4, "0")}`;

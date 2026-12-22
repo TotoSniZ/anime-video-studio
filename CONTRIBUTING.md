@@ -1,0 +1,14 @@
+# Contributing
+
+[Français](CONTRIBUTING.fr.md)
+
+Anyone may copy the Studio and do what they want with it, under the MIT licence. The author keeps the official version and is the only one who accepts changes in it. This is a volunteer project: feedback is read about once a month, with no guaranteed answer or delay.
+
+- **A test is better than an opinion.** Fill in the "Test report" template in the Issues, without names, addresses, folder paths or keys.
+- **One subject per proposal**, small and easy to read.
+- Tests passing: `.venv\Scripts\python.exe -m unittest discover tests`
+- Displayed texts in `fr.json` **and** `en.json`. Code, files and JSON fields in English.
+- No new dependency and no new Internet address without explaining it.
+- Original characters, voices and pictures only.
+
+**No change is ever accepted automatically**, because the Studio runs on people's computers. Report a security problem in private: see [SECURITY.md](SECURITY.md).

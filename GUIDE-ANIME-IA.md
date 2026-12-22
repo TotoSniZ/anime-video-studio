@@ -1,6 +1,6 @@
 # Guide : créer un épisode d’animé avec l’IA, de l’idée au rendu final
 
-**Version 1.9, pas encore testée de bout en bout.** Ce guide permet à une personne de créer un épisode d’animé en parlant à Claude Code. Un logiciel open source, le **Studio** (nom provisoire, première version pas encore publiée), réunit tout le projet, de l’idée à la vidéo finale, et relie les IA entre elles.
+**Version 1.9, pas encore testée de bout en bout.** Ce guide permet à une personne de créer un épisode d’animé en parlant à Claude Code. Un logiciel open source, le **Studio** ([Anime Video Studio](https://github.com/TotoSniZ/anime-video-studio), première version), réunit tout le projet, de l’idée à la vidéo finale, et relie les IA entre elles.
 
 English version: [ANIME-AI-GUIDE.en.md](ANIME-AI-GUIDE.en.md)
 
@@ -89,7 +89,7 @@ Rien ne s’installe sans vous : Claude montre la liste avec les tailles et atte
 - écrire un mot de passe ou une clé d’accès dans la conversation ;
 - télécharger un fichier reçu en message privé ou depuis une adresse absente de ce guide.
 
-**Le code du Studio sera public.** Chacun pourra le lire ou le faire analyser par son propre Claude avant de l’installer. Cela permet de vérifier, pas de garantir : une copie peut avoir été modifiée. Partez toujours de l’adresse officielle.
+**Le code du Studio est public.** Chacun peut le lire ou le faire analyser par son propre Claude avant de l’installer. Cela permet de vérifier, pas de garantir : une copie peut avoir été modifiée. Partez toujours de l’adresse officielle.
 
 ## Pour Claude : commencer ici
 
@@ -123,8 +123,8 @@ Après l’accord, lancer l’installation et demander aussitôt : « Quelle est
 
 Le Studio est le logiciel qui permet de tout faire au même endroit, de l’idée à l’export. La personne parle ou clique dans le Studio ; Claude Code reçoit la demande, fait le travail et répond au même endroit.
 
-**État : première version 0.1.0, prête sous Windows, pas encore publiée.** Mac et Linux ne sont pas testés.\
-**Adresse officielle : \[à ajouter par l’auteur du guide\]**
+**État : première version 0.1.0, prête sous Windows, publiée.** Mac et Linux ne sont pas testés.\
+**Adresse officielle : [github.com/TotoSniZ/anime-video-studio](https://github.com/TotoSniZ/anime-video-studio)**
 
 - **Si l’adresse est remplie :** proposer l’installation depuis cette adresse (environ 100 Mo, sans compter Python, FFmpeg et les IA). Après accord, télécharger, lire le `README.fr.md`, puis lancer. Sans IA installée, le simulateur gratuit permet d’essayer toutes les étapes.
 - **Si elle ne l’est pas :** le dire simplement et créer la page décrite dans « Page de relecture ». Ne pas chercher un logiciel du même nom sur Internet : ce ne serait pas le bon.
@@ -493,7 +493,7 @@ Instruction du guide à corriger, et texte proposé :
 Notes sur 10 : images, vidéo, voix, musique, facilité
 ```
 
-Adresse des retours : \[à ajouter par l’auteur du guide\]
+Adresse des retours : [github.com/TotoSniZ/anime-video-studio/issues](https://github.com/TotoSniZ/anime-video-studio/issues)
 
 ## Parler à Claude
 
@@ -765,6 +765,21 @@ Chacun peut copier le guide et le Studio, les modifier et en faire ce qu’il ve
 - **Un essai vaut mieux qu’un avis :** joindre le retour d’essai rempli.
 - **Une proposition par sujet,** avec le passage à changer et le nouveau texte.
 - **Toute commande ou tout lien ajouté est vérifié avant publication,** car Claude peut l’exécuter sur l’ordinateur des lecteurs.
+
+### Voter et donner son avis
+
+Tout se passe sur GitHub, avec un compte gratuit. Pas de site ni d’outil en plus.
+
+| Vous avez | Où aller | Quoi faire |
+| --- | --- | --- |
+| Une idée | [Discussions, Ideas](https://github.com/TotoSniZ/anime-video-studio/discussions/categories/ideas) | Cherchez-la. Elle existe : cliquez sur la flèche ↑. Sinon, écrivez-la |
+| Un problème | [Issues](https://github.com/TotoSniZ/anime-video-studio/issues) | Il existe : mettez 👍 et votre ordinateur en commentaire. Sinon, remplissez le formulaire |
+| Une question | [Discussions, Q&A](https://github.com/TotoSniZ/anime-video-studio/discussions/categories/q-a) | La communauté répond |
+| Un film à montrer | [Discussions, Show and tell](https://github.com/TotoSniZ/anime-video-studio/discussions/categories/show-and-tell) | Seulement votre travail, avec des personnages originaux |
+
+**Un classement public se met à jour chaque jour** à partir de ces votes, dans une Issue épinglée : problèmes confirmés par une autre personne d’abord, puis idées les plus votées. Personne ne peut confirmer son propre problème.
+
+**Vous pouvez laisser Claude vous aider :** « Cherche si mon problème est déjà signalé, sinon prépare le texte. » Il vous le montre, et rien ne part sans votre accord.
 
 ### Comment les retours sont traités
 

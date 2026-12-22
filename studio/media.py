@@ -1,6 +1,7 @@
 """Everything done with FFmpeg: animatic, edit, finishing, export, frames."""
 import asyncio
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -12,6 +13,9 @@ ENCODE = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "y
           "-ar", "48000", "-ac", "2", "-movflags", "+faststart"]
 LOOKS = {"none": "", "warm": "colorbalance=rs=.06:gs=.01:bs=-.06:rm=.04:bm=-.04,", "cool": "colorbalance=rs=-.05:bs=.07:bm=.04,",
          "contrast": "eq=contrast=1.12:saturation=1.1,"}
+
+
+known = {}
 
 
 def available():
@@ -38,6 +42,14 @@ async def execute(*command, cwd=None):
 
 async def ffmpeg(*arguments, cwd=None):
     await execute("ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin", "-y", *arguments, cwd=cwd)
+
+
+async def version():
+    """7 for « ffmpeg version 7.1 ». A version without a number is a recent one, made from the latest code."""
+    if "ffmpeg" not in known:
+        found = re.match(r"ffmpeg version n?(\d+)\.", (await execute("ffmpeg", "-version")).decode(errors="replace"))
+        known["ffmpeg"] = int(found[1]) if found else 99
+    return known["ffmpeg"]
 
 
 async def probe(path):
@@ -185,7 +197,8 @@ async def assemble(target, shots, size, music=None, music_volume=0.32, sounds=()
     script = Path(work) / "graph.txt"
     script.write_text(";\n".join(chains), encoding="utf-8")
     quality = ["-preset", "medium", "-crf", "17"] if loud else []              # the last word wins: better for the final film
-    await ffmpeg(*inputs, "-/filter_complex", script.name, "-map", "[picture]", "-map", "[sound]", "-t", str(total), *ENCODE, *quality,
+    given = ["-/filter_complex"] if await version() >= 7 else ["-filter_complex_script"]        # the older FFmpeg of some Linux systems
+    await ffmpeg(*inputs, *given, script.name, "-map", "[picture]", "-map", "[sound]", "-t", str(total), *ENCODE, *quality,
                  target, cwd=work)
 
 

@@ -1,1 +1,11 @@
 blank_issues_enabled: false
+contact_links:
+  - name: Idea / Idée
+    url: https://github.com/TotoSniZ/anime-video-studio/discussions/categories/ideas
+    about: Vote for an idea or propose one. / Votez pour une idée ou proposez-en une.
+  - name: Question
+    url: https://github.com/TotoSniZ/anime-video-studio/discussions/categories/q-a
+    about: Ask for help, in English or French. / Demandez de l'aide, en français ou en anglais.
+  - name: Security / Sécurité
+    url: https://github.com/TotoSniZ/anime-video-studio/security/advisories/new
+    about: In private, never in an Issue. / En privé, jamais dans une Issue.

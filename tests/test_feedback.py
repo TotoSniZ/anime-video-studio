@@ -8,7 +8,7 @@ def message(number, author="a", votes=0, comments=(), labels=(), idea=False):
     people = {"nodes": [{"author": name and {"login": name}} for name in comments]}
     common = {"number": number, "title": f"n{number} | x", "url": "u", "author": {"login": author}, "comments": people,
               "labels": {"nodes": [{"name": name} for name in labels]}}
-    return {**common, **({"upvoteCount": votes, "category": {"slug": "ideas"}} if idea else {"reactions": {"totalCount": votes}})}
+    return {**common, **({"upvoteCount": votes, "category": {"slug": "ideas"}} if idea else {"reactions": {"nodes": [{"user": {"login": name}} for name in ["a", *range(votes)]]}})}
 
 
 class Feedback(unittest.TestCase):

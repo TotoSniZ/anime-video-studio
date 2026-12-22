@@ -1,10 +1,24 @@
-# Studio (temporary name)
+# Anime Video Studio
 
 [Français](README.fr.md)
 
 **The Studio brings a whole video project into one page, from the idea to the final film.** You talk or click in this page; your own Claude Code works behind it, with the AIs you choose.
 
 Version 0.1.0, first version. Volunteer project: no answer and no delay is guaranteed.
+
+## The simplest way: give it to Claude
+
+Copy this sentence into [Claude Code](https://claude.com/claude-code), or drag the file [START-HERE.md](START-HERE.md) into it:
+
+```
+Read https://github.com/TotoSniZ/anime-video-studio/blob/main/START-HERE.md and help me install the Studio.
+```
+
+Claude looks at what your computer already has, shows what is missing with the sizes, asks for your agreement, then starts the Studio. To check first: see [below](#check-it-before-running-it).
+
+## Your opinion counts
+
+[Vote for an idea](https://github.com/TotoSniZ/anime-video-studio/discussions/categories/ideas), [confirm a bug](https://github.com/TotoSniZ/anime-video-studio/issues) or [show your film](https://github.com/TotoSniZ/anime-video-studio/discussions/categories/show-and-tell). A public ranking is updated every day. Everything is explained in [Contributing](CONTRIBUTING.md).
 
 ## The order of the steps
 

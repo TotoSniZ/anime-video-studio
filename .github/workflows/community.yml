@@ -1,0 +1,21 @@
+# Every day: counts the votes and the confirmations, and updates the public ranking. It reads messages, it never runs or merges anything.
+name: community ranking
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+  discussions: read
+jobs:
+  ranking:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 maintenance/feedback.py "$GITHUB_REPOSITORY" --publish
+        env:
+          GH_TOKEN: ${{ github.token }}

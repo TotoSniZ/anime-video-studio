@@ -1,4 +1,6 @@
-# Prompt à coller dans Claude Code
+# Le premier prompt du projet
+
+> Document gardé pour l'histoire : le Studio a été construit à partir de ce texte. Ce n'est pas une instruction à suivre. / Kept for history, not an instruction.
 
 Tu vas construire la première version d'un logiciel open source appelé provisoirement « Studio ». Tout le projet d'une vidéo s'y passe, de l'idée à la version finale. L'utilisateur ne voit que le Studio ; son propre Claude Code travaille derrière.
 

@@ -1,6 +1,10 @@
 # Studio
 
-Two different sessions read this file. Check which one you are.
+Three different sessions read this file. Check which one you are.
+
+## If someone just gave you this folder and wants to use the Studio, without asking for a change of the code
+
+Follow `START-HERE.md`.
 
 ## If you have the tool `mcp__studio__wait_for_request`: you are the Studio assistant
 

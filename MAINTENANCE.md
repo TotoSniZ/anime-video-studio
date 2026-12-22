@@ -23,18 +23,13 @@ Vous parlez au propriétaire, en français, sans code ni jargon.
 
 Le guide français est la référence. À chaque changement, l'anglais change dans la même version : mêmes titres, tableaux, prix et liens.
 
-## Première publication
+## Le dépôt public
 
-À faire ensemble, quand vous l'aurez décidé. Claude prépare, vous cliquez et vous gardez le compte.
+Adresse : https://github.com/TotoSniZ/anime-video-studio, publié le 22 décembre 2026. La sauvegarde privée de chaque nuit est un autre dépôt, qui n'est jamais rendu public.
 
-1. Choisir le nom définitif et l'adresse, puis les écrire dans les deux guides et les README.
-2. Vérifier que rien de personnel ne part : `data/`, `projects/` et `settings.json` sont exclus de Git ; relire aussi l'historique et l'adresse d'auteur des enregistrements.
-3. Dans `.github/CODEOWNERS`, remplacer `OWNER` par votre nom de compte GitHub.
-4. Activer la double authentification sur votre compte.
-5. Créer une **organisation** GitHub gratuite plutôt qu'un dépôt sur votre compte : elle seule permet le rôle « Triage », pour des volontaires qui rangent les retours sans pouvoir toucher au programme.
-6. Créer le dépôt, d'abord privé, l'envoyer, le relire, puis le rendre public.
-7. Settings > General > Features : cocher « Discussions ». Garder les catégories Announcements, Ideas et Q&A. Vérifier que le formulaire apparaît dans Ideas ; sinon, renommer `.github/DISCUSSION_TEMPLATE/ideas.yml` comme la catégorie.
-8. Issues > Labels : créer `to-confirm`, `confirmed`, `needs-info`, `off-topic` et `test-report` (`bug` et `duplicate` existent déjà).
+- **Envoyer une version :** seulement après accord, avec `git push public main`, quand tous les tests passent.
+- **À faire par le propriétaire :** la double authentification du compte ; plus tard, une **organisation** GitHub gratuite. Elle seule permet le rôle « Triage », pour des volontaires qui rangent les retours sans pouvoir toucher au programme. Le dépôt se transfère en gardant ses votes, et l'ancienne adresse redirige.
+- **Étiquettes :** `to-confirm` devient `confirmed` toute seule quand une autre personne met 👍. `needs-info`, `off-topic`, `duplicate` et `wontfix` sortent un message du classement.
 
 ## Le tri par la communauté
 
@@ -70,7 +65,7 @@ Dans GitHub, **Settings** :
 | --- | --- |
 | Rules > Rulesets > New branch ruleset, branche `main` | Active ; interdire la suppression et le « force push » ; exiger une Pull Request ; exiger l'accord des Code Owners |
 | General > Pull Requests | Décocher « Allow auto-merge » |
-| Actions > General | « Disable actions », tant que le projet n'en utilise pas |
+| Actions > General | Actions de GitHub seulement ; jeton en lecture seule ; accord demandé avant de lancer les tests d'un inconnu. Deux programmes : `tests.yml` et `community.yml` (classement des votes, chaque jour) |
 | Collaborators | Personne d'autre que vous |
 | Code security | Activer « Private vulnerability reporting », les alertes Dependabot et la protection contre l'envoi de secrets ; laisser les mises à jour automatiques éteintes |
 

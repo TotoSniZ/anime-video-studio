@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (not published yet)
+## 0.1.0 (22 December 2026)
 
 First version.
 - Length of the video chosen when the project is created, and changed at any time from the top of the page or by telling Claude.

@@ -2,7 +2,7 @@
 import { $, act, app, closeDialog, confirmBox, explain, h, icon, money, nameOf, pause, post, redraw, stepTitle, t, toast } from "./core.js";
 import { Microphone } from "./mic.js";
 import { jobsPanel, stepScreen } from "./steps.js";
-import { toolsScreen } from "./tools.js";
+import { installLine, toolsScreen } from "./tools.js";
 import { Watch } from "./watch.js";
 
 let shownAt = Date.now() / 1000, place = null, shell = null, watch = null, drawn = {}, poll = null, mic = null;
@@ -73,7 +73,9 @@ function home(data) {
 
 // --- Steps on the left ----------------------------------------------------------------------------
 function badge(step, data) {
-  const paid = step.elements.some((e) => ["clip", "final"].includes(e.split(":")[0])) && data.ais.video.paid;
+  const { video_ais: video, elements } = data.project, madeBy = (n) => elements[`clip:${n}`]?.versions.find((v) => v.id === elements[`clip:${n}`].current)?.ai;
+  const paid = step.elements.map((e) => e.split(":")).some(([kind, n]) => (kind === "clip" ? video[n]?.paid
+    : kind === "final" && (madeBy(n) ? data.ais.video.all.find((ai) => ai.id === madeBy(n))?.paid : video[n]?.paid)));
   if (step.active) return h("span.badge", step.total > 1 ? t("badge_part", { n: step.made, total: step.total }) : t("badge_active"));
   if (step.failed) return h("span.badge.warn", t("badge_failed", { n: step.failed }));
   if (step.redo) return h("span.badge.warn", t("badge_redo", { n: step.redo }));
@@ -208,8 +210,8 @@ function draw() {
   if (place.screen === "tools") {
     shell ??= install(h("header.top"), h("main.tools"));
     part("top", shell[0], [stateOf()], () => [back(), h("h1", t("tools_budget")), h("span.push"), claudeState()]);
-    const mark = JSON.stringify(data.installs);
-    if (drawn.tools !== mark) { drawn.tools = mark; toolsScreen(shell[1], place.project); }
+    const mark = JSON.stringify(Object.entries(data.installs).map(([name, one]) => [name, one.state, one.step]));
+    if (drawn.tools !== mark) { drawn.tools = mark; toolsScreen(shell[1], place.project); } else installLine(data.installs);
     return;
   }
   const project = data.project;
@@ -231,7 +233,7 @@ function draw() {
     h("div.centre", h("div.screen"), h("div")), chat()));
   const [left, centre, talk] = shell[1].children, step = currentStep(project);
   head("", () => h("span.quiet", shape(project.video)));
-  part("steps", left, [project.phases, step, data.ais.video.paid], () => stepsColumn(data));
+  part("steps", left, [project.phases, step, project.video_ais, project.shots.map((n) => project.elements[`clip:${n}`]?.current)], () => stepsColumn(data));
   if (left.dataset.step !== step) { left.dataset.step = step; left.querySelector(".here")?.scrollIntoView({ block: "nearest" }); }
   const { progress, updated_at, spent, approvals, reserved, pretend, ...content } = project;
   const here = `${step} ${place.element ?? ""}`;

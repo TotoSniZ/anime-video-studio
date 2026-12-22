@@ -2,13 +2,13 @@
 import json
 import re
 
-from . import ais
+from . import ais, making
 from .actions import view
 from .config import GUIDES, Problem
 from .project import kind_of
 
 ALLOWED = {"write", "impact", "remove", "order_shots", "choose", "validate", "keep", "create", "queue", "add_correction",
-           "change_correction", "remove_correction", "launch_corrections", "decide", "project_settings", "show"}
+           "change_correction", "remove_correction", "video_ai", "video_mode", "launch_corrections", "decide", "project_settings", "show"}
 
 
 def overview(project, queue):
@@ -69,7 +69,7 @@ async def use(name, args, projects, queue, actions):
         if not element:
             return {**overview(project, queue), "finish": project.state["finish"], "steps": [
                 {"id": s["id"], "elements": s["elements"], "done": s["done"]} for p in project.steps() for s in p["steps"]],
-                "ais": {task: chosen(task) for task in ais.TASKS},
+                "ais": {task: chosen(task) for task in ais.TASKS}, "clips": clips(project),
                 "questions": [{"id": q["id"], "question": q.get(project.state["language"], q["en"]),
                                "answers": q["answers"].get(project.state["language"], q["answers"]["en"])}
                               for q in project.template["questions"]]}, []
@@ -87,6 +87,14 @@ async def use(name, args, projects, queue, actions):
         raise Problem("action_unknown", action=name)
     arguments = {k: v for k, v in args.items() if k != "project" and v is not None}
     return actions.run(name, project.id, arguments, by="claude"), []
+
+
+def clips(project):
+    """How the clips are shared between the free AI and the paid one."""
+    local, paid = ais.video_pair()
+    return {"mode": ais.video_mode(), "free_ai": local["id"], "paid_ai": paid and paid["id"], "paid_ready": bool(paid and ais.is_ready(paid)),
+            "available": [name for name, card in ais.cards().items() if "video" in card["tasks"]],
+            "shots": {n: {k: v for k, v in making.video_choice(project, n).items() if k != "name"} for n in project.shots()}}
 
 
 def chosen(task):

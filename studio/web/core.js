@@ -145,6 +145,7 @@ export function showQuote(quote, launch) {
 
 export async function create(elements, options = {}) {
   const answer = await act("create", { elements, ...options });
+  if (answer?.quote && answer.jobs?.length) toast(t("free_started", { n: answer.jobs.length }));
   if (answer?.quote) showQuote(answer.quote, (id) => act("approve", { id }));
   return answer;
 }

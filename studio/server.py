@@ -149,6 +149,8 @@ def create_app(studio):
                                     "simulated": bool(card.get("simulated")), "duration_s": card.get("duration_s"),
                                     "edit": "source_image" in card["inputs"]}
                              for task in ais.TASKS for card in [ais.card_for(task)]}
+            result["ais"]["video"]["all"] = [{"id": c["id"], "name": c["name"], "paid": ais.is_paid(c), "ready": ais.is_ready(c)}
+                                             for c in ais.cards().values() if "video" in c["tasks"]]
             result["show"] = studio.actions.screens.get(name)
         else:
             result["projects"] = studio.projects.all()
@@ -272,9 +274,10 @@ def create_app(studio):
                                                       "checked_on", "key", "size_gb", "link", "licence")},
                           "paid": ais.is_paid(card), "status": await asyncio.to_thread(ais.status, card),
                           "install": card.get("install")})
-        chosen = ais.settings()
+        chosen, pair = ais.settings(), ais.video_pair()
         services = sorted({card["key"] for card in ais.cards().values() if card.get("key")})
         return reply({"ais": known, "chosen": {task: ais.card_for(task)["id"] for task in ais.TASKS},
+                      "video": {"mode": ais.video_mode(), "local": pair[0]["id"], "paid": pair[1] and pair[1]["id"]},
                       "dictation": recognizer.status(), "ffmpeg": media.available(),
                       "keys": {name: bool(ais.key(name)) for name in services}, "budget": chosen.get("budget", 20),
                       "installs": studio.installs.known()})
@@ -283,7 +286,10 @@ def create_app(studio):
         data = await body(request)
         if "ai" in data:
             card = ais.card_for(data["task"], data["ai"])
-            ais.change_settings(ais={**ais.settings().get("ais", {}), data["task"]: card["id"]})
+            mode, place = ais.video_mode(), "video_paid" if data["task"] == "video" and ais.is_paid(card) else data["task"]
+            ais.change_settings(video_mode=mode, ais={**ais.settings().get("ais", {}), place: card["id"]})
+        if data.get("video_mode") in ais.MODES:
+            ais.change_settings(video_mode=data["video_mode"])
         if "key" in data:
             services = {card.get("key") for card in ais.cards().values()}
             if data["key"].get("service") not in services:
@@ -299,6 +305,8 @@ def create_app(studio):
             ais.change_settings(welcomed=True)
         if data.get("install"):
             studio.installs.start(data["install"])
+        if data.get("install_stop"):
+            studio.installs.stop(data["install_stop"])
         await studio.notify()
         return reply({"ok": True})
 

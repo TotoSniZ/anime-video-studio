@@ -10,6 +10,13 @@ function cost(ai) {
     : t("per_s", { price: [...new Set([price.draft_per_s ?? price.per_s, price.final_per_s])].filter(Boolean).map(money).join(" - ") });
 }
 
+const percent = (state) => (/^\d+ %$/.test(state.line) ? state.line : "");
+
+/** The percentage alone, without drawing the screen again. */
+export function installLine(installs) {
+  for (const node of document.querySelectorAll("[data-install]")) node.textContent = percent(installs[node.dataset.install] ?? { line: "" });
+}
+
 export async function toolsScreen(container, projectId) {
   const known = await (await fetch("/api/tools")).json(), { installs, project } = app.data;
   const again = () => toolsScreen(container, projectId);
@@ -17,19 +24,29 @@ export async function toolsScreen(container, projectId) {
 
   const install = (name) => {
     const state = app.data.installs[name] ?? installs[name], recipe = known.installs[name];
-    if (state?.state === "running") return h("span.warn.small", t("install_running", { n: state.step, total: state.steps }));
-    return h("span.row", state?.state === "failed" ? h("span.bad.small", { title: state.line }, t("install_failed")) : null,
+    if (state?.state === "running") return h("span.row", h("span.warn.small", t("install_running", { n: state.step, total: state.steps }), " ",
+      h("span", { "data-install": name }, percent(state))), h("button.tiny", { onclick: () => change({ install_stop: name }) }, t("install_stop")));
+    return h("span.row", state?.state === "failed" ? h("span.bad.small", { title: state.line }, t("install_failed")) : state?.state === "stopped" ? h("span.quiet.small", t("install_stopped")) : null,
       h("button.tiny", { onclick: () => confirmBox(t("install_ask", { size: recipe.size_gb, source: recipe.source }), t("install"), () => change({ install: name })) }, t("install")));
   };
   const readiness = (ai) => {
     const { ready, reason } = ai.status;
     if (ready) return h("span.good.small", t("ready"));
-    if (ai.install && reason === "not_installed") return install(ai.install);
+    if (ai.install && ["not_installed", "model_missing"].includes(reason)) return install(ai.install);
     return h("span.warn.small", t(app.texts[reason] ? reason : "not_installed"));
   };
-  const choice = (task, ai) => h("div.ai", h("input", { type: "radio", name: task, id: `${task}-${ai.id}`, checked: known.chosen[task] === ai.id, onchange: () => change({ task, ai: ai.id }) }),
+  const choice = (task, ai, chosen = known.chosen[task]) => h("div.ai", h("input", { type: "radio", name: `${task}${ai.paid}`, id: `${task}-${ai.id}`, checked: chosen === ai.id, onchange: () => change({ task, ai: ai.id }) }),
     h("label", { htmlFor: `${task}-${ai.id}` }, h("strong", named(ai.name)), h("span", `${t(ai.access === "online" ? "online" : "on_pc")}, ${cost(ai)}`,
       ai.paid ? `, ${t("checked_on", { date: new Date(ai.checked_on).toLocaleDateString(app.language) })}` : "")), readiness(ai));
+  const video = () => {
+    const mode = known.video.mode, all = known.ais.filter((ai) => ai.tasks.includes("video"));
+    return h("section.panel.stack", h("h3", t("task_video")),
+      h("label", h("span", t("share_shots")), h("select", { id: "video-mode", onchange: (event) => change({ video_mode: event.target.value }) },
+        ["auto", "local", "paid"].map((id) => h("option", { value: id, selected: id === mode }, t(`share_${id}`))))),
+      h("p.quiet.small", t(`share_${mode}_help`)),
+      h("div", h("h4", t("video_free")), all.filter((ai) => !ai.paid).map((ai) => choice("video", ai, known.video.local))),
+      h("div", h("h4", t("video_paid")), all.filter((ai) => ai.paid).map((ai) => choice("video", ai, known.video.paid))));
+  };
   const keyPanel = ([name, saved]) => {
     const box = h("input", { type: "password", autocomplete: "off", placeholder: t(saved ? "key_saved" : "your_key"), "aria-label": t("online_key", { name }) });
     const keep = async () => { if (box.value.trim() && await change({ key: { service: name, value: box.value } })) toast(t("key_saved")); };
@@ -41,7 +58,8 @@ export async function toolsScreen(container, projectId) {
   const ready = h("span.good.small", t("ready"));
 
   redraw(container, h("h2", t("an_ai_each")),
-    ["image", "video", "voice", "music"].map((task) => h("section.panel", h("h3", t(`task_${task}`)), known.ais.filter((ai) => ai.tasks.includes(task)).map((ai) => choice(task, ai)))),
+    ["image", "video", "voice", "music"].map((task) => (task === "video" ? video()
+      : h("section.panel", h("h3", t(`task_${task}`)), known.ais.filter((ai) => ai.tasks.includes(task)).map((ai) => choice(task, ai))))),
     h("section.panel", local("task_dictation", "Whisper", known.dictation.ready ? ready : install("dictation")),
       local("task_edit", "FFmpeg", known.ffmpeg ? ready.cloneNode(true) : h("span.bad.small", t("not_installed")))),
     Object.entries(known.keys).map(keyPanel),

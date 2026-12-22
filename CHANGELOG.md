@@ -3,6 +3,8 @@
 ## 0.1.0 (not published yet)
 
 First version.
+- Clips shared between a free AI and a paid one: automatic by difficulty, all free or all paid, and a choice for each shot.
+- Models installed from "Tools and budget": size and source shown first, download resumed after a cut, files checked. Wan 2.2 14B is the first one (recipe prepared, not tested with the model).
 - The 12 steps and 4 checks, task queue, versions, return to a validated step.
 - Link with the user's own Claude Code; instructions for each step; 30 test sentences in French and English.
 - Player, pause, circles, remarks, voice commands, before and after.

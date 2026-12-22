@@ -6,6 +6,7 @@ import time
 from .config import AI_CARDS, KEYS, SETTINGS, Problem, read_json, write_json
 
 TASKS = ("image", "video", "voice", "music")
+MODES = ("auto", "local", "paid")      # how the clips are shared between the free AI and the paid one
 READY = {}                           # card id -> (time, ready), to avoid looking at the disk all the time
 
 
@@ -39,6 +40,9 @@ def change_settings(**values):
 def card_for(task, name=None):
     """The AI chosen for a need, or the free simulator."""
     known = cards()
+    if task == "video" and not name:
+        local, paid = video_pair(known)
+        return paid if paid and video_mode(known) == "paid" else local
     chosen = name or settings().get("ais", {}).get(task)
     card = known.get(chosen)
     if name and (not card or task not in card["tasks"]):
@@ -56,6 +60,28 @@ def default_for(task, known):
             if card.get("recommended") and is_ready(card):
                 return card
     return next(c for c in free if c.get("simulated"))
+
+
+def video_mode(known=None):
+    saved = settings()
+    if saved.get("video_mode") in MODES:
+        return saved["video_mode"]
+    old = (known or cards()).get(saved.get("ais", {}).get("video"))       # chosen before sharing existed
+    return "paid" if old and is_paid(old) else "auto"
+
+
+def video_pair(known=None):
+    """The free AI and the paid AI used for the clips. The paid one may be None."""
+    known = known or cards()
+    chosen = settings().get("ais", {})
+    wanted = [known.get(chosen.get(name)) for name in ("video", "video_paid")]
+    wanted = [card for card in wanted if card and "video" in card["tasks"]]
+    local = next((card for card in wanted if not is_paid(card)), None) or default_for("video", known)
+    paid = next((card for card in reversed(wanted) if is_paid(card)), None)
+    if not paid:
+        others = [card for card in known.values() if "video" in card["tasks"] and is_paid(card)]
+        paid = max(others, key=lambda card: (is_ready(card), card.get("recommended", 0)), default=None)
+    return local, paid
 
 
 def is_ready(card):
@@ -93,6 +119,7 @@ def save_key(service, value):
     else:
         keys.pop(service, None)
     write_json(KEYS, keys)
+    READY.clear()
     try:
         KEYS.chmod(0o600)
     except OSError:

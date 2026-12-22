@@ -25,8 +25,49 @@ def rule(project, element):
     return found
 
 
+def demand(project, number):
+    """How hard a shot is to animate: 1 simple, 2 medium, 3 demanding. Written with the script, otherwise guessed."""
+    shot = project.shot(number)
+    try:
+        return min(max(int(shot.get("difficulty")), 1), 3)
+    except (TypeError, ValueError):
+        return 2 if len(shot.get("characters") or []) > 1 else 1
+
+
+def video_choice(project, number):
+    """The AI that will make the clip of this shot, and why."""
+    known = ais.cards()
+    level, own = demand(project, number), known.get(project.state.get("video_ai", {}).get(str(number)))
+    local, paid = ais.video_pair(known)
+    mode, reason = ais.video_mode(known), None
+    longest = (local.get("duration_s") or [0, 3600])[1]
+    if own and "video" in own["tasks"]:
+        card, reason = own, "own"
+    elif mode == "paid" and paid:
+        card, reason = paid, "all_paid"
+    elif mode == "local" or not paid:
+        card, reason = local, "all_local"
+    else:
+        hard = "long" if project.shot(number).get("duration_s", 0) > longest else "hard" if level == 3 else None
+        if hard and ais.is_ready(paid):
+            card, reason = paid, hard
+        else:
+            card, reason = local, f"{hard}_not_ready" if hard else "simple"
+    return {"ai": card["id"], "name": card["name"], "paid": ais.is_paid(card), "reason": reason, "level": level}
+
+
+def check_ready(lines):
+    """Never show a price for an AI that cannot work."""
+    for name in {line["ai"] for line in lines if line["price"]}:
+        state = ais.status(ais.cards()[name])
+        if not state["ready"]:
+            raise Problem(state["reason"], ai=name)
+
+
 def card_of(project, element, name=None):
     task = rule(project, element)["task"]
+    if task == "video" and not name:
+        return ais.cards()[video_choice(project, int(element.partition(":")[2]))["ai"]]
     if task == "assemble":
         return None
     if task == "convert":
@@ -160,7 +201,7 @@ def budget_left(project, queue):
 
 
 def create(project, queue, elements, ai=None, count=1, options=None):
-    """Free work starts at once. Paid work returns a price to accept."""
+    """Free work starts at once. Paid work returns a price to accept. A group may contain both."""
     options = {**(options or {}), "count": 1}
     count = min(max(int(count), 1), 8)
     for element in elements:
@@ -168,15 +209,17 @@ def create(project, queue, elements, ai=None, count=1, options=None):
     lines = plan(project, elements, ai, count, options)
     paid = [line for line in lines if line["price"]]
     if paid:
+        check_ready(paid)
+        free = launch(project, queue, [line for line in lines if not line["price"]], options)
         blocked = sorted({name for line in paid for name in line["missing"]})
         total = round(sum(line["price"] for line in paid), 4)
         left = budget_left(project, queue)
-        quote = {"lines": lines, "price": total, "missing": blocked, "left": left, "too_expensive": total > left,
+        quote = {"lines": paid, "price": total, "missing": blocked, "left": left, "too_expensive": total > left,
                  "ai": ai, "count": count, "options": options, "project": project.id, "at": time.time()}
         if not blocked and total <= left:
             quote["id"] = secrets.token_urlsafe(12)
             QUOTES[quote["id"]] = quote
-        return {"quote": {key: value for key, value in quote.items() if key != "options"}}
+        return {"quote": {key: value for key, value in quote.items() if key != "options"}, "jobs": free}
     return {"jobs": launch(project, queue, lines, options)}
 
 
@@ -199,7 +242,7 @@ def approve(project, queue, quote_id):
         raise Problem("quote_expired")
     lines = plan(project, [line["element"] for line in quote["lines"]], quote["ai"], quote["count"], quote["options"])
     total = round(sum(line["price"] for line in lines), 4)
-    if any(line["missing"] for line in lines) or total != quote["price"]:
+    if any(line["missing"] for line in lines) or total != quote["price"] or [line["ai"] for line in lines] != [line["ai"] for line in quote["lines"]]:
         raise Problem("quote_changed")
     if total > budget_left(project, queue):
         raise Problem("over_budget")

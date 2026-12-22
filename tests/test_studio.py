@@ -14,6 +14,7 @@ import uvicorn
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
+import tests                                                       # noqa: E402,F401  (real projects stay out of reach)
 from studio.config import ROOT, write_json
 from studio.launch import listen
 from studio.server import Studio, create_app

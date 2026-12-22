@@ -39,5 +39,5 @@ sentence and offer an original one with the same spirit.
 - An AI = one card in `ai/` + one connector in `studio/connectors/`. Its name never appears anywhere else. See `ADD-AN-AI.md`.
 - Steps and links: `templates/*.json`, copied in each project as `my-workflow.json`. File formats: `FORMAT.md`.
 - Code, file names and JSON fields are in English. Displayed texts: `studio/web/locales/fr.json` and `en.json`, always both.
-- Tests: `.venv\Scripts\python.exe -m unittest discover tests`. Never test a paid AI without the owner's agreement.
+- Tests: `.venv\Scripts\python.exe -m unittest discover -t . -s tests`. Never test a paid AI without the owner's agreement.
 - Never read `~/.studio-ai` (access keys). Never publish without the owner's agreement.

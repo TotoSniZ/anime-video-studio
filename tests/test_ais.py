@@ -10,8 +10,6 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 FOLDER = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
-os.environ.setdefault("STUDIO_DATA", FOLDER.name)
-os.environ["STUDIO_SETTINGS"], os.environ["STUDIO_KEYS"] = str(Path(FOLDER.name) / "settings.json"), str(Path(FOLDER.name) / "keys.json")
 os.environ["STUDIO_SIMULATE"] = os.environ["STUDIO_FAST"] = "1"
 SEEN = {"posts": [], "keys": [], "cancelled": 0, "checks": 0, "hold": False, "refuse": False}
 
@@ -55,6 +53,7 @@ SERVER = ThreadingHTTPServer(("127.0.0.1", 0), Service)
 ADDRESS = os.environ["STUDIO_FAL_ADDRESS"] = f"http://127.0.0.1:{SERVER.server_port}"
 threading.Thread(target=SERVER.serve_forever, daemon=True).start()
 
+import tests                                                       # noqa: E402,F401  (real projects stay out of reach)
 from studio import ais, making, media                               # noqa: E402
 from studio.config import AI_CARDS, Problem                         # noqa: E402
 from studio.jobs import Queue                                       # noqa: E402
@@ -72,7 +71,7 @@ class Online(unittest.IsolatedAsyncioTestCase):
         self.projects = Projects()
         self.start()
         ais.save_key("fal", "test-key")
-        ais.change_settings(ais={"video": "fal-kling"})
+        ais.change_settings(ais={"video": "fal-kling"}, video_mode=None)
         p = self.p = self.projects.create(title="Test", idea="Test", budget=5)
         p.write("shot:new", {"duration_s": 2.4, "action": "Le vent se lève"})
         making.create(p, self.queue, ["image:1", "music", "animatic"])
@@ -180,7 +179,7 @@ class SecondAi(unittest.IsolatedAsyncioTestCase):
             p.validate(list(elements))
             return quote and quote["price"]
         try:
-            ais.change_settings(ais={"video": "short-ai"})
+            ais.change_settings(ais={"video": "short-ai"}, video_mode=None)
             p = projects.create(title="Second", idea="Test", budget=5)
             p.write("shot:new", {"duration_s": 2, "action": "Le vent"})
             await make("image:1", "music", "animatic")

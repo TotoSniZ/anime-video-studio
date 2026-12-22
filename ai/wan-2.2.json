@@ -2,8 +2,8 @@
   "format": 1,
   "id": "wan-2.2",
   "name": {
-    "fr": "Wan 2.2 (5B), vidéo sur ce PC",
-    "en": "Wan 2.2 (5B), video on this computer"
+    "fr": "Wan 2.2 (14B), vidéo sur ce PC",
+    "en": "Wan 2.2 (14B), video on this computer"
   },
   "connector": "comfyui",
   "tasks": [
@@ -11,6 +11,8 @@
   ],
   "access": "local",
   "lane": "gpu",
+  "recommended": 1,
+  "install": "wan-2.2",
   "inputs": [
     "text",
     "start_image"
@@ -21,21 +23,64 @@
   ],
   "draft": false,
   "sound": false,
-  "pixels": 901120,
-  "step": 32,
-  "fps": 24,
+  "pixels": 589824,
+  "step": 16,
+  "fps": 16,
   "workflows": {
     "text": "wan-2.2.json"
   },
   "models": [
-    "diffusion_models/wan2.2_ti2v_5B_fp16.safetensors",
+    "diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
+    "diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+    "loras/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors",
+    "loras/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors",
     "text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
-    "vae/wan2.2_vae.safetensors"
+    "vae/wan_2.1_vae.safetensors"
   ],
+  "downloads": [
+    {
+      "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
+      "to": "diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
+      "bytes": 14294742832,
+      "sha256": "6122e79d55e0f235698d11d657f3b196c5273c830da00b2b013c5a048d5e6a42"
+    },
+    {
+      "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+      "to": "diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+      "bytes": 14294742832,
+      "sha256": "5471a457b6ac404202a5fbe6c11595a3d5641fc766b00f38763f72303fffc21e"
+    },
+    {
+      "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors",
+      "to": "loras/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors",
+      "bytes": 1226977424,
+      "sha256": "d176c808d6fc461999b68e321efcb7501b20b8c3797523ed0df14f7d1deff11e"
+    },
+    {
+      "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors",
+      "to": "loras/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors",
+      "bytes": 1226977424,
+      "sha256": "024f21de095bc8fad9809ded3e9e49a2e170dcf27075da8145ba7d60d8aab7f9"
+    },
+    {
+      "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+      "to": "text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+      "bytes": 6735906897,
+      "sha256": "c3355d30191f1f066b26d93fba017ae9809dce6c627dda5f6a66eaa651204f68"
+    },
+    {
+      "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/vae/wan_2.1_vae.safetensors",
+      "to": "vae/wan_2.1_vae.safetensors",
+      "bytes": 253815318,
+      "sha256": "2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b"
+    }
+  ],
+  "size_gb": 38,
+  "licence": "Apache 2.0",
   "usual_s": {
     "text": 300
   },
   "price": {},
-  "link": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged",
+  "link": "https://huggingface.co/Comfy-Org/Wan-2.2",
   "checked_on": "2026-12-22"
 }

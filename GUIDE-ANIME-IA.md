@@ -144,10 +144,13 @@ Commande d’installation et de lancement, dans le dossier téléchargé. Un dou
 | Images sur le PC | Crée, compare, retouche | ComfyUI | Testé |
 | Images et vidéo en ligne | Accepte le prix annoncé | fal.ai, Kling | Testé sans dépense, avec un faux service |
 | Voix | Écoute et corrige | Voix de Windows ; VoxCPM2 | Windows testé, VoxCPM2 préparé |
+| Répartition des plans | Choisit automatique, tout gratuit ou tout payant ; peut changer l’IA d’un seul plan | Plans exigeants à l’IA payante, les autres à l’IA gratuite | Testé avec le simulateur |
 | Musique et vidéo sur le PC | Écoute, regarde et corrige | ACE-Step, Wan | Préparé, pas testé |
 | Dessiner | Trace la bonne pose, avec papier calque | IA d’image, puis IA vidéo | Prévu plus tard |
 
 Chaque IA est reliée par un connecteur séparé. Un outil équivalent déjà installé peut donc remplacer celui du tableau : voir `ADD-AN-AI.fr.md`.
+
+**Répartition des clips.** Claude note l’exigence de chaque plan : simple, moyen ou exigeant. En mode automatique, les plans exigeants, ou trop longs pour l’IA gratuite, vont à l’IA payante si elle est prête ; sinon, l’IA gratuite les fait et le Studio le signale. Le réglage se trouve dans « Outils et budget », le choix d’un seul plan dans l’étape « Clips vidéo ». Le prix est toujours affiché avant de lancer.
 
 **Connexion à Claude.** Un double-clic ouvre le Studio et démarre le Claude Code de la personne, avec son propre compte. Il se connecte seul et reçoit ses instructions automatiquement. La première fois, Claude Code peut demander si le dossier est digne de confiance : la personne répond dans sa fenêtre.
 

@@ -145,11 +145,43 @@ class Actions:
                 raise Problem("in_progress", element=element)
         result = making.create(project, self.queue, elements, args.get("ai"), args.get("count", 1), options)
         if by == "claude" and "quote" in result:
-            return self.spend_card(project, "create", args, result["quote"])
+            paid = {**args, "elements": [line["element"] for line in result["quote"]["lines"]]}
+            free = {"free_ones_started": len(result["jobs"])} if result["jobs"] else {}
+            return {**self.spend_card(project, "create", paid, result["quote"]), **free}
         return result
 
+    def do_video_ai(self, project, args, by):
+        """Which AI makes the clip of these shots: the id of a card, or auto to follow the settings."""
+        name, chosen = args.get("ai") or "auto", project.state.setdefault("video_ai", {})
+        if name != "auto":
+            ais.card_for("video", name)
+        for number in args.get("shots") or []:
+            if number not in project.shots():
+                raise Problem("element_unknown", element=f"shot:{number}")
+            if name == "auto":
+                chosen.pop(str(number), None)
+            else:
+                chosen[str(number)] = name
+        self.drop_old_prices(project)
+        return {"video": {n: making.video_choice(project, n) for n in args.get("shots") or []}}
+
+    def do_video_mode(self, project, args, by):
+        """Share the clips by difficulty (auto), or make them all with the free AI (local) or the paid one (paid)."""
+        if args.get("mode") not in ais.MODES:
+            raise Problem("action_unknown", action="video_mode")
+        ais.change_settings(video_mode=args["mode"])
+        self.drop_old_prices(project)
+        return {"video": {n: making.video_choice(project, n) for n in project.shots()}}
+
+    def drop_old_prices(self, project):
+        """A price shown for another AI is no longer valid."""
+        for card in project.state["approvals"]:
+            if card["status"] == "waiting" and card["kind"] == "spend" and not card["args"].get("ai") and any(
+                    project.expected(e) and making.card_of(project, e)["id"] != name for e, name in card.get("ais", {}).items()):
+                card["status"] = "replaced"
+
     def spend_card(self, project, action, args, quote):
-        details = {"elements": [line["element"] for line in quote["lines"]], "price": quote["price"],
+        details = {"elements": [line["element"] for line in quote["lines"]], "ais": {line["element"]: line["ai"] for line in quote["lines"] if line["ai"]}, "price": quote["price"],
                    "missing": quote["missing"], "left": quote["left"], "too_expensive": quote["too_expensive"]}
         if quote["missing"] or quote["too_expensive"]:
             return {"refused": "missing validations" if quote["missing"] else "over budget", **details}
@@ -255,6 +287,7 @@ def view(project, queue):
     return {**project.summary(), "progress": project.progress(), "phases": project.steps(), "elements": elements,
             "shots": project.shots(), "timeline": project.timeline(), "corrections": project.corrections,
             "finish": project.state["finish"], "voice_language": project.state["voice_language"],
+            "video_ais": {n: {**making.video_choice(project, n), "own": project.state.get("video_ai", {}).get(str(n))} for n in project.shots()},
             "reserved": round(queue.reserved(project.id), 4),
             "pretend": round(sum(x["amount"] for x in project.state["ledger"] if x["simulated"]), 4),
             "approvals": [c for c in project.state["approvals"] if c["status"] == "waiting"],

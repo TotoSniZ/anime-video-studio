@@ -17,7 +17,7 @@ os.environ.update(STUDIO_SIMULATE="1", STUDIO_DATA=str(FOLDER), STUDIO_SETTINGS=
 
 import uvicorn                                                    # noqa: E402
 
-from studio import launch, making                                 # noqa: E402
+from studio import ais, launch, making                                 # noqa: E402
 from studio.config import ROOT, RUNTIME, SETTINGS, write_json     # noqa: E402
 from studio.server import Studio, create_app                      # noqa: E402
 from studio.store import Store                                    # noqa: E402
@@ -43,6 +43,7 @@ WORDS = {
 
 async def fill(studio, until):
     """Create the whole project with the free simulator, up to an element."""
+    ais.change_settings(video_mode="local")
     p = studio.projects.create(title=WORDS["title"], idea=WORDS["idea"], language=LANGUAGE)
     p.state["video"]["duration_s"] = 19
     p.write("character:kaen", {"name": "Kaen", "description": WORDS["kaen"], "voice": "grave" if LANGUAGE == "fr" else "deep",
@@ -71,6 +72,7 @@ async def fill(studio, until):
         p.validate(elements)
         p.save()
     p.save()
+    ais.change_settings(video_mode=None)
     await studio.notify()
 
 

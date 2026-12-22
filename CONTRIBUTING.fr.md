@@ -6,7 +6,7 @@ Chacun peut copier le Studio et en faire ce qu'il veut, dans le respect de la li
 
 - **Un essai vaut mieux qu'un avis.** Remplissez le modèle « Retour d'essai » dans les Issues, sans nom, adresse, chemin de dossier ni clé.
 - **Un sujet par proposition**, petite et facile à lire.
-- Tests réussis : `.venv\Scripts\python.exe -m unittest discover tests`
+- Tests réussis : `.venv\Scripts\python.exe -m unittest discover -t . -s tests`
 - Textes affichés dans `fr.json` **et** `en.json`. Code, fichiers et champs JSON en anglais.
 - Pas de nouvelle dépendance ni de nouvelle adresse Internet sans l'expliquer.
 - Personnages, voix et images originaux seulement.

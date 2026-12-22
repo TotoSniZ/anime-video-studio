@@ -144,10 +144,13 @@ Command to install and start, in the downloaded folder. Double-clicking `start.b
 | Images on the PC | Creates, compares, retouches | ComfyUI | Tested |
 | Online images and video | Accepts the price shown | fal.ai, Kling | Tested without spending, with a pretend service |
 | Voices | Listens and corrects | Windows voices; VoxCPM2 | Windows tested, VoxCPM2 prepared |
+| Sharing of the shots | Chooses automatic, all free or all paid; can change the AI of a single shot | Demanding shots to the paid AI, the others to the free AI | Tested with the simulator |
 | Music and video on the PC | Listens, watches and corrects | ACE-Step, Wan | Prepared, not tested |
 | Draw | Traces the right pose, with tracing paper | Image AI, then video AI | Planned for later |
 
 Each AI is linked by a separate connector. An equivalent tool already installed can therefore replace the one in the table: see `ADD-AN-AI.md`.
+
+**Sharing of the clips.** Claude notes how demanding each shot is: simple, medium or demanding. In automatic mode, the shots that are demanding, or too long for the free AI, go to the paid AI if it is ready; otherwise the free AI makes them and the Studio says so. The setting is in "Tools and budget", the choice for a single shot is in the "Video clips" step. The price is always shown before launching.
 
 **Connection to Claude.** A double-click opens the Studio and starts the person's Claude Code, with their own account. It connects by itself and receives its instructions automatically. The first time, Claude Code may ask whether the folder is trusted: the person answers in its window.
 

@@ -11,6 +11,9 @@ let project, ais;
 const item = (element) => project.elements[element];
 const go = (element) => { location.hash = linkTo(element); };
 const taskOf = (element) => (project.tasks[kindOf(element)] === "convert" ? "video" : project.tasks[kindOf(element)]);
+const isClip = (element) => kindOf(element) === "clip";
+const named = (value) => value[app.language] ?? value.en ?? value;
+const paidFor = (element) => (isClip(element) ? project.video_ais[partOf(element)].paid : ais[taskOf(element)]?.paid);
 const waiting = (element) => TO_VALIDATE.includes(item(element).state);
 const ratio = () => ({ "--ratio": project.video.ratio.replace(":", "/") });
 const wide = () => (project.video.ratio === "16:9" ? ".landscape" : "");
@@ -115,7 +118,7 @@ function groupButtons(elements) {
   return h("div.actions", todo.length ? h("button.accent", { onclick: () => create(todo) }, t("create_missing", { n: todo.length })) : null,
     redo.length ? h("button.accent", { onclick: () => create(redo) }, t("redo_all", { n: redo.length })) : null,
     ready.length > 1 ? validate(ready, t("validate_all"), "button") : null,
-    todo.length || redo.length ? h("span.quiet.small", t(ais[taskOf(elements[0])]?.paid ? "price_after" : "free_here")) : null);
+    todo.length || redo.length ? h("span.quiet.small", t([...todo, ...redo].some(paidFor) ? "price_after" : "free_here")) : null);
 }
 
 // --- The screens -------------------------------------------------------------------------------------------
@@ -126,7 +129,7 @@ function textBlock(element, title, rows) {
       waiting(element) ? validate([element], t("validate")) : null, item(element).state === "redo" ? keep(element) : null, stateLine(element)));
 }
 
-const SHORT = ["duration_s", "difficulty", "framing", "camera"], LONG = ["action", "dialogue", "sound", "prompt", "motion_prompt"];
+const SHORT = ["duration_s", "framing", "camera"], LONG = ["action", "dialogue", "sound", "prompt", "motion_prompt"];
 function shotCard(number, position, count) {
   const element = `shot:${number}`, data = currentOf(element)?.data ?? {}, id = (name) => `shot-${number}-${name}`;
   const names = (kind) => Object.keys(project.elements).filter((e) => kindOf(e) === kind);
@@ -138,7 +141,12 @@ function shotCard(number, position, count) {
   };
   const text = (name, props) => h("label", h("span", t(`f_${name}`)), field(id(name), String(data[name] ?? ""), props));
   const chosen = () => app.drafts.get(id("characters")) ?? data.characters ?? [];
-  const every = [...SHORT, ...LONG, "location", "speaker", "characters"];
+  const difficulty = () => {
+    const now = String(app.drafts.get(id("difficulty")) ?? data.difficulty ?? project.video_ais[number].level);
+    return h("label", h("span", t("f_difficulty")), h("select", { id: id("difficulty"), onchange: (event) => app.drafts.set(id("difficulty"), event.target.value) },
+      ["1", "2", "3"].map((level) => h("option", { value: level, selected: level === now }, t(`level_${level}`)))));
+  };
+  const every = [...SHORT, "difficulty", ...LONG, "location", "speaker", "characters"];
   const collect = () => {
     const found = Object.fromEntries(every.filter((name) => app.drafts.has(id(name))).map((name) => [name, app.drafts.get(id(name))]));
     for (const name of ["duration_s", "difficulty"]) if (name in found) found[name] = Number(String(found[name]).replace(",", ".")) || 1;
@@ -147,7 +155,7 @@ function shotCard(number, position, count) {
   const place = (to) => { const shots = project.shots.filter((n) => n !== number); shots.splice(to, 0, number); act("order_shots", { order: shots }); };
   return h("details", { open: open.has(number), ontoggle: (event) => (event.target.open ? open.add(number) : open.delete(number)) },
     h("summary", h("strong", t("kind_shot", { n: number })), h("span.quiet", `${data.duration_s} s`), h("span.cut", data.action), stateLine(element)),
-    h("div.stack", h("div.fields", SHORT.map((name) => text(name)), select("location", "location"), select("speaker", "character")),
+    h("div.stack", h("div.fields", SHORT.map((name) => text(name)), difficulty(), select("location", "location"), select("speaker", "character")),
       LONG.map((name) => text(name, name === "dialogue" || name === "sound" ? {} : { rows: 2 })),
       h("div.actions", h("span.quiet.small", t("f_characters")), names("character").map((e) => h("label.tick", h("input", { type: "checkbox",
         checked: chosen().includes(partOf(e)), onchange: (event) => app.drafts.set(id("characters"),
@@ -201,14 +209,36 @@ function sheets(elements, element) {
   list("character"), list("location"), groupButtons(elements)];
 }
 
+/** Who makes the clip of this shot, and the choice for this shot only. */
+function generator(element) {
+  const number = Number(partOf(element)), { ai, name, own, level, reason } = project.video_ais[number];
+  return h("div.stack.generator", h("label", h("span", t("generator")), h("select", { id: `generator-${number}`,
+    onchange: (event) => act("video_ai", { shots: [number], ai: event.target.value }) },
+  h("option", { value: "auto", selected: !own }, own ? t("generator_settings") : t("generator_auto", { name: named(name) })),
+  ais.video.all.map((one) => h("option", { value: one.id, selected: own === one.id, disabled: !one.ready && own !== one.id },
+    `${named(one.name)} (${t(one.paid ? "badge_paid" : "free")}${one.ready ? "" : `, ${t("generator_missing")}`})`)))),
+  h(`p.small.${reason.endsWith("not_ready") ? "warn" : "quiet"}`, { "data-ai": ai }, t(`level_${level}`), ". ", t(`why_${reason}`)));
+}
+
+/** How many shots each AI will make. */
+function sharing() {
+  const count = new Map();
+  for (const n of project.shots) {
+    const { name, paid } = project.video_ais[n], text = `${named(name)} (${t(paid ? "badge_paid" : "free")})`;
+    count.set(text, (count.get(text) ?? 0) + 1);
+  }
+  return h("p.quiet.small", t("shared"), " ", [...count].map(([text, n]) => `${text} : ${n}`).join(", "), ". ",
+    h("a", { href: `#/tools/${project.id}` }, t("share_change")));
+}
+
 function shots(elements, element) {
   if (!elements.length) return h("p.quiet", t("e_no_shot"));
   const chosen = elements.includes(element) ? element : elements.find((e) => !["validated", "todo"].includes(item(e).state)) ?? elements[0];
   const kind = kindOf(chosen), version = currentOf(chosen);
-  return [h(`div.grid${wide()}`, elements.map((e) => tile(e, e === chosen))), groupButtons(elements),
+  return [h(`div.grid${wide()}`, elements.map((e) => tile(e, e === chosen))), groupButtons(elements), kind === "clip" ? sharing() : null,
     h("div.panel.big", version ? media(version, { className: "show", ...(kind === "image" ? {} : { controls: true }) }) : h("p.quiet", t(`state_${item(chosen).state}`)),
       h("div.stack", h("div.title", h("h2", nameOf(chosen)), stateLine(chosen)), whyRedo(chosen), h("p.quiet", currentOf(`shot:${partOf(chosen)}`)?.data?.action),
-        buttons(chosen, { picture: kind !== "final", accept: { image: "image/*", clip: "video/*" }[kind] }), versionsRow(chosen)))];
+        kind === "clip" ? generator(chosen) : null, buttons(chosen, { picture: kind !== "final", accept: { image: "image/*", clip: "video/*" }[kind] }), versionsRow(chosen)))];
 }
 
 function audio(elements) {
@@ -272,7 +302,7 @@ export function stepScreen(data, name, element) {
   const body = kind === "script" ? script() : SCREENS[kind](step.elements, kind === "check" ? step : element);
   return [h("div.title", h("h1", number ? `${number}. ` : "", stepTitle(step)),
     step.total > 1 ? h("span.quiet", t("badge_part", { n: step.made, total: step.total })) : null,
-    ai ? h("span.quiet", `${ai.name[app.language] ?? ai.name.en ?? ai.name}, ${t(ai.access === "online" ? "online" : "on_pc")}, ${t(ai.paid ? "badge_paid" : "free")}`) : null), body];
+    ai && !isClip(step.elements[0]) ? h("span.quiet", `${ai.name[app.language] ?? ai.name.en ?? ai.name}, ${t(ai.access === "online" ? "online" : "on_pc")}, ${t(ai.paid ? "badge_paid" : "free")}`) : null), body];
 }
 
 export function jobsPanel(data) {

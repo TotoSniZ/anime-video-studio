@@ -102,6 +102,7 @@ def launch(project, queue, stage, quote_id=None):
         lines += making.plan(project, [element], None, 1, options[element])
     total = round(sum(line["price"] for line in lines), 4)
     if total:
+        making.check_ready(lines)
         blocked = sorted({name for line in lines for name in line["missing"]})
         left = making.budget_left(project, queue)
         if not quote_id:

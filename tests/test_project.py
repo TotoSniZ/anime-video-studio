@@ -6,11 +6,9 @@ import unittest
 from pathlib import Path
 
 FOLDER = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
-os.environ.setdefault("STUDIO_DATA", FOLDER.name)
-os.environ["STUDIO_SETTINGS"] = str(Path(FOLDER.name) / "settings.json")
 os.environ["STUDIO_FAST"] = os.environ["STUDIO_SIMULATE"] = "1"
-os.environ["STUDIO_KEYS"] = str(Path(FOLDER.name) / "keys.json")
 
+import tests                                                       # noqa: E402,F401  (real projects stay out of reach)
 from studio import ais, corrections, making                      # noqa: E402
 from studio.config import Problem                                # noqa: E402
 from studio.jobs import Queue                                    # noqa: E402

@@ -180,15 +180,22 @@ async def corrections(project: str, action: str, id: int | None = None, shot: in
 async def studio(project: str, action: str, title: str | None = None, ratio: str | None = None, duration_s: float | None = None,
                  voice_language: str | None = None, subtitles: bool | None = None, look: str | None = None,
                  credits: str | None = None, step: str | None = None, shot: int | None = None, player: str | None = None,
-                 job_action: str | None = None, job: int | None = None):
+                 job_action: str | None = None, job: int | None = None, mode: str | None = None, shots: list[int] | None = None,
+                 ai: str | None = None):
     """action settings: title, ratio (9:16, 16:9, 1:1, 4:5), duration_s, voice_language, subtitles, look (none, warm, cool,
     contrast), credits. action show: open a step or a shot on the user's screen, player: play or pause.
-    action queue: job_action pause_all, resume_all, cancel, first, hold, release, with the job number."""
+    action queue: job_action pause_all, resume_all, cancel, first, hold, release, with the job number.
+    action generators: which AI makes the clips. mode, for all projects: auto (demanding shots with the paid AI, the others free),
+    local (all free) or paid. Or shots + ai for some shots only: an id from `look` > clips > available, or auto. Costs nothing by itself."""
     if action == "settings":
         return await use("project_settings", project=project, title=title, ratio=ratio, duration_s=duration_s,
                          voice_language=voice_language, subtitles=subtitles, look=look, credits=credits)
     if action == "show":
         return await use("show", project=project, step=step, shot=shot, player=player)
+    if action == "generators":
+        if mode:
+            return await use("video_mode", project=project, mode=mode)
+        return await use("video_ai", project=project, shots=shots, ai=ai)
     if action == "queue":
         return await use("queue", project=project, action=job_action, job=job)
     return content({"error": "action_unknown"})

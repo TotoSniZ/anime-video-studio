@@ -22,7 +22,7 @@ Of today, not from memory: inputs, limits, price, licence, what it does with the
 All the fields: [FORMAT.md](FORMAT.md). The screens follow the card: no draft button if `draft` is false, a shot longer than 10 seconds is refused before any payment, the field for the key appears by itself.
 
 Three connectors may already be enough:
-- `comfyui`: put a workflow exported in **API format** in `ai/workflows/`, replace the values with `"{prompt}"`, `"{negative}"`, `"{seed}"`, `"{width}"`, `"{height}"`, `"{frames}"`, `"{seconds}"`, `"{start_image}"`, `"{source_image}"`, `"{reference_1}"`, and list the needed `models`. Example: `ai/comfyui-anime.json`.
+- `comfyui`: put a workflow exported in **API format** in `ai/workflows/`, replace the values with `"{prompt}"`, `"{negative}"`, `"{seed}"`, `"{width}"`, `"{height}"`, `"{frames}"`, `"{seconds}"`, `"{start_image}"`, `"{source_image}"`, `"{reference_1}"`, and list the needed `models`. Example: `ai/comfyui-anime.json`. To offer an "Install" button, add `downloads` (`url` on huggingface.co with a fixed commit, `to`, `bytes`, `sha256`) and `install`, equal to the `id`. Example: `ai/wan-2.2.json`.
 - `fal`: describe the model and its fields in `requests`. Example: `ai/fal-kling.json`.
 - `simulator`: pretend results, to try a card without spending anything.
 
@@ -53,7 +53,7 @@ Rules:
 
 ## 4. Test
 
-1. `.venv\Scripts\python.exe -m unittest discover tests`
+1. `.venv\Scripts\python.exe -m unittest discover -t . -s tests`
 2. First without paying: replace the service with a pretend one, as in `tests/test_ais.py`.
 3. Restart the Studio, choose the AI in "Tools and budget", and use "Try another AI" on one shot to compare it side by side.
 4. One paid test at most, the smallest possible, only with the owner's agreement.

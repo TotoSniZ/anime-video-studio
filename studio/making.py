@@ -1,4 +1,5 @@
 """How each element is made: prepare the request, check the money, save the result."""
+import math
 import secrets
 import shutil
 import time
@@ -32,6 +33,12 @@ def card_of(project, element, name=None):
         meta = (project.current(f"clip:{element.partition(':')[2]}") or {})
         return ais.cards().get(meta.get("ai")) or ais.card_for("video", name)
     return ais.card_for(task, name)
+
+
+def seconds_for(card, wanted):
+    """What the AI really makes: some only know whole seconds, or have a minimum."""
+    length = max(wanted, (card.get("duration_s") or [0.1])[0])
+    return math.ceil(length) if card.get("whole_seconds") else length
 
 
 def fill(template, **values):
@@ -81,12 +88,12 @@ def request_for(project, element, card, options):
         shot, image = project.shot(int(name)), project.path_of(f"image:{name}")
         if not image and "start_image" in card["inputs"]:
             raise Problem("image_missing", element=f"image:{name}")
-        low, high = card.get("duration_s") or [0.1, 3600]
+        high = (card.get("duration_s") or [0.1, 3600])[1]
         if shot["duration_s"] > high:
             raise Problem("too_long", element=element, limit=high)
         request.update(prompt=fill(words["clip"], action=shot.get("motion_prompt") or shot.get("action"),
                                    camera=shot.get("camera"), style=style),
-                       start_image=image and str(image), duration_s=max(shot["duration_s"], low), draft=bool(card.get("draft")),
+                       start_image=image and str(image), duration_s=seconds_for(card, shot["duration_s"]), draft=bool(card.get("draft")),
                        size=project.size(final=not card.get("draft")))
     elif kind == "final":
         clip = project.current(f"clip:{name}")
@@ -102,7 +109,8 @@ def request_for(project, element, card, options):
         shot = project.shot(int(name))
         speaker = shot.get("speaker")
         request.update(text=shot["dialogue"], speaker=speaker,
-                       voice=sheet(project, "character", speaker).get("voice", "") if speaker else "")
+                       voice=sheet(project, "character", speaker).get("voice", "") if speaker else "",
+                       voice_sample=voice_sample(project, element, speaker, card))
     elif kind == "music":
         total = sum(project.shot(n)["duration_s"] for n in project.shots()) or project.state["video"]["duration_s"]
         words_for = project.get("music").get("data", {}).get("description") or project.text("idea")
@@ -110,6 +118,17 @@ def request_for(project, element, card, options):
     if extra:
         request["prompt"] = f"{request.get('prompt', '')} {extra}".strip()
     return request
+
+
+def voice_sample(project, element, speaker, card):
+    """Another line of the same character, so that the voice stays the same."""
+    for number in project.shots():
+        other = f"voice:{number}"
+        version = project.current(other)
+        if other != element and version and version.get("ai") == card["id"] and project.shot(number).get("speaker") == speaker \
+                and not project.outdated(other):
+            return str(project.path_of(other))
+    return None
 
 
 # --- Launching, with the money check -------------------------------------------------------
@@ -128,8 +147,8 @@ def plan(project, elements, ai=None, count=1, options=None):
                     if problem.code not in ("image_missing", "clip_missing"):
                         raise
                     number = int(element.partition(":")[2])
-                    request = {"task": "video" if kind_of(element) == "clip" else "convert", "draft": kind_of(element) == "clip",
-                               "duration_s": max(project.shot(number)["duration_s"], (card.get("duration_s") or [0])[0])}
+                    request = {"task": "video" if kind_of(element) == "clip" else "convert", "draft": kind_of(element) == "clip" and bool(card.get("draft")),
+                               "duration_s": seconds_for(card, project.shot(number)["duration_s"])}
                 amount = ais.price(card, request) * count
         lines.append({"element": element, "ai": card and card["id"], "price": round(amount, 4), "count": count,
                       "missing": project.missing(element) if amount else []})

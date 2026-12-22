@@ -34,6 +34,11 @@ class Job:
     def key(self, service):
         return ais.key(service)
 
+    @property
+    def cancelled(self):
+        """True if the user cancelled. False if the Studio is only closing."""
+        return self.queue.rows("id=?", self.id)[0]["state"] == "cancelling"
+
     def save_remote(self, value):
         self.remote = value
         self.queue.db.execute("UPDATE jobs SET remote=? WHERE id=?", (json.dumps(value), self.id))
@@ -142,6 +147,10 @@ class Queue:
             self.finish(row, "done")
         except asyncio.CancelledError:
             if self.db.execute("SELECT state FROM jobs WHERE id=?", (row["id"],)).fetchone()["state"] == "cancelling":
+                if row["price"] and job.remote and not job.remote.get("stopped_in_time"):
+                    self.projects.get(row["project"]).state["ledger"].append(     # already begun by the service: counted as spent
+                        {"at": time.time(), "element": row["element"], "ai": row["ai"], "job": row["id"], "amount": row["price"],
+                         "announced": row["price"], "simulated": False, "cancelled": True})
                 self.finish(row, "cancelled")
         except Problem as problem:
             self.finish(row, "failed", {"code": problem.code, "details": problem.details})

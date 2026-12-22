@@ -8,7 +8,7 @@ from pathlib import Path
 FOLDER = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
 os.environ.setdefault("STUDIO_DATA", FOLDER.name)
 os.environ["STUDIO_SETTINGS"] = str(Path(FOLDER.name) / "settings.json")
-os.environ["STUDIO_FAST"] = "1"
+os.environ["STUDIO_FAST"] = os.environ["STUDIO_SIMULATE"] = "1"
 os.environ["STUDIO_KEYS"] = str(Path(FOLDER.name) / "keys.json")
 
 from studio import ais, corrections, making                      # noqa: E402

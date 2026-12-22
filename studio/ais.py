@@ -1,9 +1,12 @@
 """The AIs: one card in ai/*.json, one connector in studio/connectors/. Nothing else knows their names."""
 import importlib
+import os
+import time
 
 from .config import AI_CARDS, KEYS, SETTINGS, Problem, read_json, write_json
 
 TASKS = ("image", "video", "voice", "music")
+READY = {}                           # card id -> (time, ready), to avoid looking at the disk all the time
 
 
 def cards():
@@ -38,8 +41,26 @@ def card_for(task, name=None):
     if name and (not card or task not in card["tasks"]):
         raise Problem("ai_unknown", ai=name)
     if not card or task not in card["tasks"]:
-        card = next(c for c in known.values() if c.get("simulated") and task in c["tasks"] and not is_paid(c))
+        card = default_for(task, known)
     return card
+
+
+def default_for(task, known):
+    """Nothing chosen yet: the best free AI already on this computer, otherwise the simulator."""
+    free = [c for c in known.values() if task in c["tasks"] and not is_paid(c)]
+    if not os.environ.get("STUDIO_SIMULATE"):
+        for card in sorted(free, key=lambda c: -c.get("recommended", 0)):
+            if card.get("recommended") and is_ready(card):
+                return card
+    return next(c for c in free if c.get("simulated"))
+
+
+def is_ready(card):
+    moment, ready = READY.get(card["id"], (0, False))
+    if time.monotonic() - moment > 30 or not moment:
+        ready = status(card)["ready"]
+        READY[card["id"]] = (time.monotonic(), ready)
+    return ready
 
 
 def price(card, request):

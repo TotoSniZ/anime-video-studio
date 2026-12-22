@@ -38,7 +38,7 @@ class Actions:
                       **details})
         project.state["approvals"] = cards[-60:]
         return {"waiting_for_user": number, "note": "A card is now shown in the Studio. Nothing is done until the user clicks. "
-                "Do not repeat the call.", **details}
+                "Do not repeat the call. After a click, a changed picture or music is made again by itself if it is free.", **details}
 
     def do_answer_approval(self, project, args, by):
         if by != "user":
@@ -64,8 +64,15 @@ class Actions:
                     making.approve(project, self.queue, quote["id"])
         else:
             getattr(self, f"do_{card['action']}")(project, card["args"], "user")
+            self.follow(project, card["args"].get("element", ""))
         card["status"] = "accepted"
         return None
+
+    def follow(self, project, element):
+        """After an accepted change, the changed picture or music is made again at once if it is free."""
+        if project.kinds().get(kind_of(element), {}).get("task") and project.current(element) and not self.queue.busy(project, element):
+            if not ais.is_paid(making.card_of(project, element)):
+                making.create(project, self.queue, [element])
 
     # --- Content --------------------------------------------------------------------------
     def do_write(self, project, args, by):

@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "id": "voxcpm",
+  "name": {
+    "fr": "VoxCPM2, voix d'acteur sur ce PC",
+    "en": "VoxCPM2, actor voices on this computer"
+  },
+  "connector": "voxcpm",
+  "tasks": [
+    "voice"
+  ],
+  "access": "local",
+  "lane": "gpu",
+  "recommended": 2,
+  "install": "voxcpm",
+  "inputs": [
+    "text"
+  ],
+  "price": {},
+  "link": "https://github.com/OpenBMB/VoxCPM",
+  "checked_on": "2026-12-22"
+}

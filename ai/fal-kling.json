@@ -1,0 +1,58 @@
+{
+  "format": 1,
+  "id": "fal-kling",
+  "name": {
+    "fr": "Kling 4.5 par fal.ai",
+    "en": "Kling 4.5 through fal.ai"
+  },
+  "connector": "fal",
+  "tasks": [
+    "video"
+  ],
+  "access": "online",
+  "lane": "online",
+  "key": "fal",
+  "inputs": [
+    "text",
+    "start_image",
+    "end_image"
+  ],
+  "duration_s": [
+    3,
+    45
+  ],
+  "whole_seconds": true,
+  "draft": true,
+  "draft_days": 14,
+  "sound": false,
+  "price": {
+    "draft_per_s": 0.066,
+    "final_per_s": 0.246
+  },
+  "requests": {
+    "video": {
+      "model": "kling/v4.5-preview/image-to-video",
+      "input": {
+        "prompt": "{prompt}",
+        "start_image_url": "{start_image}",
+        "duration": "{duration_s}",
+        "resolution": "480p",
+        "enable_safety_checker": true
+      },
+      "output": "video.url",
+      "keep": {
+        "draft_id": "draft_id",
+        "draft_expires_at": "draft_expires_at"
+      }
+    },
+    "convert": {
+      "model": "kling/v4.5-preview/draft-to-video",
+      "input": {
+        "draft_id": "{draft_id}"
+      },
+      "output": "video.url"
+    }
+  },
+  "link": "https://fal.ai/models/kling/v4.5-preview/image-to-video",
+  "checked_on": "2026-12-22"
+}

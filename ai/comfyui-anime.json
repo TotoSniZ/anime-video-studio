@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "id": "comfyui-anime",
+  "name": {
+    "fr": "Animé sur ce PC (WAI-Illustrious et Qwen Image Edit)",
+    "en": "Anime on this computer (WAI-Illustrious and Qwen Image Edit)"
+  },
+  "connector": "comfyui",
+  "tasks": [
+    "image"
+  ],
+  "access": "local",
+  "lane": "gpu",
+  "recommended": 2,
+  "prompt_style": "tags",
+  "prompt_before": "masterpiece, best quality, anime screencap, safe, ",
+  "inputs": [
+    "text",
+    "references",
+    "source_image"
+  ],
+  "max_references": 3,
+  "pixels": 1048576,
+  "workflows": {
+    "text": "wai-illustrious.json",
+    "references": "qwen-references.json",
+    "edit": "qwen-edit.json"
+  },
+  "models": [
+    "checkpoints/waiIllustriousSDXL_v170.safetensors",
+    "diffusion_models/qwen_image_edit_2511_int8_convrot.safetensors",
+    "text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors",
+    "vae/qwen_image_vae.safetensors",
+    "loras/Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors"
+  ],
+  "usual_s": {
+    "text": 12,
+    "references": 40,
+    "edit": 40
+  },
+  "size_gb": 38,
+  "price": {},
+  "link": "https://huggingface.co/Comfy-Org/Qwen-Image-Edit_ComfyUI",
+  "checked_on": "2026-12-22"
+}

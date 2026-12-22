@@ -11,7 +11,7 @@ from pathlib import Path
 
 LANGUAGE = "en" if "en" in sys.argv[1:] else "fr"
 FOLDER = Path(tempfile.mkdtemp(prefix="studio-demo-"))
-os.environ.update(STUDIO_DATA=str(FOLDER), STUDIO_SETTINGS=str(FOLDER / "settings.json"), STUDIO_KEYS=str(FOLDER / "keys.json"))
+os.environ.update(STUDIO_SIMULATE="1", STUDIO_DATA=str(FOLDER), STUDIO_SETTINGS=str(FOLDER / "settings.json"), STUDIO_KEYS=str(FOLDER / "keys.json"))
 
 import uvicorn                                                    # noqa: E402
 

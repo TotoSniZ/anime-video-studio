@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "id": "ace-step",
+  "name": {
+    "fr": "ACE-Step 1.5, musique sur ce PC",
+    "en": "ACE-Step 1.5, music on this computer"
+  },
+  "connector": "comfyui",
+  "tasks": [
+    "music"
+  ],
+  "access": "local",
+  "lane": "gpu",
+  "recommended": 2,
+  "inputs": [
+    "text"
+  ],
+  "workflows": {
+    "text": "ace-step.json"
+  },
+  "models": [
+    "checkpoints/ace_step_1.5_turbo_aio.safetensors"
+  ],
+  "usual_s": {
+    "text": 30
+  },
+  "price": {},
+  "link": "https://huggingface.co/Comfy-Org/ace_step_1.5_ComfyUI_files",
+  "checked_on": "2026-12-22"
+}

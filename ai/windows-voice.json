@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "id": "windows-voice",
+  "name": {
+    "fr": "Voix de Windows",
+    "en": "Windows voices"
+  },
+  "connector": "windows_voice",
+  "tasks": [
+    "voice"
+  ],
+  "access": "local",
+  "lane": "cpu",
+  "recommended": 1,
+  "inputs": [
+    "text"
+  ],
+  "price": {},
+  "checked_on": "2026-12-22"
+}

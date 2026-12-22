@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "id": "fal-nano-banana",
+  "name": {
+    "fr": "Nano Banana 2.1 par fal.ai",
+    "en": "Nano Banana 2.1 through fal.ai"
+  },
+  "connector": "fal",
+  "tasks": [
+    "image"
+  ],
+  "access": "online",
+  "lane": "online",
+  "key": "fal",
+  "inputs": [
+    "text",
+    "references",
+    "source_image"
+  ],
+  "max_references": 6,
+  "price": {
+    "per_image": 0.05
+  },
+  "requests": {
+    "image": {
+      "model": "google/nano-banana-2.1",
+      "input": {
+        "prompt": "{prompt}",
+        "num_images": 1,
+        "seed": "{seed}",
+        "aspect_ratio": "{ratio}",
+        "output_format": "png",
+        "resolution": "1K"
+      },
+      "output": "images.0.url",
+      "cost": "usage.cost"
+    },
+    "edit": {
+      "model": "google/nano-banana-2.1/edit",
+      "input": {
+        "prompt": "{prompt}",
+        "image_urls": "{references}",
+        "num_images": 1,
+        "seed": "{seed}",
+        "aspect_ratio": "{ratio}",
+        "output_format": "png",
+        "resolution": "1K"
+      },
+      "output": "images.0.url",
+      "cost": "usage.cost"
+    }
+  },
+  "link": "https://fal.ai/models/google/nano-banana-2.1",
+  "checked_on": "2026-12-22"
+}

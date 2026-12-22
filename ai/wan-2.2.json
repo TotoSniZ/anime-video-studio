@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "id": "wan-2.2",
+  "name": {
+    "fr": "Wan 2.2 (5B), vidéo sur ce PC",
+    "en": "Wan 2.2 (5B), video on this computer"
+  },
+  "connector": "comfyui",
+  "tasks": [
+    "video"
+  ],
+  "access": "local",
+  "lane": "gpu",
+  "inputs": [
+    "text",
+    "start_image"
+  ],
+  "duration_s": [
+    1,
+    5
+  ],
+  "draft": false,
+  "sound": false,
+  "pixels": 901120,
+  "step": 32,
+  "fps": 24,
+  "workflows": {
+    "text": "wan-2.2.json"
+  },
+  "models": [
+    "diffusion_models/wan2.2_ti2v_5B_fp16.safetensors",
+    "text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+    "vae/wan2.2_vae.safetensors"
+  ],
+  "usual_s": {
+    "text": 300
+  },
+  "price": {},
+  "link": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged",
+  "checked_on": "2026-12-22"
+}

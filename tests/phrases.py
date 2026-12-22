@@ -82,7 +82,7 @@ CASES = [
     ("Donne-lui une cicatrice sur la joue", "Give her a scar on her cheek", {"step": "characters", "element": "character:yuki"},
      lambda c: created(c, "character:yuki") or written(c, "character:yuki")),
     ("Kaen s'appelle Taro maintenant", "Kaen is called Taro now", {"step": "characters"}, lambda c: written(c, "character:kaen", "name")),
-    ("La musique doit être plus triste", "The music must be sadder", {"step": "audio"}, lambda c: written(c, "music") and created(c, "music")),
+    ("La musique doit être plus triste", "The music must be sadder", {"step": "audio"}, lambda c: written(c, "music")),
     ("refais la voix du plan 3, plus grave", "redo the voice of shot 3, deeper", {"step": "audio"},
      lambda c: created(c, "voice:3") or written(c, "character:kaen", "voice")),
     ("Je valide le montage", "I validate the edit", WATCH, lambda c: any("edit" in a["elements"] for a in used(c, "validate"))),

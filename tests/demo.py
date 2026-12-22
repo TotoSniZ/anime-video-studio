@@ -45,7 +45,7 @@ async def fill(studio, until):
     """Create the whole project with the free simulator, up to an element."""
     p = studio.projects.create(title=WORDS["title"], idea=WORDS["idea"], language=LANGUAGE)
     p.state["video"]["duration_s"] = 19
-    p.write("character:kaen", {"name": "Kaen", "description": WORDS["kaen"], "voice": "grave",
+    p.write("character:kaen", {"name": "Kaen", "description": WORDS["kaen"], "voice": "grave" if LANGUAGE == "fr" else "deep",
                               "prompt": "1boy, solo, upper body, looking at viewer, short red hair, orange jacket, scar on chin, katana, 25 years old"})
     p.write("character:yuki", {"name": "Yuki", "description": WORDS["yuki"],
                               "prompt": "1girl, solo, upper body, looking at viewer, long white hair, dark blue coat, blue eyes, 25 years old"})

@@ -11,11 +11,14 @@ function paint(pen, width, height, marks) {
   const size = Math.max(3, Math.min(width, height) / 110);
   for (const { color, area, number } of marks) {
     if (!area?.length) continue;
-    pen.strokeStyle = pen.fillStyle = real(color);
-    pen.lineWidth = size;
     pen.lineJoin = pen.lineCap = "round";
     pen.beginPath();
     area.forEach(([x, y], i) => (i ? pen.lineTo(x * width, y * height) : pen.moveTo(x * width, y * height)));
+    pen.strokeStyle = "#17181c";                  // dark edge: an orange circle stays visible on an orange coat
+    pen.lineWidth = size * 2;
+    pen.stroke();
+    pen.strokeStyle = pen.fillStyle = real(color);
+    pen.lineWidth = size;
     pen.stroke();
     if (!number) continue;
     const corner = area.reduce((best, point) => (point[0] - point[1] > best[0] - best[1] ? point : best)), r = size * 3.6;

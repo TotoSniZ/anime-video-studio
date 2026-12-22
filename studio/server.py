@@ -25,7 +25,7 @@ MAX_TEXT = 20_000
 MAX_JSON = 8_000_000
 MAX_IMPORT = 600_000_000
 SERVED = {".png", ".jpg", ".mp4", ".wav", ".mp3"}
-IMPORTS = {"image": ".png", "character": ".png", "location": ".png", "voice": ".wav", "music": ".wav", "clip": ".mp4"}
+IMPORTS = {"image": ".png", "character": ".png", "location": ".png", "voice": ".wav", "music": ".wav", "sound": ".wav", "clip": ".mp4"}
 HEARTBEAT_LIMIT_S = 7
 STARTING_LIMIT_S = 60
 BETWEEN_WAITS_S = 3
@@ -153,6 +153,8 @@ def create_app(studio):
                              for task in ais.TASKS for card in [ais.card_for(task)]}
             result["ais"]["video"]["all"] = [{"id": c["id"], "name": c["name"], "paid": ais.is_paid(c), "ready": ais.is_ready(c)}
                                              for c in ais.cards().values() if "video" in c["tasks"]]
+            card = ais.upscaler(ready=False)
+            result["ais"]["upscale"] = {"name": card["name"], "ready": ais.is_ready(card)} if card else None
             result["show"] = studio.actions.screens.get(name)
         else:
             result["projects"] = studio.projects.all()
@@ -216,8 +218,9 @@ def create_app(studio):
     async def bring(request):
         """A picture, a sound or a clip chosen by the user. It is converted, never used as it is."""
         project, element = studio.projects.get(request.path_params["project"]), request.path_params["element"]
-        kind = kind_of(element)
-        if kind not in IMPORTS or not project.expected(element):
+        kind, _, number = element.partition(":")
+        known = number.isdigit() and int(number) in project.shots() if kind == "sound" else project.expected(element)
+        if kind not in IMPORTS or not known:
             raise Problem("not_creatable", element=element)
         with tempfile.TemporaryDirectory(dir=DATA) as folder:
             source, target, size = Path(folder) / "received", Path(folder) / f"clean{IMPORTS[kind]}", 0
@@ -236,9 +239,18 @@ def create_app(studio):
                     await media.ffmpeg("-i", source, "-map", "0:v:0", "-map", "0:a:0?", *media.ENCODE, target)
             except Problem as problem:
                 raise Problem("file_unreadable") from problem
-            path = project.new_file(element, target.suffix)
+            path = project.new_file("sound" if kind == "sound" else element, target.suffix)
             path.write_bytes(target.read_bytes())
         meta = {k: v for k, v in (await media.probe(path)).items() if v is not None}
+        if kind == "sound":                         # an effect added to the edit, at the beginning of this shot
+            sounds = project.mix.get("sounds", [])
+            name = request.query_params.get("name", "").rsplit(".", 1)[0].strip()[:60]
+            sounds = [*sounds, {"id": max([one["id"] for one in sounds], default=0) + 1, "shot": int(number), "at_s": 0, "volume": 1,
+                                "name": name or path.stem, "file": path.relative_to(project.folder).as_posix(), "duration_s": meta["duration_s"]}]
+            Actions.keep_mix(project, {"shots": {}, **project.mix, "sounds": sounds})
+            project.save()
+            await studio.notify()
+            return reply({"ok": True})
         if kind == "clip":
             meta["made_s"] = meta["duration_s"]
         project.add_version(element, inputs=project.inputs(element), meta={**meta, "imported": True},

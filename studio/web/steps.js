@@ -194,7 +194,7 @@ function shotCard(number, position, count) {
     h("summary", h("strong", t("kind_shot", { n: number })), h("span.quiet", `${data.duration_s} s`), h("span.cut", data.action), stateLine(element)),
     h("div.stack", newer(Object.fromEntries([...SHORT, ...LONG].map((name) => [id(name), String(data[name] ?? "")]))),
       h("div.fields", SHORT.map((name) => text(name)), difficulty(), select("location", "location"), select("speaker", "character")),
-      LONG.map((name) => text(name, name === "dialogue" || name === "sound" ? {} : { rows: 2 })),
+      LONG.map((name) => text(name, name === "sound" ? {} : { rows: 2, ...(name === "dialogue" ? { placeholder: t("dialogue_example") } : {}) })),
       h("div.actions", h("span.quiet.small", t("f_characters")), names("character").map((e) => h("label.tick", h("input", { type: "checkbox",
         checked: chosen().includes(partOf(e)), onchange: (event) => app.drafts.set(id("characters"),
           event.target.checked ? [...chosen(), partOf(e)] : chosen().filter((c) => c !== partOf(e))) }), h("span", nameOf(e))))),
@@ -263,13 +263,14 @@ function sheets(elements, element) {
 
 /** Who makes the clip of this shot, and the choice for this shot only. */
 function generator(element) {
-  const number = Number(partOf(element)), { ai, name, own, level, reason } = project.video_ais[number];
+  const number = Number(partOf(element)), { ai, name, own, level, reason, speaks } = project.video_ais[number], { speech } = project.mix.shots[number];
   return h("div.stack.generator", h("label", h("span", t("generator")), h("select", { id: `generator-${number}`,
     onchange: (event) => act("video_ai", { shots: [number], ai: event.target.value }) },
   h("option", { value: "auto", selected: !own }, own ? t("generator_settings") : t("generator_auto", { name: named(name) })),
   ais.video.all.map((one) => h("option", { value: one.id, selected: own === one.id, disabled: !one.ready && own !== one.id },
     `${named(one.name)} (${t(one.paid ? "badge_paid" : "free")}${one.ready ? "" : `, ${t("generator_missing")}`})`)))),
-  h(`p.small.${reason.endsWith("not_ready") ? "warn" : "quiet"}`, { "data-ai": ai }, t(`level_${level}`), ". ", t(`why_${reason}`)));
+  h(`p.small.${reason.endsWith("not_ready") ? "warn" : "quiet"}`, { "data-ai": ai }, t(`level_${level}`), ". ", t(`why_${reason}`)),
+  speaks && speech !== "voice" && currentOf(`shot:${number}`)?.data?.dialogue ? h("p.small.quiet", t("clip_speaks")) : null);
 }
 
 /** How many shots each AI will make. */
@@ -283,6 +284,14 @@ function sharing() {
     h("a", { href: `#/tools/${project.id}` }, t("share_change")));
 }
 
+/** A free clip is smaller than the film: say its real size, and how to have a true enlargement. */
+function realSize(version) {
+  const { width, height } = version?.meta ?? {}, tool = ais.upscale;
+  if (!width || Math.min(width, height) >= 1080) return null;
+  return h("p.small.warn", t("real_size", { width, height }), " ", tool ? (tool.ready ? t("enlarge_again")
+    : [t("enlarge_missing"), " ", h("a", { href: `#/tools/${project.id}` }, t("tools_budget"))]) : null);
+}
+
 function shots(elements, element) {
   if (!elements.length) return h("p.quiet", t("e_no_shot"));
   const chosen = pick(elements, element, (e) => !["validated", "todo"].includes(item(e).state));
@@ -290,7 +299,7 @@ function shots(elements, element) {
   return [h(`div.grid${wide()}`, elements.map((e) => tile(e, e === chosen))), groupButtons(elements), kind === "clip" ? [sharing(), costLine(project)] : null,
     h("div.panel.big", version ? media(version, { className: "show", ...(kind === "image" ? {} : { controls: true }) }) : h("p.quiet", t(`state_${item(chosen).state}`)),
       h("div.stack", h("div.title", h("h2", nameOf(chosen)), stateLine(chosen)), whyRedo(chosen), h("p.quiet", currentOf(`shot:${partOf(chosen)}`)?.data?.action),
-        kind === "clip" ? generator(chosen) : null, buttons(chosen, { picture: kind !== "final", accept: { image: "image/*", clip: "video/*" }[kind] }), versionsRow(chosen)))];
+        kind === "clip" ? generator(chosen) : null, kind === "final" ? realSize(version) : null, buttons(chosen, { picture: kind !== "final", accept: { image: "image/*", clip: "video/*" }[kind] }), versionsRow(chosen)))];
 }
 
 function audio(elements) {
@@ -318,6 +327,69 @@ function finishOptions() {
     h("label", h("span", t("credits")), h("input", { id: "credits", value: credits, onchange: (event) => change({ credits: event.target.value }) }))));
 }
 
+// --- The settings of the edit: cuts, transitions, volumes, added sounds -------------------------------------------
+const cutting = new Set();
+const percentOf = (volume) => `${Math.round(volume * 100)} %`;
+
+function volume(id, label, value, keep) {
+  const shown = h("span.quiet.small", percentOf(value));
+  return h("label", h("span", t(label), " ", shown), h("input", { id, type: "range", min: 0, max: 2, step: 0.05, value: Math.min(value, 2),
+    oninput: (event) => { shown.textContent = percentOf(Number(event.target.value)); }, onchange: (event) => keep(Number(event.target.value)) }));
+}
+
+/** A number typed in seconds. Empty: the usual value. */
+function secondsBox(id, label, value, keep, usual = "") {
+  return h("label", h("span", t(label)), h("input", { id, inputMode: "decimal", value: value ?? "", placeholder: usual, onchange: (event) => {
+    const text = event.target.value.trim().replace(",", ".");
+    if (text && !(Number(text) >= 0)) { event.target.value = value ?? ""; return toast(t("e_bad_number")); }
+    return keep(text ? Number(text) : null);
+  } }));
+}
+
+function choiceBox(id, label, names, value, keep) {
+  return h("label", h("span", t(label)), h("select", { id, onchange: (event) => keep(event.target.value) },
+    names.map((name) => h("option", { value: name, selected: name === value }, t(`${label}_${name}`)))));
+}
+
+function mixShot(number, position) {
+  const mix = project.mix.shots[number], id = (name) => `mix-${number}-${name}`, data = currentOf(`shot:${number}`)?.data ?? {}, clip = currentOf(`clip:${number}`)?.meta ?? {};
+  const change = (name) => async (value) => { if (!await act("mix", { shot: number, values: { [name]: value } })) document.getElementById(id(name))?.focus(); };
+  const sounds = project.mix.sounds.filter((sound) => sound.shot === number), length = mix.length_s ?? data.duration_s;
+  const sound = (one) => {
+    const set = (name) => (value) => act("mix", { sound: { id: one.id, [name]: value ?? 0 } });
+    return h("div.panel.stack", h("div.row", h("strong.cut", one.name), h("button.link.push", { onclick: () => confirmBox(t("remove_ask", { name: one.name }), t("remove"),
+      () => act("mix", { sound: { id: one.id, remove: true } })) }, t("remove"))), h("audio", { controls: true, preload: "metadata", src: fileUrl(one.file) }),
+    h("div.fields", secondsBox(`sound-${one.id}-at`, "sound_at", one.at_s, set("at_s"), "0"), volume(`sound-${one.id}-volume`, "sound_volume", one.volume, set("volume"))));
+  };
+  const said = [`${length} s`, position && mix.join !== "cut" ? t(`join_${mix.join}`) : null, sounds.length ? t("n_sounds", { n: sounds.length }) : null].filter(Boolean).join(" · ");
+  return h("details", { open: cutting.has(number), ontoggle: (event) => (event.target.open ? cutting.add(number) : cutting.delete(number)) },
+    h("summary", h("strong", t("kind_shot", { n: number })), h("span.quiet", said), h("span.cut", data.action)),
+    h("div.stack", h("div.fields", secondsBox(id("start_s"), "mix_start", mix.start_s || null, (value) => change("start_s")(value ?? 0), "0"),
+      secondsBox(id("length_s"), "mix_length", mix.length_s, change("length_s"), String(data.duration_s)),
+      choiceBox(id("join"), "join", position ? ["cut", "dissolve", "black"] : ["cut", "black"], mix.join, change("join"))),
+    clip.made_s ? h("p.quiet.small", t("clip_length", { n: Math.round(clip.made_s * 10) / 10 })) : null,
+    h("div.fields", clip.sound ? volume(id("clip_volume"), "clip_volume", mix.clip_volume, change("clip_volume")) : null,
+      data.dialogue && !mix.speaks ? volume(id("voice_volume"), "voice_volume", mix.voice_volume, change("voice_volume")) : null,
+      data.dialogue && clip.sound ? choiceBox(id("speech"), "speech", ["auto", "clip", "voice"], mix.speech, change("speech")) : null),
+    sounds.map(sound), h("div.actions", h("button", { title: t("import_rights"), onclick: () => importFile(`sound:${number}`, "audio/*") }, icon("more"), t("add_sound")))));
+}
+
+function mixPanel() {
+  return h("div.stack", h("h2", t("mix_title")), h("p.quiet.small", t("mix_note")), project.shots.map(mixShot),
+    project.elements.music?.current ? h("div.panel", volume("mix-music", "music_volume", project.mix.music_volume, (value) => act("mix", { music_volume: value }))) : null);
+}
+
+/** The edit as separate files, for a professional editing program. */
+function handoff() {
+  const one = item("handoff");
+  if (!one) return null;
+  const { state, current } = one, busy = ["queued", "running"].includes(state);
+  return h("div.panel.stack", h("h3", t("handoff_title")), h("p.quiet.small", t("handoff_note")), h("div.actions",
+    h("button", { disabled: busy, onclick: () => create(["handoff"]) }, t(current ? "handoff_again" : "handoff_make")),
+    current ? h("button", { onclick: () => act("open_folder", { element: "handoff" }) }, t("open_folder")) : null, busy || state === "failed" ? stateLine("handoff") : null,
+    current && !busy && state !== "failed" ? h(state === "redo" ? "span.warn" : "span.good", t(state === "redo" ? "handoff_old" : "handoff_ready")) : null));
+}
+
 function video([element]) {
   const version = currentOf(element), { state } = item(element), watch = `#/p/${project.id}/watch/${element}`;
   const actions = element === "export"
@@ -332,7 +404,7 @@ function video([element]) {
     h("div.row", stateLine(element), whyRedo(element)), element === "finish" ? finishOptions() : null,
     h("div.actions", waiting(element) ? validate([element], t("validate")) : null, actions, state === "redo" ? keep(element) : null,
       version && element !== "export" ? h("a.push", { href: `${watch}/voice` }, t("voice_mode")) : null),
-    element === "export" ? h("p.quiet", t("ai_label_note")) : null];
+    element === "export" ? [h("p.quiet", t("ai_label_note")), handoff()] : null, element === "edit" ? mixPanel() : null];
 }
 
 function check(elements, step) {

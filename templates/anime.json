@@ -163,6 +163,7 @@
     ]
   },
   "workflow": {
+    "revision": 2,
     "phases": [
       {
         "id": "story",
@@ -396,7 +397,8 @@
           "clips",
           "voices",
           "music",
-          "shots#timing"
+          "shots#timing",
+          "mix"
         ]
       },
       "final": {
@@ -415,13 +417,25 @@
           "finals",
           "voices",
           "music",
-          "shots#timing"
+          "shots#timing",
+          "mix"
         ]
       },
       "export": {
         "task": "assemble",
         "needs": [
           "finish"
+        ]
+      },
+      "handoff": {
+        "task": "assemble",
+        "needs": [
+          "clips",
+          "finals",
+          "voices",
+          "music",
+          "shots#timing",
+          "mix"
         ]
       }
     }

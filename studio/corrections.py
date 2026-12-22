@@ -69,9 +69,12 @@ def grouped(project, stage):
     for item in project.corrections:
         if item["status"] != "todo" or item["stage"] != stage:
             continue
-        kind = STAGES[stage] if item["fix"] == "auto" else item["fix"]
         shots = project.shots() if item["scope"] == "episode" else [item["shot"]]
         for number in shots:
+            if item["fix"] == "voice" and stage != "animatic" and project.clip_speaks(number):
+                kind = "clip"                                    # this voice comes from the clip
+            else:
+                kind = STAGES[stage] if item["fix"] == "auto" else item["fix"]
             element = "edit" if kind == "edit" else f"{kind}:{number}"
             if project.expected(element):
                 groups.setdefault(element, []).append(item)

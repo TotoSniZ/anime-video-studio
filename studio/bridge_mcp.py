@@ -134,7 +134,7 @@ async def write(project: str, element: str, data: dict):
     idea, style, script: {"text"}. character:new, location:new or character:<id>: {"name", "description", "prompt", "voice"}.
     shot:new or shot:<n>: {"duration_s", "location": id, "characters": [ids], "framing", "camera", "action", "end_action",
     "speaker": id, "dialogue", "sound", "difficulty": 1-3, "prompt", "motion_prompt", "after": shot number}. music: {"description"}.
-    Only send the fields that change. Create characters and locations before the shots that use them.
+    Several people speaking in one shot: one line each in "dialogue", "Kaen: Come.\\nYuki: No.". Only send the fields that change. Create characters and locations before the shots that use them.
     """
     return await use("write", project=project, element=element, data=data)
 
@@ -153,12 +153,24 @@ async def edit(project: str, action: str, element: str | None = None, elements: 
 @mcp.tool()
 async def create(project: str, elements: list[str], count: int = 1, instruction: str | None = None, edit: bool = False,
                  ai: str | None = None):
-    """Make images, voices, music, animatic, clips, edit, finals, finish, export. Returns at once: the Studio follows the work.
+    """Make images, voices, music, animatic, clips, edit, finals, finish, export, handoff (folder for DaVinci Resolve or Premiere). Returns at once: the Studio follows the work.
 
     count: several versions to choose from (4 for a character). instruction: what to change, in English. edit: start from the
     present picture to change a detail. Anything paid only shows a card with the price: the user decides.
     """
     return await use("create", project=project, elements=elements, count=count, instruction=instruction, edit=edit or None, ai=ai)
+
+
+@mcp.tool()
+async def mix(project: str, shot: int | None = None, values: dict | None = None, sound: dict | None = None,
+              music_volume: float | None = None):
+    """Settings of the edit. Free, no clip is made again; create `edit` afterwards to see the result. Volumes: 1 = normal, 0 = silent, 3 at most.
+
+    shot + values: {"start_s": seconds skipped at the beginning of the clip, "length_s": length in the edit or null for the usual one,
+    "join": how the shot arrives (cut, dissolve, black), "clip_volume", "voice_volume", "speech": the voice heard (auto, clip, voice)}.
+    sound: an effect the user imported, {"id", "shot", "at_s": seconds after the beginning of its shot, "volume", "remove": true}.
+    `look` without element gives the present settings."""
+    return await use("mix", project=project, shot=shot, values=values, sound=sound, music_volume=music_volume)
 
 
 @mcp.tool()

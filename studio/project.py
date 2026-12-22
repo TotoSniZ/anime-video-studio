@@ -20,8 +20,9 @@ SHOT_FIELDS = ("duration_s", "location", "characters", "framing", "camera", "act
 ASPECTS = {"visual": ("location", "characters", "framing", "action", "end_action", "prompt"),
            "motion": ("camera", "action", "duration_s", "sound", "motion_prompt"),
            "dialogue": ("speaker", "dialogue"), "timing": ("duration_s",)}
-FOLDERS = {"image": "images", "clip": "drafts", "final": "finals", "voice": "audio", "music": "audio",
-           "animatic": "renders", "edit": "renders", "finish": "renders", "export": "renders"}
+FOLDERS = {"image": "images", "clip": "drafts", "final": "finals", "voice": "audio", "music": "audio", "sound": "audio",
+           "animatic": "renders", "edit": "renders", "finish": "renders", "export": "renders", "handoff": "renders"}
+MIX = {"start_s": 0, "length_s": None, "join": "cut", "clip_volume": 1, "voice_volume": 1, "speech": "auto"}      # edit of one shot
 GROUPS = {"images": "image", "voices": "voice", "clips": "clip", "finals": "final"}
 SIZES = {"9:16": (1080, 1920), "16:9": (1920, 1080), "1:1": (1080, 1080), "4:5": (1080, 1350)}
 
@@ -43,6 +44,19 @@ def kind_of(element):
     return element.partition(":")[0]
 
 
+def upgrade(workflow):
+    """A project made before the edit had its own settings (revision 2)."""
+    kinds = workflow["elements"]
+    if workflow.get("revision", 1) < 2:
+        for kind in ("edit", "finish"):
+            if kind in kinds and "mix" not in kinds[kind].get("needs", []):
+                kinds[kind].setdefault("needs", []).append("mix")
+        if "clip" in kinds and "handoff" not in kinds:
+            kinds["handoff"] = {"task": "assemble", "needs": ["clips", "finals", "voices", "music", "shots#timing", "mix"]}
+        workflow["revision"] = 2
+    return workflow
+
+
 class Project:
     def __init__(self, folder):
         self.folder = folder
@@ -53,6 +67,7 @@ class Project:
             raise Problem("project_unreadable", project=folder.name)
         if self.state.get("format", 0) > FORMAT:
             raise Problem("project_too_recent", project=folder.name)
+        upgrade(self.workflow)
         self.corrections = (read_json(folder / "episodes/01/corrections.json") or {}).get("corrections", [])
         self.active = {}             # element -> "queued" or "running", filled by the job queue
 
@@ -122,6 +137,31 @@ class Project:
     def shot(self, number):
         return (self.current(f"shot:{number}") or {}).get("data", {})
 
+    def lines(self, number):
+        """The dialogue of a shot, one line each. « Kaen: Come. » names who speaks, otherwise it is the speaker of the shot."""
+        shot, known = self.shot(number), {}
+        for name in self.names("character"):
+            known[name.lower()] = known[str(self.get(f"character:{name}").get("data", {}).get("name", name)).strip().lower()] = name
+        found = []
+        for row in filter(str.strip, shot.get("dialogue", "").splitlines()):
+            head, _, rest = row.partition(":")
+            named = known.get(head.strip(" -\u00a0\u202f").lower()) if rest.strip() else None
+            found.append({"speaker": named or shot.get("speaker") or "", "text": (rest if named else row).strip()})
+        return found
+
+    # --- The edit: cuts, volumes, added sounds. Kept apart from the shots, so that nothing has to be made again ---------
+    @property
+    def mix(self):
+        return self.state.get("mix", {})
+
+    def mix_of(self, number):
+        return {**MIX, **self.mix.get("shots", {}).get(str(number), {})}
+
+    def clip_speaks(self, number):
+        """The clip itself says the dialogue, so the separate voice is not added on top."""
+        meta, choice = (self.current(f"clip:{number}") or {}).get("meta", {}), self.mix_of(number)["speech"]
+        return bool(meta.get("sound")) and (choice == "clip" or choice == "auto" and bool(meta.get("speaks")))
+
     def names(self, kind):
         return [key.partition(":")[2] for key in self.elements if key.startswith(f"{kind}:")]
 
@@ -172,7 +212,10 @@ class Project:
         elif name == "location":
             links = [(f"location:{shot['location']}", None)] if shot.get("location") else []
         elif name == "speaker":
-            links = [(f"character:{shot['speaker']}", "voice")] if shot.get("speaker") else []
+            speakers = dict.fromkeys(line["speaker"] for line in self.lines(int(number)) if line["speaker"])
+            links = [(f"character:{name}", "voice") for name in speakers]
+        elif name == "mix":
+            return [("mix", "settings")]
         elif name in GROUPS:
             links = [(f"{GROUPS[name]}:{n}", None) for n in self.shots()]
         elif self.kinds().get(name, {}).get("per") == "shot":
@@ -181,14 +224,20 @@ class Project:
             links = [(name, aspect or None)]
         return [(e, a) for e, a in links if self.expected(e)]
 
-    def needs(self, element, rule="needs"):
+    def needs(self, element, rule="needs", also=None):
+        """also: links of this very version, such as the dialogue for a clip that speaks. By default those of the current one."""
         found = []
         for need in self.kinds().get(kind_of(element), {}).get(rule, []):
             found += self.expand(need, element)
+        if rule == "needs":
+            extra = (self.current(element) or {}).get("also", []) if also is None else also
+            found += [link for link in map(self.split, extra) if link not in found]
         return found
 
     def mark(self, element, aspect):
         """What is compared to know if something changed."""
+        if aspect == "settings":
+            return fingerprint(self.mix) if self.mix else None
         if aspect in ASPECTS:
             shot = self.shot(int(element.partition(":")[2]))
             return fingerprint([shot.get(field) for field in ASPECTS[aspect]])
@@ -199,8 +248,8 @@ class Project:
             return fingerprint(self.get(element).get("data", {}).get("voice"))
         return self.get(element).get("current")
 
-    def inputs(self, element):
-        return {f"{e}#{a}" if a else e: self.mark(e, a) for e, a in self.needs(element)}
+    def inputs(self, element, also=None):
+        return {f"{e}#{a}" if a else e: self.mark(e, a) for e, a in self.needs(element, also=also)}
 
     def outdated(self, element, seen=None):
         """Reasons why the current version no longer matches what it was made from."""
@@ -485,15 +534,33 @@ class Project:
                 "next_check": following, "checks_done": sum(c["done"] for c in checks), "checks": len(checks),
                 "finished": all(s["done"] for _, s in flat), "spent": self.spent()}
 
-    def timeline(self):
+    def timeline(self, edited=False):
+        """edited: with the cuts of the edit. Otherwise the shots as they are written."""
         start, found = 0.0, []
         for number in self.shots():
-            shot = self.shot(number)
+            shot, speaks = self.shot(number), edited and self.clip_speaks(number)
             voice = self.current(f"voice:{number}") if self.expected(f"voice:{number}") else None
-            found.append({"shot": number, "start": round(start, 3), "duration_s": shot["duration_s"],
-                          "dialogue": shot.get("dialogue", ""),
-                          "voice_s": (voice or {}).get("meta", {}).get("duration_s")})
-            start += shot["duration_s"]
+            length = edited and self.mix_of(number)["length_s"] or shot["duration_s"]
+            line = {"shot": number, "start": round(start, 3), "duration_s": length,
+                    "dialogue": " ".join(line["text"] for line in self.lines(number)),
+                    "voice_s": length if speaks and shot.get("dialogue") else (voice or {}).get("meta", {}).get("duration_s")}
+            found.append({**line, "captions": self.captions(number, line, None if speaks else voice)})
+            start += length
+        return found
+
+    def captions(self, number, line, voice):
+        """[start, end, text] of each line of dialogue, in the film."""
+        texts, start = [one["text"] for one in self.lines(number)], line["start"]
+        if not texts:
+            return []
+        parts = (voice or {}).get("meta", {}).get("lines") or []
+        if len(parts) == len(texts):
+            return [[round(start + a, 3), round(start + b, 3), text] for (a, b), text in zip(parts, texts)]
+        length, letters, found = max(line["voice_s"] or 0, min(line["duration_s"], 1.2)), sum(map(len, texts)) or 1, []
+        for text in texts:                       # shared out by the length of each line
+            end = start + length * len(text) / letters
+            found.append([round(start, 3), round(end, 3), text])
+            start = end
         return found
 
     def size(self, final=False):

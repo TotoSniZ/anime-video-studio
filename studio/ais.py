@@ -62,6 +62,13 @@ def default_for(task, known):
     return next(c for c in free if c.get("simulated"))
 
 
+def upscaler(ready=True):
+    """The AI that enlarges the free clips. Not a choice: used if it is installed. Never the real one during the tests."""
+    if os.environ.get("STUDIO_SIMULATE"):
+        return None
+    return next((card for card in cards().values() if "upscale" in card["tasks"] and (not ready or is_ready(card))), None)
+
+
 def usd_per_euro():
     """Dollars for one euro, only to show amounts. 0: euros are not shown. European Central Bank, 22 December 2026."""
     chosen = settings()

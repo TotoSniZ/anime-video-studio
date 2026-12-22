@@ -20,7 +20,7 @@ A version is never overwritten: a new one gets the next number. Copying the fold
 
 ## Element names
 
-An element is `kind` or `kind:name`: `idea`, `script`, `style`, `music`, `animatic`, `edit`, `finish`, `export`, `character:kaen`, `location:peak`, and for shot 3 `shot:3`, `image:3`, `voice:3`, `clip:3`, `final:3`. Shot numbers never change, even when the order changes.
+An element is `kind` or `kind:name`: `idea`, `script`, `style`, `music`, `animatic`, `edit`, `finish`, `export`, `handoff`, `character:kaen`, `location:peak`, and for shot 3 `shot:3`, `image:3`, `voice:3`, `clip:3`, `final:3`. Shot numbers never change, even when the order changes.
 
 ## `my-workflow.json`: the steps
 
@@ -41,6 +41,7 @@ The `workflow` part of a template, copied in each project, that can change it.
 | `phases` | The order shown on the left. A step has a stable `id`, a `screen` and its `elements`. `check: true` is a human check |
 | `elements` | How each kind of element is made: `per` `shot` or `name`, the AI `task`, and what it `needs`: a change there means making it again |
 | `needs` | `shot#visual`, `shot#dialogue`, `shot#motion` and `shots#timing` are parts of a shot: changing a line does not change the picture |
+| `mix` in `needs` | The settings of the edit. `revision: 2` in the file: the project knows them; an older file gets them when it is opened |
 | `gates` | What must also be validated before a paid creation, besides everything in `needs` |
 
 Remove a step, move it, or add a check by editing `phases`. The names of the steps are stable: `idea`, `script`, `characters`, `check-story`, `images`, `audio`, `animatic`, `check-animatic`, `clips`, `sorting`, `edit`, `check-draft`, `conversion`, `finishing`, `export`, `check-final`.
@@ -60,7 +61,11 @@ Remove a step, move it, or add a check by editing `phases`. The names of the ste
 } ] }
 ```
 
-The list is in the order of the film. `prompt` and `motion_prompt` are optional: tags for picture AIs that prefer them, and a description of the movement. `state` is written for other programs; the Studio computes it.
+The list is in the order of the film. `dialogue` may hold several lines, one for each reply; `Kaen: Come.` names who speaks, otherwise it is `speaker`. `prompt` and `motion_prompt` are optional: tags for picture AIs that prefer them, and a description of the movement. `state` is written for other programs; the Studio computes it.
+
+## The editing folder: `episodes/01/renders/handoff-v1/`
+
+`film.xml` (Final Cut Pro 7 XML, read by DaVinci Resolve and Premiere Pro), `media/` (one ProRes file for each shot with its unused part, one WAV for each voice, sound and for the music), `subtitles.srt` and `READ-ME.txt`.
 
 ## `corrections.json`
 
@@ -85,7 +90,7 @@ The list is in the order of the film. `prompt` and `motion_prompt` are optional:
 
 ## `state.json`
 
-For each element: its `versions` (`id`, date, `file` or `text`, `ai`, and `inputs`: the exact versions it was made from), the `current` one and the `validated` one. An element must be made again when one of its `inputs` is no longer the current one. `video_ai` holds the AI chosen for some shots only (`{"3": "wan-2.2"}`); the other shots follow the settings. `forecast` keeps the estimate made before the first payment of each shot. `ledger` lists each payment with the announced and the real price.
+For each element: its `versions` (`id`, date, `file` or `text`, `ai`, and `inputs`: the exact versions it was made from), the `current` one and the `validated` one. An element must be made again when one of its `inputs` is no longer the current one. `video_ai` holds the AI chosen for some shots only (`{"3": "wan-2.2"}`); the other shots follow the settings. `forecast` keeps the estimate made before the first payment of each shot. `mix` holds the settings of the edit, only where they differ from the usual: `shots` (`start_s` cut at the beginning, `length_s`, `join`: `cut`, `dissolve` or `black`, `clip_volume`, `voice_volume`, `speech`: `auto`, `clip` or `voice`), `sounds` (added effects: `shot`, `at_s`, `volume`, `file`) and `music_volume`. `ledger` lists each payment with the announced and the real price.
 
 ## The card of an AI: `ai/<id>.json`
 
@@ -93,7 +98,7 @@ For each element: its `versions` (`id`, date, `file` or `text`, `ai`, and `input
 | --- | --- |
 | `format`, `id`, `name` | 1, the file name, and the displayed name in `fr` and `en` |
 | `connector` | File in `studio/connectors/` that talks to it |
-| `tasks` | Among `image`, `video`, `voice`, `music` |
+| `tasks` | Among `image`, `video`, `voice`, `music`, and `upscale`, which enlarges the free clips and is used as soon as it is installed |
 | `access` | `local` or `online` |
 | `lane` | `gpu` (one at a time), `cpu` or `online` (several at once) |
 | `inputs` | Among `text`, `references`, `source_image` (retouch), `start_image`, `end_image` |
@@ -101,7 +106,7 @@ For each element: its `versions` (`id`, date, `file` or `text`, `ai`, and `input
 | `duration_s` | Shortest and longest video, in seconds; `whole_seconds: true` if it only knows whole ones |
 | `render_time` | For a slow AI on this computer: `minutes` needed for `clip_s` seconds of video, and `on`, the graphics card of the example |
 | `draft`, `draft_days` | It makes a cheap draft that can be converted, and for how long |
-| `sound` | The video comes with its own sound |
+| `sound`, `speaks` | The video comes with its own sound; it also says the dialogue, lips included, when the lines are in the request |
 | `price` | In USD: `per_image`, `draft_per_s`, `final_per_s`, or `per_s`. Empty = free |
 | `key` | Name of the access key it needs |
 | `checked_on` | Date the price and limits were last checked |

@@ -7,7 +7,7 @@ from .actions import view
 from .config import GUIDES, Problem
 from .project import kind_of
 
-ALLOWED = {"write", "impact", "remove", "order_shots", "choose", "validate", "keep", "create", "queue", "add_correction",
+ALLOWED = {"write", "mix", "impact", "remove", "order_shots", "choose", "validate", "keep", "create", "queue", "add_correction",
            "change_correction", "remove_correction", "video_ai", "video_mode", "launch_corrections", "decide", "project_settings", "show"}
 
 
@@ -67,7 +67,7 @@ async def use(name, args, projects, queue, actions):
     if name == "look":
         element = args.get("element")
         if not element:
-            return {**overview(project, queue), "finish": project.state["finish"], "steps": [
+            return {**overview(project, queue), "finish": project.state["finish"], "mix": project.mix, "steps": [
                 {"id": s["id"], "elements": s["elements"], "done": s["done"]} for p in project.steps() for s in p["steps"]],
                 "ais": {task: chosen(task) for task in ais.TASKS}, "clips": clips(project), "cost_estimate": estimate(project, queue),
                 "questions": [{"id": q["id"], "question": q.get(project.state["language"], q["en"]),

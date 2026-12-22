@@ -5,11 +5,14 @@ import shutil
 import time
 from pathlib import Path
 
-from . import ais, costs, media
+from . import ais, costs, handoff, media
 from .config import Problem
 from .project import kind_of
 
-ASSEMBLED = ("animatic", "edit", "finish", "export")
+ASSEMBLED = ("animatic", "edit", "finish", "export", "handoff")
+LANGUAGES = {"fr": "French", "en": "English", "de": "German", "es": "Spanish", "it": "Italian", "nl": "Dutch", "pt": "Portuguese",
+             "ja": "Japanese", "ko": "Korean", "zh": "Chinese"}
+BETWEEN_LINES_S = 0.25
 QUOTES = {}                          # prices shown to the user, waiting for a click
 QUOTE_LIFE_S = 900
 
@@ -53,7 +56,7 @@ def video_choice(project, number, mode=None, ready=False):
             card, reason = paid, hard
         else:
             card, reason = local, f"{hard}_not_ready" if hard else "simple"
-    return {"ai": card["id"], "name": card["name"], "paid": ais.is_paid(card), "reason": reason, "level": level}
+    return {"ai": card["id"], "name": card["name"], "paid": ais.is_paid(card), "reason": reason, "level": level, "speaks": bool(card.get("speaks"))}
 
 
 def check_ready(lines):
@@ -72,6 +75,8 @@ def card_of(project, element, name=None):
         return None
     if task == "convert":
         meta = (project.current(f"clip:{element.partition(':')[2]}") or {})
+        if meta.get("meta", {}).get("imported"):
+            return ais.video_pair()[0]                    # the user's own clip: nothing to pay to convert it
         return ais.cards().get(meta.get("ai")) or ais.card_for("video", name)
     return ais.card_for(task, name)
 
@@ -91,6 +96,23 @@ def fill(template, **values):
 
 def sheet(project, kind, name):
     return project.get(f"{kind}:{name}").get("data", {})
+
+
+def soundtrack(project, number):
+    """For an AI that also makes the sound: who says what, and what is heard."""
+    lines, sound = project.lines(number), project.shot(number).get("sound", "").rstrip(".")
+    words = []
+    if project.mix_of(number)["speech"] == "voice" or not lines:
+        words.append("Nobody speaks.")
+    else:
+        for line in lines:
+            who = sheet(project, "character", line["speaker"]) if line["speaker"] else {}
+            looks, voice = (str(who.get(key) or "").strip().rstrip(".")[:140] for key in ("description", "voice"))
+            name = f"{who.get('name')} ({looks})" if looks else who.get("name") or "A voice"
+            language = LANGUAGES.get(project.state["voice_language"], project.state["voice_language"])
+            words.append(f"{name} says in {language}{f', {voice} voice' if voice else ''}: \"{line['text']}\". Lips match the words.")
+    words.append(f"Sound effects: {sound}." if sound else "Natural sound effects of the action.")
+    return " ".join(words), bool(lines) and words[0] != "Nobody speaks."
 
 
 def request_for(project, element, card, options):
@@ -136,6 +158,9 @@ def request_for(project, element, card, options):
                                    camera=shot.get("camera"), style=style),
                        start_image=image and str(image), duration_s=seconds_for(card, shot["duration_s"]), draft=bool(card.get("draft")),
                        size=project.size(final=not card.get("draft")))
+        if card.get("speaks"):
+            words, request["spoken"] = soundtrack(project, int(name))
+            request["prompt"] += f" {words}"
     elif kind == "final":
         clip = project.current(f"clip:{name}")
         if not clip:
@@ -147,11 +172,12 @@ def request_for(project, element, card, options):
                        duration_s=clip.get("meta", {}).get("made_s") or project.shot(int(name))["duration_s"],
                        size=project.size(final=True))
     elif kind == "voice":
-        shot = project.shot(int(name))
-        speaker = shot.get("speaker")
-        request.update(text=shot["dialogue"], speaker=speaker,
-                       voice=sheet(project, "character", speaker).get("voice", "") if speaker else "",
-                       voice_sample=voice_sample(project, element, speaker, card))
+        lines = project.lines(int(name))
+        if len(lines) > 1 and ais.is_paid(card):
+            raise Problem("one_line_only")                  # each request is paid, and found again after a cut: one at a time
+        request["lines"] = [{**line, "voice": sheet(project, "character", line["speaker"]).get("voice", "") if line["speaker"] else "",
+                             "voice_sample": voice_sample(project, element, line["speaker"], card)} for line in lines]
+        request.update(request["lines"][0])
     elif kind == "music":
         total = sum(project.shot(n)["duration_s"] for n in project.shots()) or project.state["video"]["duration_s"]
         words_for = project.get("music").get("data", {}).get("description") or project.text("idea")
@@ -166,7 +192,7 @@ def voice_sample(project, element, speaker, card):
     for number in project.shots():
         other = f"voice:{number}"
         version = project.current(other)
-        if other != element and version and version.get("ai") == card["id"] and project.shot(number).get("speaker") == speaker \
+        if other != element and version and version.get("ai") == card["id"] and {line["speaker"] for line in project.lines(number)} == {speaker} \
                 and not project.outdated(other):
             return str(project.path_of(other))
     return None
@@ -254,6 +280,29 @@ def approve(project, queue, quote_id):
 
 
 # --- The work itself --------------------------------------------------------------------------
+async def speak(connector, request, job):
+    """Several lines in one shot: each one is said by its own character, then they are put one after the other."""
+    parts, voices = [], {}
+    for index, line in enumerate(request["lines"]):
+        own = voices.get(line["speaker"])
+        result = await connector.run({**request, **line, "voice_sample": line["voice_sample"] or own}, job)
+        part = job.folder / f"line-{index}.wav"
+        await media.ffmpeg("-i", result["file"], "-ar", "48000", "-ac", "1", part)
+        voices.setdefault(line["speaker"], str(part))
+        parts.append(part)
+    target = job.folder / "lines.wav"
+    return {"file": target, "meta": {"lines": await media.one_after_the_other(parts, target, BETWEEN_LINES_S)}}
+
+
+async def convert(project, number, clip, job):
+    """A clip already in its best quality: enlarged if it is smaller than the film and if an AI for that is installed."""
+    details, card = await media.probe(clip), ais.upscaler()
+    if not card or not details["width"] or min(details["width"], details["height"]) >= min(project.size(final=True)):
+        return {"file": clip, "meta": {}}
+    result = await ais.connector(card).run({"task": "upscale", "source": str(clip), "size": project.size(final=True)}, job)
+    return {**result, "meta": {**result.get("meta", {}), "enlarged_by": card["id"]}}
+
+
 async def make(project, element, ai, options, price, job):
     kind = kind_of(element)
     if kind in ASSEMBLED:
@@ -268,13 +317,21 @@ async def make(project, element, ai, options, price, job):
     state = ais.status(card)
     if not state["ready"]:
         raise Problem(state["reason"], ai=card["id"])
-    inputs = project.inputs(element)
+    number, also = element.partition(":")[2], []
     if kind == "final" and not card.get("draft"):
-        clip = project.path_of(f"clip:{element.partition(':')[2]}")    # already in full quality
-        result = {"file": clip, "meta": {}}
+        inputs = project.inputs(element)
+        result = await convert(project, number, project.path_of(f"clip:{number}"), job)
     else:
         request = request_for(project, element, card, options)
-        result = await ais.connector(card).run(request, job)
+        if request.get("spoken"):                            # the clip says the lines: other words, other clip
+            also = [f"shot:{number}#dialogue", *(f"{e}#{a}" for e, a in project.expand("speaker", element))]
+        inputs = project.inputs(element, also)
+        if len(request.get("lines", [])) > 1:
+            result = await speak(ais.connector(card), request, job)
+        else:
+            result = await ais.connector(card).run(request, job)
+        if request.get("spoken"):
+            result.setdefault("meta", {})["speaks"] = True
     source = Path(result["file"])
     target = project.new_file(element, source.suffix)
     shutil.copyfile(source, target)
@@ -288,44 +345,71 @@ async def make(project, element, ai, options, price, job):
                                         "amount": round(price if real is None else real, 4), "announced": price,
                                         "simulated": bool(card.get("simulated"))})
     version = project.add_version(element, choose=options.get("choose", True), inputs=inputs, ai=card["id"], meta=meta,
-                        file=target.relative_to(project.folder).as_posix(),
+                        file=target.relative_to(project.folder).as_posix(), **({"also": also} if also else {}),
                         **({"instruction": options["instruction"]} if options.get("instruction") else {}))
     if price:
         project.state["ledger"][-1]["version"] = version["id"]
 
 
+def film_lines(project, element):
+    """What the edit is made of: for each shot its file, its cuts, its sounds and its volumes."""
+    edited, shots = element != "animatic", []
+    part = {"animatic": "image", "edit": "clip"}.get(element, "final")
+    for line in project.timeline(edited):
+        number, kind = line["shot"], part
+        if element == "handoff" and not project.current(f"final:{number}"):
+            kind = "clip"                                                   # not converted yet: the draft
+        path = project.path_of(f"{kind}:{number}")
+        if not path:
+            raise Problem("film_missing", element=f"{kind}:{number}")
+        meta, mix = project.current(f"{kind}:{number}").get("meta", {}), project.mix_of(number)
+        speaks = edited and project.clip_speaks(number) and bool(meta.get("sound"))
+        voice = project.path_of(f"voice:{number}") if project.expected(f"voice:{number}") and not speaks else None
+        said_twice = not speaks and (project.current(f"clip:{number}") or {}).get("meta", {}).get("speaks")
+        heard = meta.get("sound") and edited and not said_twice             # otherwise two voices would say the same line
+        shots.append({**line, "file": path, "still": part == "image", "voice": voice, "speaks": speaks,
+                      "sound_volume": (1 if speaks else 0.5) * mix["clip_volume"] if heard else 0,
+                      "voice_volume": 1.4 * mix["voice_volume"] if edited else 1.4,
+                      "from_s": mix["start_s"] if edited else 0, "join": mix["join"] if edited else "cut"})
+    if not shots:
+        raise Problem("no_shot")
+    return shots
+
+
+def added_sounds(project, shots):
+    starts, found = {shot["shot"]: shot["start"] for shot in shots}, []
+    for sound in project.mix.get("sounds", []):
+        path = project.folder / sound["file"]
+        if sound["shot"] in starts and sound["volume"] and path.is_file():
+            found.append({"file": path, "start": starts[sound["shot"]] + sound["at_s"], "volume": sound["volume"],
+                          "duration_s": sound["duration_s"], "name": sound["name"]})
+    return found
+
+
 async def assemble(project, element, options, job):
     inputs = project.inputs(element)
-    target = project.new_file(element, ".mp4")
     if element == "export":
-        source = project.path_of("finish")
+        target, source = project.new_file(element, ".mp4"), project.path_of("finish")
         if not source:
             raise Problem("film_missing", element="finish")
         await media.export(source, target, options.get("preset", "best"))
     else:
-        part = {"animatic": "image", "edit": "clip", "finish": "final"}[element]
-        shots = []
-        for line in project.timeline():
-            number = line["shot"]
-            path = project.path_of(f"{part}:{number}")
-            if not path:
-                raise Problem("film_missing", element=f"{part}:{number}")
-            meta = project.current(f"{part}:{number}").get("meta", {})
-            voice = project.path_of(f"voice:{number}") if project.expected(f"voice:{number}") else None
-            shots.append({**line, "file": path, "still": part == "image", "sound": meta.get("sound"), "voice": voice})
-        if not shots:
-            raise Problem("no_shot")
-        choices = project.state["finish"] if element == "finish" else {}
+        shots, choices = film_lines(project, element), project.state["finish"] if element == "finish" else {}
+        music = project.path_of("music") if "music" in project.kinds() else None
+        sounds = added_sounds(project, shots) if element != "animatic" else []
+        volume = 0.32 * project.mix.get("music_volume", 1) if element != "animatic" else 0.32
         await job.progress(0.2)
-        output = job.folder / "film.mp4"
-        await media.assemble(output, shots, project.size(final=element == "finish"),
-                             music=project.path_of("music") if "music" in project.kinds() else None,
-                             look=choices.get("look", "none"), titles=True if choices.get("subtitles") else None,
-                             credits=choices.get("credits", ""), loud=element == "finish", work=job.folder)
-        shutil.copyfile(output, target)
-    meta = await media.probe(target)
-    if element != "export":
-        meta["timeline"] = project.timeline()
+        if element == "handoff":
+            target = await handoff.build(project, shots, sounds, music, volume, job)
+        else:
+            target, output = project.new_file(element, ".mp4"), job.folder / "film.mp4"
+            await media.assemble(output, shots, project.size(final=element == "finish"), music=music, music_volume=volume, sounds=sounds,
+                                 look=choices.get("look", "none"), titles=True if choices.get("subtitles") else None,
+                                 credits=choices.get("credits", ""), loud=element == "finish", work=job.folder)
+            shutil.copyfile(output, target)
+    meta = await media.probe(target) if target.suffix == ".mp4" else {}
+    if element not in ("export", "handoff"):
+        meta["timeline"] = project.timeline(edited=element != "animatic")
     project.add_version(element, inputs=inputs, meta=meta, file=target.relative_to(project.folder).as_posix())
 
 

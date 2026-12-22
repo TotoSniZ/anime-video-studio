@@ -24,7 +24,8 @@
   "whole_seconds": true,
   "draft": true,
   "draft_days": 14,
-  "sound": false,
+  "sound": true,
+  "speaks": true,
   "price": {
     "draft_per_s": 0.066,
     "final_per_s": 0.246

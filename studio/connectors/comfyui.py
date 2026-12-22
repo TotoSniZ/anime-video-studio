@@ -141,7 +141,51 @@ class Connector(Base):
             return f"{extra or request['prompt']} Keep everything else identical."
         return request["prompt"]
 
+    async def enlarge(self, request, job):
+        """Enlarge a clip some pictures at a time, so that a long one fits in the memory."""
+        source, few, parts = Path(request["source"]), self.card["pictures_at_once"], []
+        count, rate = await media.pictures_in(source)
+        recipe = json.loads((AI_CARDS / "workflows" / self.card["workflows"]["upscale"]).read_text(encoding="utf-8"))
+        async with httpx2.AsyncClient(base_url=address(), timeout=httpx2.Timeout(60), trust_env=False) as http:
+            await start(http, job)
+            name = await self.lend(http, source, f"{job.id}-source{source.suffix}")
+            for first in range(0, count, few):
+                values = {"video": name, "first": first, "few": few, "width": request["size"][0], "height": request["size"][1], "fps": rate}
+                part = job.folder / f"part-{len(parts)}.mp4"
+                part.write_bytes(await self.ask(http, fill(recipe, values), None, "upscale"))
+                parts.append(part)
+                await job.progress(min(0.95, (first + few) / count))
+        started["rest"] = asyncio.create_task(rest(job.queue))
+        target = job.folder / "large.mp4"
+        await media.glue(parts, source, target)
+        return {"file": target, "meta": {}}
+
+    async def lend(self, http, path, name):
+        answer = await http.post("/upload/image", data={"overwrite": "true", "subfolder": "studio"},
+                                 files={"image": (name, Path(path).read_bytes())})
+        return f"studio/{answer.json()['name']}"
+
+    async def ask(self, http, graph, job, recipe, found=None):
+        """Give the recipe to ComfyUI, wait, and bring the file back. job: None when the progress is counted elsewhere."""
+        answer = await http.post("/prompt", json={"prompt": graph})
+        if answer.status_code != 200:
+            raise Problem("ai_failed", detail=answer.text[:400])
+        number = answer.json()["prompt_id"]
+        try:
+            output = await self.wait(http, number, job, recipe)
+        except asyncio.CancelledError:
+            await http.post("/queue", json={"delete": [number]})
+            await http.post("/interrupt", json={"prompt_id": number})
+            raise
+        if found is not None:
+            found.update(output)
+        content = await http.get("/view", params={"filename": output["filename"], "subfolder": output.get("subfolder", ""),
+                                                  "type": output.get("type", "output")})
+        return content.content
+
     async def run(self, request, job):
+        if request["task"] == "upscale":
+            return await self.enlarge(request, job)
         recipes = self.card["workflows"]
         if request.get("source_image") and "edit" in recipes:
             recipe = "edit"
@@ -163,24 +207,12 @@ class Connector(Base):
                 pictures[f"reference_{index}"] = path
             for name, path in pictures.items():
                 if path:
-                    answer = await http.post("/upload/image", data={"overwrite": "true", "subfolder": "studio"},
-                                             files={"image": (f"{job.id}-{name}{Path(path).suffix}", Path(path).read_bytes())})
-                    values[name] = f"studio/{answer.json()['name']}"
+                    values[name] = await self.lend(http, path, f"{job.id}-{name}{Path(path).suffix}")
             graph = fill(json.loads((AI_CARDS / "workflows" / recipes[recipe]).read_text(encoding="utf-8")), values)
-            answer = await http.post("/prompt", json={"prompt": graph})
-            if answer.status_code != 200:
-                raise Problem("ai_failed", detail=answer.text[:400])
-            number = answer.json()["prompt_id"]
-            try:
-                output = await self.wait(http, number, job, recipe)
-            except asyncio.CancelledError:
-                await http.post("/queue", json={"delete": [number]})
-                await http.post("/interrupt", json={"prompt_id": number})
-                raise
-            content = await http.get("/view", params={"filename": output["filename"], "subfolder": output.get("subfolder", ""),
-                                                      "type": output.get("type", "output")})
+            output = {}
+            content = await self.ask(http, graph, job, recipe, output)
         received = job.folder / f"received{Path(output['filename']).suffix}"
-        received.write_bytes(content.content)
+        received.write_bytes(content)
         target = received
         if request["task"] == "video":
             target = job.folder / "clip.mp4"
@@ -195,7 +227,8 @@ class Connector(Base):
         usual, begun, silent = self.card.get("usual_s", {}).get(recipe, 30), time.monotonic(), 0
         while True:
             await asyncio.sleep(0.5)
-            await job.progress(min(0.95, (time.monotonic() - begun) / usual * 0.9))
+            if job:
+                await job.progress(min(0.95, (time.monotonic() - begun) / usual * 0.9))
             try:
                 found = (await http.get(f"/history/{number}")).json().get(number)
                 silent = 0
@@ -214,7 +247,7 @@ class Connector(Base):
                      for item in items if isinstance(item, dict) and item.get("filename")]
             if not files:
                 raise Problem("ai_failed", detail="ComfyUI returned no file")
-            return files[0]
+            return next((file for file in files if file.get("type") == "output"), files[0])        # not the preview of what was lent
 
 
 if sys.platform != "win32":

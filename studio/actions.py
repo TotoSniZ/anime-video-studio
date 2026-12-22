@@ -11,7 +11,17 @@ import time
 
 from . import ais, corrections, costs, making, media
 from .config import Problem
-from .project import SIZES, kind_of
+from .project import MIX, SIZES, kind_of
+
+
+def number(value, low, high):
+    try:
+        value = float(value)
+    except (TypeError, ValueError):
+        raise Problem("bad_number") from None
+    if not low <= value <= high:                                # also refuses "not a number"
+        raise Problem("bad_number")
+    return round(value, 3)
 
 
 class Actions:
@@ -128,6 +138,53 @@ class Actions:
 
     def do_validate(self, project, args, by):
         project.validate(args.get("elements") or [], bool(args.get("on", True)))
+
+    def do_mix(self, project, args, by):
+        """The edit: cuts and volumes of a shot (shot, values), an added sound (sound: {id, ...}), or the music. Free, nothing is made again."""
+        values, mix = args.get("values") or {}, {"shots": {}, "sounds": [], **project.mix}
+        if args.get("shot") is not None:
+            shot = args["shot"]
+            if shot not in project.shots():
+                raise Problem("element_unknown", element=f"shot:{shot}")
+            if unknown := set(values) - set(MIX):
+                raise Problem("unknown_fields", fields=", ".join(sorted(unknown)))
+            new = project.mix_of(shot)
+            for name, value in values.items():
+                if name in ("join", "speech"):
+                    if value not in {"join": ("cut", "dissolve", "black"), "speech": ("auto", "clip", "voice")}[name]:
+                        raise Problem("bad_number")
+                    new[name] = value
+                elif name == "length_s" and value in (None, "", 0):
+                    new[name] = None
+                else:
+                    new[name] = number(value, *{"start_s": (0, 600), "length_s": (0.3, 120)}.get(name, (0, 3)))
+            mix["shots"] = {**mix["shots"], str(shot): {name: value for name, value in new.items() if value != MIX[name]}}
+        if args.get("sound"):
+            wanted = args["sound"]
+            sound = next((dict(one) for one in mix["sounds"] if one["id"] == wanted.get("id")), None)
+            if not sound:
+                raise Problem("element_unknown", element="sound")
+            if "at_s" in wanted:
+                sound["at_s"] = number(wanted["at_s"], 0, 600)
+            if "volume" in wanted:
+                sound["volume"] = number(wanted["volume"], 0, 3)
+            if "shot" in wanted:
+                if wanted["shot"] not in project.shots():
+                    raise Problem("element_unknown", element=f"shot:{wanted['shot']}")
+                sound["shot"] = wanted["shot"]
+            mix["sounds"] = [sound if one["id"] == sound["id"] else one for one in mix["sounds"]
+                             if one["id"] != sound["id"] or not wanted.get("remove")]          # the file itself stays in the project
+        if args.get("music_volume") is not None:
+            mix["music_volume"] = number(args["music_volume"], 0, 3)
+        self.keep_mix(project, mix)
+
+    @staticmethod
+    def keep_mix(project, mix):
+        """Only what differs from the usual: an untouched edit stays exactly as it was."""
+        mix["shots"] = {name: values for name, values in mix["shots"].items() if values}
+        if mix.get("music_volume") == 1:
+            del mix["music_volume"]
+        project.state["mix"] = {name: value for name, value in mix.items() if value or name == "music_volume"}
 
     def do_keep(self, project, args, by):
         project.keep(args.get("elements") or [])
@@ -248,7 +305,8 @@ class Actions:
     def do_open_folder(self, project, args, by):
         if by != "user":
             raise Problem("user_only")
-        folder = project.folder / "episodes/01/renders"
+        made = project.path_of("handoff") if args.get("element") == "handoff" else None
+        folder = made.parent if made else project.folder / "episodes/01/renders"
         folder.mkdir(parents=True, exist_ok=True)
         if sys.platform == "win32":
             os.startfile(folder)
@@ -286,7 +344,9 @@ def view(project, queue):
                                        for v in item["versions"][-12:]]}
     return {**project.summary(), "progress": project.progress(), "phases": project.steps(), "elements": elements,
             "shots": project.shots(), "timeline": project.timeline(), "corrections": project.corrections,
-            "finish": project.state["finish"], "voice_language": project.state["voice_language"],
+            "finish": project.state["finish"], "mix": {"music_volume": 1, "sounds": [], **project.mix,
+                                                       "shots": {n: {**project.mix_of(n), "speaks": project.clip_speaks(n)} for n in project.shots()}},
+            "voice_language": project.state["voice_language"],
             "costs": costs.costs(project, queue.projects),
             "video_ais": {n: {**making.video_choice(project, n), "own": project.state.get("video_ai", {}).get(str(n))} for n in project.shots()},
             "reserved": round(queue.reserved(project.id), 4),

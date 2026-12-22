@@ -214,7 +214,7 @@ export async function importFile(element, accept) {
   const input = h("input", { type: "file", accept });
   input.addEventListener("change", async () => {
     if (!input.files[0]) return;
-    const response = await fetch(`/api/projects/${app.data.project.id}/import/${encodeURIComponent(element)}`,
+    const response = await fetch(`/api/projects/${app.data.project.id}/import/${encodeURIComponent(element)}?name=${encodeURIComponent(input.files[0].name)}`,
       { method: "POST", body: input.files[0] }).catch(() => null);
     if (!response?.ok) toast(response ? explain(await response.json()) : t("not_sent"));
   });

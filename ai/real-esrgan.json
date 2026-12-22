@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "id": "real-esrgan",
+  "name": {
+    "fr": "Real-ESRGAN, agrandissement en HD",
+    "en": "Real-ESRGAN, enlargement to HD"
+  },
+  "connector": "comfyui",
+  "tasks": [
+    "upscale"
+  ],
+  "access": "local",
+  "lane": "gpu",
+  "install": "real-esrgan",
+  "inputs": [
+    "video"
+  ],
+  "workflows": {
+    "upscale": "real-esrgan.json"
+  },
+  "pictures_at_once": 16,
+  "models": [
+    "upscale_models/RealESRGAN_x4plus.safetensors"
+  ],
+  "downloads": [
+    {
+      "url": "https://huggingface.co/Comfy-Org/Real-ESRGAN_repackaged/resolve/5fd49b7b278836f48af63ecd314d0f98ab336105/RealESRGAN_x4plus.safetensors",
+      "to": "upscale_models/RealESRGAN_x4plus.safetensors",
+      "bytes": 66857836,
+      "sha256": "37f9a931c215f040aa6d50f711f2cb115f713c46df1d0d6469a8bd7bfe9a60bb"
+    }
+  ],
+  "size_gb": 0.07,
+  "licence": "BSD-3-Clause",
+  "usual_s": {
+    "upscale": 20
+  },
+  "price": {},
+  "link": "https://huggingface.co/Comfy-Org/Real-ESRGAN_repackaged",
+  "checked_on": "2026-12-22"
+}

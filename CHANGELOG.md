@@ -3,6 +3,10 @@
 ## 0.1.0 (not published yet)
 
 First version.
+- Edit: beginning and length of each shot, dissolve, through black, volumes, imported sounds, several lines in one shot. No clip is made again.
+- Kling 4.5 says the lines itself: dialogue, voice and sounds are now in the request, and the separate voice is no longer added on top (not tried with the real service).
+- Editing folder for DaVinci Resolve and Premiere Pro: timeline, separate shots, voices, sounds and music, subtitles (not opened in these programs yet).
+- True enlargement of the free clips to 1080p, with a tool to install (67 MB). The recipe was tried in ComfyUI without its model.
 - Clips shared between a free AI and a paid one: automatic by difficulty, all free or all paid, and a choice for each shot.
 - Estimated cost of the whole film (low, usual, high), planned and real for each shot, own numbers after 10 finished paid shots, amounts in euros. Only an indication: it never blocks anything.
 - Kling 4.5 through Higgsfield, cheaper than fal.ai on 22 December 2026 (tested against a pretend service only). The exact price is checked before sending.

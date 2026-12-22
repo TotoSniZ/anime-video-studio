@@ -7,3 +7,5 @@
   crowd, hands or weapon in close-up. Do not put 3 out of caution: these shots may be paid.
 - When the shots are written, give the estimate in one sentence (`look` > `cost_estimate`): usual cost, low and high. It is only an indication, say it.
 - `prompt`: a description of the picture in English. If the image AI has `prompt_style` "tags", write short English tags separated by commas. `motion_prompt`: the movement, in English.
+- Several people in one shot: one line each in `dialogue`, with the name first ("Kaen: Come."). Without a name, `speaker` speaks.
+- `sound`: what is heard besides the voices (wind, steps, metal). An AI that makes the sound uses it.

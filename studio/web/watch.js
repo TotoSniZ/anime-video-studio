@@ -198,7 +198,7 @@ export class Watch {
     const voice = (line) => h("div.voice-line", { style: at({ start: line.start, duration_s: line.voice_s }), title: line.dialogue }, `« ${line.dialogue} »`);
     redraw(this.time, row("time", "div.track", ticks, this.playhead), row("row_video", "div.track.tall", this.lines.map(block)),
       this.stage === "animatic" ? null : row("row_animatic", "div.track", this.lines.map(sketch)),
-      row("row_voice", "div.track", this.lines.filter((line) => line.voice_s).map(voice)),
+      row("row_voice", "div.track", this.lines.filter((line) => line.voice_s && line.dialogue).map(voice)),
       currentOf("music") ? row("row_music", "div.track", h("div.music-line", { style: { left: "0", right: "3px" } }, elements.music.data?.description || t("kind_music"))) : null);
   }
 

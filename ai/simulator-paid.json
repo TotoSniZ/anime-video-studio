@@ -23,6 +23,7 @@
   ],
   "draft": true,
   "sound": true,
+  "speaks": true,
   "price": {
     "draft_per_s": 0.066,
     "final_per_s": 0.246

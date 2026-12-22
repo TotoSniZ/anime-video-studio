@@ -61,7 +61,8 @@ export async function toolsScreen(container, projectId) {
   redraw(container, project?.shots.length ? [h("h2", t("cost_film", { title: project.title })), estimate(project), comparison(project)] : null, h("h2", t("an_ai_each")),
     ["image", "video", "voice", "music"].map((task) => (task === "video" ? video()
       : h("section.panel", h("h3", t(`task_${task}`)), known.ais.filter((ai) => ai.tasks.includes(task)).map((ai) => choice(task, ai))))),
-    h("section.panel", local("task_dictation", "Whisper", known.dictation.ready ? ready : install("dictation")),
+    h("section.panel", known.ais.filter((ai) => ai.tasks.includes("upscale")).map((ai) => local("task_upscale", named(ai.name), readiness(ai))),
+      local("task_dictation", "Whisper", known.dictation.ready ? ready : install("dictation")),
       local("task_edit", "FFmpeg", known.ffmpeg ? ready.cloneNode(true) : h("span.bad.small", t("not_installed")))),
     Object.entries(known.keys).map(keyPanel),
     h("section.panel.stack", project ? number(`${t("budget_project")} (${project.title}, ${t("spent")} ${money(project.spent)})`, project.budget.max,

@@ -34,8 +34,10 @@ class Connector(Base):
         length, target = request["duration_s"], job.folder / "clip.mp4"
         frames, zoom = max(1, round(length * media.FPS)), 0.14 if seed % 2 else 0.08
         move = f"zoompan=z='1+{zoom}*on/{frames}':x='(iw-iw/zoom)*{(seed % 5) / 4}':y='(ih-ih/zoom)/2'"
-        await media.ffmpeg("-loop", "1", "-t", length, "-i", request["start_image"], "-f", "lavfi", "-t", length,
-                           "-i", "anoisesrc=color=brown:amplitude=0.04:r=48000", "-vf",
+        noise = f"anoisesrc=color=brown:amplitude=0.04:r=48000:d={length}"
+        if request.get("spoken"):                                  # short notes, as for the voices
+            noise = f"aevalsrc='0.2*sin(2*PI*190*t)*between(mod(t,0.16),0,0.11)*lt(t,{length * 0.7})':d={length}:s=48000"
+        await media.ffmpeg("-loop", "1", "-t", length, "-i", request["start_image"], "-f", "lavfi", "-t", length, "-i", noise, "-vf",
                            f"scale={width * 2}:{height * 2}:force_original_aspect_ratio=increase,crop={width * 2}:{height * 2},"
                            f"{move}:d=1:s={width}x{height}:fps={media.FPS}", "-shortest", *media.ENCODE, target)
         meta = {"seed": seed}

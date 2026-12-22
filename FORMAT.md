@@ -65,7 +65,7 @@ The list is in the order of the film. `dialogue` may hold several lines, one for
 
 ## The editing folder: `episodes/01/renders/handoff-v1/`
 
-`film.xml` (Final Cut Pro 7 XML, read by DaVinci Resolve and Premiere Pro), `media/` (one ProRes file for each shot with its unused part, one WAV for each voice, sound and for the music), `subtitles.srt` and `READ-ME.txt`.
+`film.xml` (Final Cut Pro 7 XML, read by DaVinci Resolve and Premiere Pro), `media/` (one ProRes file for each shot with its unused part, one WAV for each voice, sound and for the music), `subtitles.srt`, `subtitles.ass` (white letters, black edge) and `READ-ME.txt`. `media/subtitles.mov` holds the same subtitles on a transparent background, already on their own track.
 
 ## `corrections.json`
 

@@ -6,7 +6,7 @@ import shutil
 import xml.etree.ElementTree as Tree
 from urllib.parse import quote
 
-from . import media
+from . import media, subtitles
 from .project import slug
 
 PICTURE = ["-c:v", "prores_ks", "-profile:v", "2", "-pix_fmt", "yuv422p10le", "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2"]
@@ -15,13 +15,15 @@ README = """STUDIO
 Français
 1. DaVinci Resolve : Fichier > Importer > Timeline, puis film.xml. Premiere Pro : Fichier > Importer, puis film.xml.
 2. Si les fichiers ne sont pas trouvés, indiquez le dossier « media ».
-3. Les sous-titres sont dans subtitles.srt. À refaire dans votre logiciel : l'ambiance de couleur, le texte de fin, et la baisse de la
+3. Les sous-titres sont sur leur propre piste, au-dessus des plans : lettres blanches à contour noir, fond transparent (media/subtitles.mov).
+   Pour changer leur texte : subtitles.srt, ou subtitles.ass, le format des fansubs (Aegisub). À refaire dans votre logiciel : l'ambiance de couleur, le texte de fin, et la baisse de la
    musique pendant les voix.
 
 English
 1. DaVinci Resolve: File > Import > Timeline, then film.xml. Premiere Pro: File > Import, then film.xml.
 2. If the files are not found, choose the "media" folder.
-3. The subtitles are in subtitles.srt. To do again in your program: the colour look, the end text, and the music going down under the voices.
+3. The subtitles are on their own track, above the shots: white letters with a black edge, transparent background (media/subtitles.mov).
+   To change their text: subtitles.srt, or subtitles.ass, the format of the fansubs (Aegisub). To do again in your program: the colour look, the end text, and the music going down under the voices.
 """
 
 
@@ -221,10 +223,16 @@ async def fill(folder, project, shots, sounds, music, music_volume, job):
         await media.ffmpeg("-stream_loop", "-1", "-i", music, "-t", total, "-af", f"afade=t=out:st={max(0, total - 1.5):.2f}:d=1.5",
                            "-ar", "48000", "-ac", "2", path)
         film.sounds([{"file": path, "length": total, "start": 0, "end": total, "volume": music_volume}])
-    film.write(folder / "film.xml")
     captions = [caption for shot in shots for caption in shot["captions"]]
+    if captions:
+        path = place / "subtitles.mov"
+        await media.letters_alone(captions, size, total, path, job.folder)
+        film.item(node(film.video, "track"), path, total, 0, total, 0, True, False)
+    film.write(folder / "film.xml")
     (folder / "subtitles.srt").write_text("\n".join(f"{n}\n{srt_time(a)} --> {srt_time(b)}\n{text}\n" for n, (a, b, text) in
                                                     enumerate(captions, 1)), encoding="utf-8")
+    if captions:
+        subtitles.write(captions, size, folder / "subtitles.ass")
     (folder / "READ-ME.txt").write_text(README, encoding="utf-8")
     return folder / "film.xml"
 

@@ -9,3 +9,5 @@
 - `prompt`: a description of the picture in English. If the image AI has `prompt_style` "tags", write short English tags separated by commas. `motion_prompt`: the movement, in English.
 - Several people in one shot: one line each in `dialogue`, with the name first ("Kaen: Come."). Without a name, `speaker` speaks.
 - `sound`: what is heard besides the voices (wind, steps, metal). An AI that makes the sound uses it.
+- Dialogue is part of the storyboard: for each shot decide who speaks, or nobody, and write the exact words in `dialogue`. The page shows them on the pictures, and the subtitles
+  are made from them. Short sentences: 12 to 15 letters each second at most, and the shot long enough for them.

@@ -12,6 +12,7 @@ import wave
 from pathlib import Path
 
 from .ais import settings
+from .subtitles import sharpen
 
 NUMBERS = {"un": 1, "une": 1, "deux": 2, "trois": 3, "quatre": 4, "cinq": 5, "six": 6, "sept": 7, "huit": 8, "neuf": 9,
            "dix": 10, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
@@ -139,6 +140,20 @@ class Recognizer:
                                                  initial_prompt=HINTS.get(language), without_timestamps=True)
         text = " ".join(s.text.strip() for s in segments if s.no_speech_prob < 0.7).strip()
         return text, round(time.perf_counter() - started, 3)
+
+    def can_listen(self):
+        """Only with a model already on this computer: nothing is downloaded for the subtitles."""
+        return self.installed() and any(self.cached(name) for name in self.names().values())
+
+    def moments(self, raw, language):
+        """[(start, end, word)] of a sound, given by `media.sound_of`."""
+        import numpy
+        names = self.names()
+        role = "good" if self.cached(names["good"]) else "fast"
+        samples = numpy.frombuffer(raw, dtype="<i2").astype("float32") / 32768
+        segments, _ = self.load(role).transcribe(samples, language=language, beam_size=5, condition_on_previous_text=False,
+                                                 word_timestamps=True)
+        return sharpen([(float(w.start), float(w.end), w.word) for s in segments for w in s.words or []], samples, 16000)
 
     def hear(self, raw, language, only_command=False, dialogues=()):
         """A short sentence is first tried as a command; anything else is written down carefully."""

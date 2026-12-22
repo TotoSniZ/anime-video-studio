@@ -76,9 +76,10 @@ function media(version, props = {}) {
   return h("img", { alt: "", ...props, src: url });
 }
 
+const said = (element) => currentOf(`shot:${partOf(element)}`)?.data?.dialogue;
 function tile(element, chosen) {
   return h(`button.tile${chosen ? ".chosen" : ""}`, { style: ratio(), onclick: () => go(element), "aria-pressed": String(Boolean(chosen)) },
-    h("span.picture", media(currentOf(element)) ?? t(`state_${item(element).state}`)),
+    h("span.picture", media(currentOf(element)) ?? t(`state_${item(element).state}`), kindOf(element) === "image" && said(element) ? h("span.said", said(element)) : null),
     h("span", h("strong", ["character", "location"].includes(kindOf(element)) ? nameOf(element) : t("kind_shot", { n: partOf(element) })),
       stateLine(element)));
 }
@@ -299,6 +300,7 @@ function shots(elements, element) {
   return [h(`div.grid${wide()}`, elements.map((e) => tile(e, e === chosen))), groupButtons(elements), kind === "clip" ? [sharing(), costLine(project)] : null,
     h("div.panel.big", version ? media(version, { className: "show", ...(kind === "image" ? {} : { controls: true }) }) : h("p.quiet", t(`state_${item(chosen).state}`)),
       h("div.stack", h("div.title", h("h2", nameOf(chosen)), stateLine(chosen)), whyRedo(chosen), h("p.quiet", currentOf(`shot:${partOf(chosen)}`)?.data?.action),
+        kind !== "final" && said(chosen) ? h("p.lines", said(chosen)) : null,
         kind === "clip" ? generator(chosen) : null, kind === "final" ? realSize(version) : null, buttons(chosen, { picture: kind !== "final", accept: { image: "image/*", clip: "video/*" }[kind] }), versionsRow(chosen)))];
 }
 

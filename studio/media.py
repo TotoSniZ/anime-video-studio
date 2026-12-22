@@ -4,6 +4,7 @@ import json
 import shutil
 from pathlib import Path
 
+from . import subtitles
 from .config import Problem, quiet_process
 
 FPS = 24
@@ -49,6 +50,11 @@ async def probe(path):
             "width": video and video.get("width"), "height": video and video.get("height")}
 
 
+async def sound_of(path):
+    """The sound of any file, as the recognition wants it: 16 kHz, one channel."""
+    return await execute("ffmpeg", "-v", "error", "-nostdin", "-i", path, "-vn", "-ac", "1", "-ar", "16000", "-f", "s16le", "-")
+
+
 async def pictures_in(path):
     """How many pictures in a clip, and how many each second."""
     raw = json.loads(await execute("ffprobe", "-v", "error", "-count_packets", "-select_streams", "v:0", "-show_entries",
@@ -67,26 +73,6 @@ async def glue(parts, sound_from, target):
 
 def fit(width, height):
     return f"scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height},setsar=1,fps={FPS}"
-
-
-def ass_time(seconds):
-    return f"{int(seconds // 3600)}:{int(seconds // 60) % 60:02d}:{seconds % 60:05.2f}"
-
-
-def subtitles(lines, width, height, path):
-    """Large subtitles, kept away from the bottom buttons of mobile applications."""
-    size = round(min(width, height) * 0.062)
-    margin = round(height * (0.2 if height > width else 0.07))
-    head = (f"[Script Info]\nScriptType: v4.00+\nPlayResX: {width}\nPlayResY: {height}\nWrapStyle: 0\n\n[V4+ Styles]\n"
-            "Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, BorderStyle, Outline, Shadow, "
-            "Alignment, MarginL, MarginR, MarginV, Encoding\n"
-            f"Style: Default,Arial,{size},&H00FFFFFF,&H00101010,&H80000000,1,1,{max(2, size // 14)},0,2,"
-            f"{width // 12},{width // 12},{margin},1\n\n[Events]\nFormat: Layer, Start, End, Style, Text\n")
-    rows = []
-    for start, end, text in lines:
-        clean = text.replace("\\", "/").replace("{", "(").replace("}", ")").replace("\n", " ")
-        rows.append(f"Dialogue: 0,{ass_time(start)},{ass_time(end)},Default,{clean}\n")
-    Path(path).write_text(head + "".join(rows), encoding="utf-8")
 
 
 async def one_after_the_other(parts, target, gap):
@@ -193,7 +179,7 @@ async def assemble(target, shots, size, music=None, music_volume=0.32, sounds=()
         lines = [caption for shot in shots if titles is not None for caption in shot.get("captions", [])]
         if credits:
             lines.append((max(0, total - 2.5), total, credits))
-        subtitles(lines, width, height, Path(work) / "titles.ass")
+        subtitles.write(lines, size, Path(work) / "titles.ass")
         film += "ass=titles.ass,"
     chains.append(f"[{film_name}]{film}format=yuv420p[picture]")
     script = Path(work) / "graph.txt"
@@ -201,6 +187,13 @@ async def assemble(target, shots, size, music=None, music_volume=0.32, sounds=()
     quality = ["-preset", "medium", "-crf", "17"] if loud else []              # the last word wins: better for the final film
     await ffmpeg(*inputs, "-/filter_complex", script.name, "-map", "[picture]", "-map", "[sound]", "-t", str(total), *ENCODE, *quality,
                  target, cwd=work)
+
+
+async def letters_alone(captions, size, total, target, work):
+    """The subtitles on a transparent picture, to put above any film."""
+    subtitles.write(captions, size, Path(work) / "subtitles.ass")
+    await ffmpeg("-f", "lavfi", "-i", f"color=c=black@0:s={size[0]}x{size[1]}:r={FPS}:d={total},format=yuva444p10le", "-vf",
+                 "ass=subtitles.ass:alpha=1", "-t", total, "-c:v", "prores_ks", "-profile:v", "4", "-pix_fmt", "yuva444p10le", target, cwd=work)
 
 
 async def export(source, target, preset):

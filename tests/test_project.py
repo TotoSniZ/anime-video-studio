@@ -171,9 +171,10 @@ class Path12(unittest.IsolatedAsyncioTestCase):
         path = p.path_of("handoff")
         root = Tree.parse(path).getroot()
         self.assertEqual(sorted(f.name for f in (path.parent / "media").iterdir()),
-                         ["music.wav", "shot-01.mov", "shot-02.mov", "shot-03.mov", "sound-01-epee.wav"])
+                         ["music.wav", "shot-01.mov", "shot-02.mov", "shot-03.mov", "sound-01-epee.wav", "subtitles.mov"])
         self.assertIn("00:00:00,000 --> ", (path.parent / "subtitles.srt").read_text(encoding="utf-8"))
         items = root.findall("sequence/media/video/track/clipitem")
+        self.assertEqual((items.pop().findtext("name"), (path.parent / "subtitles.ass").exists()), ("subtitles", True))
         self.assertEqual([(i.findtext("start"), i.findtext("end"), i.findtext("in")) for i in items],
                          [("0", "-1", "12"), ("-1", "-1", "0"), ("-1", "84", "0")])
         self.assertEqual([t.findtext("alignment") for t in root.iter("transitionitem")], ["start", "end-black", "start-black"])

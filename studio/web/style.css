@@ -99,6 +99,10 @@ dialog::backdrop { background: #000a; }
 .tile { display: grid; gap: 6px; padding: 0; border: 0; text-align: left; justify-content: stretch; align-items: start; font-weight: 400; }
 .tile .picture { border: 2px solid var(--line); border-radius: 8px; overflow: hidden; aspect-ratio: var(--ratio, 9/16); background: #0d0e11;
   display: grid; place-items: center; color: var(--muted); font-size: 14px; }
+.tile .picture { position: relative; }
+.said { position: absolute; inset: auto 6px 10%; text-align: center; white-space: pre-line; font: 700 13px/1.25 "Trebuchet MS", sans-serif; color: #fff;
+  -webkit-text-stroke: 3px #000; paint-order: stroke fill; max-height: 5em; overflow: hidden; }
+.lines { white-space: pre-line; margin: 0; }
 .tile.chosen { background: none; }
 .tile.chosen .picture { border-color: var(--accent); }
 .tile img, .tile video { width: 100%; height: 100%; object-fit: cover; display: block; }

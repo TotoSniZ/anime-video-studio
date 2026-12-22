@@ -3,6 +3,7 @@
 ## 0.1.0 (not published yet)
 
 First version.
+- Automatic subtitles like those of anime fans: white letters, black edge, no background, placed on the voice heard. On the animatic, the edit and the final film. Dialogue shown on the pictures of the storyboard.
 - Edit: beginning and length of each shot, dissolve, through black, volumes, imported sounds, several lines in one shot. No clip is made again.
 - Kling 4.5 says the lines itself: dialogue, voice and sounds are now in the request, and the separate voice is no longer added on top (not tried with the real service).
 - Editing folder for DaVinci Resolve and Premiere Pro: timeline, separate shots, voices, sounds and music, subtitles (not opened in these programs yet).

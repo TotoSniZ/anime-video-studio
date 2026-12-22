@@ -1,13 +1,17 @@
 """How each element is made: prepare the request, check the money, save the result."""
+import asyncio
+import logging
 import math
+import os
 import secrets
 import shutil
 import time
 from pathlib import Path
 
-from . import ais, costs, handoff, media
+from . import ais, costs, handoff, media, subtitles
 from .config import Problem
 from .project import kind_of
+from .speech import recognizer
 
 ASSEMBLED = ("animatic", "edit", "finish", "export", "handoff")
 LANGUAGES = {"fr": "French", "en": "English", "de": "German", "es": "Spanish", "it": "Italian", "nl": "Dutch", "pt": "Portuguese",
@@ -351,6 +355,25 @@ async def make(project, element, ai, options, price, job):
         project.state["ledger"][-1]["version"] = version["id"]
 
 
+async def listen(project, edited):
+    """Find when each word is said, for the subtitles. Once for each voice or clip; without the recognition, the moments are estimated."""
+    if os.environ.get("STUDIO_SIMULATE") or not recognizer.can_listen():
+        return
+    for number in project.shots():
+        texts = [line["text"] for line in project.lines(number)]
+        element = f"clip:{number}" if edited and project.clip_speaks(number) else f"voice:{number}"
+        version, path = project.current(element), project.path_of(element)
+        if not texts or not path or version.get("meta", {}).get("said", {}).get("of") == texts:
+            continue
+        words = " ".join(texts).split()
+        try:
+            heard = await asyncio.to_thread(recognizer.moments, await media.sound_of(path), project.state["voice_language"][:2])
+        except Exception:                                       # a film without exact moments is better than no film
+            logging.getLogger("studio").exception("listening to %s", element)
+            continue
+        version.setdefault("meta", {})["said"] = {"of": texts, "words": subtitles.follow(words, heard)}
+
+
 def film_lines(project, element):
     """What the edit is made of: for each shot its file, its cuts, its sounds and its volumes."""
     edited, shots = element != "animatic", []
@@ -394,7 +417,8 @@ async def assemble(project, element, options, job):
             raise Problem("film_missing", element="finish")
         await media.export(source, target, options.get("preset", "best"))
     else:
-        shots, choices = film_lines(project, element), project.state["finish"] if element == "finish" else {}
+        await listen(project, element != "animatic")
+        shots, choices = film_lines(project, element), project.state["finish"]
         music = project.path_of("music") if "music" in project.kinds() else None
         sounds = added_sounds(project, shots) if element != "animatic" else []
         volume = 0.32 * project.mix.get("music_volume", 1) if element != "animatic" else 0.32
@@ -404,8 +428,8 @@ async def assemble(project, element, options, job):
         else:
             target, output = project.new_file(element, ".mp4"), job.folder / "film.mp4"
             await media.assemble(output, shots, project.size(final=element == "finish"), music=music, music_volume=volume, sounds=sounds,
-                                 look=choices.get("look", "none"), titles=True if choices.get("subtitles") else None,
-                                 credits=choices.get("credits", ""), loud=element == "finish", work=job.folder)
+                                 look=choices["look"] if element == "finish" else "none", titles=True if choices["subtitles"] else None,
+                                 credits=choices["credits"] if element == "finish" else "", loud=element == "finish", work=job.folder)
             shutil.copyfile(output, target)
     meta = await media.probe(target) if target.suffix == ".mp4" else {}
     if element not in ("export", "handoff"):

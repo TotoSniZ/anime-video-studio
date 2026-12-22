@@ -12,6 +12,7 @@ import time
 import unicodedata
 from functools import cached_property
 
+from . import subtitles
 from .config import FORMAT, PROJECTS, TEMPLATES, Problem, read_json, write_json, write_text
 
 TEXTS = {"idea": "idea.md", "style": "style.md", "script": "episodes/01/script.md"}
@@ -544,23 +545,44 @@ class Project:
             line = {"shot": number, "start": round(start, 3), "duration_s": length,
                     "dialogue": " ".join(line["text"] for line in self.lines(number)),
                     "voice_s": length if speaks and shot.get("dialogue") else (voice or {}).get("meta", {}).get("duration_s")}
-            found.append({**line, "captions": self.captions(number, line, None if speaks else voice)})
+            if speaks:
+                line["captions"] = self.captions(number, line, self.current(f"clip:{number}"), self.mix_of(number)["start_s"], within=True)
+            else:
+                line["captions"] = self.captions(number, line, voice)
+            found.append(line)
             start += length
+        tidy = subtitles.tidy([caption for line in found for caption in line["captions"]], start)
+        for line in found:
+            line["captions"], tidy = tidy[:len(line["captions"])], tidy[len(line["captions"]):]
         return found
 
-    def captions(self, number, line, voice):
-        """[start, end, text] of each line of dialogue, in the film."""
-        texts, start = [one["text"] for one in self.lines(number)], line["start"]
+    def captions(self, number, line, source, from_s=0, within=False):
+        """[start, end, text] of the subtitles of a shot, in the film. source: the version that says them, its voice or its clip."""
+        texts, start = [one["text"] for one in self.lines(number)], line["start"] - from_s
         if not texts:
             return []
-        parts = (voice or {}).get("meta", {}).get("lines") or []
-        if len(parts) == len(texts):
-            return [[round(start + a, 3), round(start + b, 3), text] for (a, b), text in zip(parts, texts)]
-        length, letters, found = max(line["voice_s"] or 0, min(line["duration_s"], 1.2)), sum(map(len, texts)) or 1, []
-        for text in texts:                       # shared out by the length of each line
-            end = start + length * len(text) / letters
-            found.append([round(start, 3), round(end, 3), text])
-            start = end
+        meta, found = (source or {}).get("meta", {}), []
+        said, parts, index = meta.get("said") or {}, meta.get("lines") or [], 0
+        spans = said.get("words") if said.get("of") == texts else None
+        length, letters, at = max(line["voice_s"] or 0, min(line["duration_s"], 1.2)), sum(map(len, texts)) or 1, from_s
+        for row, text in enumerate(texts):
+            if len(parts) == len(texts):
+                begin, end = parts[row]
+            else:                                              # shared out by the length of each line
+                begin, end = at, at + length * len(text) / letters
+            at = end
+            pieces = subtitles.cut(text, subtitles.room(self.size()))
+            for piece in pieces:
+                count = len(piece.split())
+                stop = begin + (end - begin) * len(piece) / (sum(map(len, pieces)) or 1)
+                if spans:                                      # heard: the exact moments
+                    found.append([start + spans[index][0], start + spans[index + count - 1][1], piece])
+                else:
+                    found.append([start + begin, start + stop, piece])
+                begin, index = stop, index + count
+        if within:                                             # the clip is cut: so are its words
+            first, last = line["start"], line["start"] + line["duration_s"]
+            found = [[max(a, first), min(b, last), text] for a, b, text in found if b > first + 0.1 and a < last - 0.1]
         return found
 
     def size(self, final=False):

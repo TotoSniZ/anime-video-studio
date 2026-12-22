@@ -28,6 +28,7 @@ SERVED = {".png", ".jpg", ".mp4", ".wav", ".mp3"}
 IMPORTS = {"image": ".png", "character": ".png", "location": ".png", "voice": ".wav", "music": ".wav", "clip": ".mp4"}
 HEARTBEAT_LIMIT_S = 7
 STARTING_LIMIT_S = 60
+BETWEEN_WAITS_S = 3
 SECURITY_HEADERS = {
     "Content-Security-Policy": "default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
     "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Cache-Control": "no-store",
@@ -44,6 +45,7 @@ class Studio:
         self.bridge_id = None
         self.last_seen = 0.0
         self.waiting = 0
+        self.rested = 0.0             # end of a wait without request: Claude is about to wait again
         self.working_on = None
         self.linked_at = 0.0
         self.listened = False         # has this Claude waited for a request yet?
@@ -57,7 +59,7 @@ class Studio:
     def claude_state(self):
         if self.bridge_id is None or time.monotonic() - self.last_seen > HEARTBEAT_LIMIT_S:
             return "disconnected"
-        if self.waiting:
+        if self.waiting or time.monotonic() - self.rested < BETWEEN_WAITS_S:
             return "connected"
         if self.working_on:
             return "busy"
@@ -347,10 +349,12 @@ def create_app(studio):
                     return reply({"action": "none"})
                 found = studio.store.next_request()
                 if found:
+                    studio.rested = 0.0
                     studio.working_on = found["id"]
                     content, images = assistant.request_for_claude(found, studio.projects, studio.queue)
                     return reply({"action": "request", "request": content, "images": images})
                 await studio.wait_change(1)
+            studio.rested = time.monotonic()
             return reply({"action": "none"})
         finally:
             studio.waiting -= 1
@@ -364,7 +368,7 @@ def create_app(studio):
             return reply({"error": "answer"}, 400)
         choices = [str(c)[:80] for c in data.get("choices") or [] if str(c).strip()][:6]
         saved = studio.store.answer(data["id"], data["text"], choices)
-        studio.working_on = None
+        studio.working_on, studio.rested = None, time.monotonic()
         await studio.notify()
         return reply({"saved": saved})
 

@@ -134,6 +134,8 @@ class Running(unittest.TestCase):
         self.assertEqual(self.studio.claude_state(), "not_listening")
         self.studio.linked_at = time.monotonic()
         self.assertEqual(self.studio.claude_state(), "starting")
+        self.studio.rested = time.monotonic()           # between two waits: no false alarm
+        self.assertEqual(self.studio.claude_state(), "connected")
 
 
 if __name__ == "__main__":

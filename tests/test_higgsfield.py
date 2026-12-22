@@ -203,7 +203,8 @@ class Higgsfield(unittest.IsolatedAsyncioTestCase):
 
     def test_cheaper_one_comes_first_and_the_key_decides(self):
         ais.change_settings(ais={}, video_mode="paid")
-        ais.save_key("higgsfield", "")
+        for service in ("higgsfield", "fal"):          # another test may have left one
+            ais.save_key(service, "")
         known = {name: card for name, card in ais.cards().items() if not card.get("tests_only")}
         self.assertEqual(ais.video_pair(known)[1]["id"], "higgsfield-kling")
         ais.save_key("fal", "test-key")

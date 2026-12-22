@@ -1,5 +1,5 @@
 // The page: where we are, the updates from the Studio, the home screen and the conversation.
-import { $, act, app, closeDialog, confirmBox, explain, h, icon, money, moneys, nameOf, pause, post, redraw, stepTitle, t, toast } from "./core.js";
+import { $, act, app, closeDialog, confirmBox, explain, h, icon, money, linkTo, moneys, nameOf, paidClip, pause, post, redraw, stepTitle, t, toast } from "./core.js";
 import { Microphone } from "./mic.js";
 import { jobsPanel, stepScreen } from "./steps.js";
 import { installLine, toolsScreen } from "./tools.js";
@@ -29,7 +29,7 @@ function claudeState() {
   const state = stateOf();
   return h("span.row", h(`span.state.${state}`, { role: "status" }, state === "closed" ? t("studio_closed") : t(`claude_${state}`)),
     ["not_listening", "disconnected"].includes(state)
-      ? h("button.tiny", { onclick: () => post("/api/restart-claude") }, t("restart")) : null);
+      ? h("button.tiny", { onclick: async () => { const done = await post("/api/restart-claude"); if (done) toast(t(done.ok ? "restarting" : "restart_failed")); } }, t("restart")) : null);
 }
 
 function spentLine(project) {
@@ -72,10 +72,8 @@ function home(data) {
 }
 
 // --- Steps on the left ----------------------------------------------------------------------------
-function badge(step, data) {
-  const { video_ais: video, elements } = data.project, madeBy = (n) => elements[`clip:${n}`]?.versions.find((v) => v.id === elements[`clip:${n}`].current)?.ai;
-  const paid = step.elements.map((e) => e.split(":")).some(([kind, n]) => (kind === "clip" ? video[n]?.paid
-    : kind === "final" && (madeBy(n) ? data.ais.video.all.find((ai) => ai.id === madeBy(n))?.paid : video[n]?.paid)));
+function badge(step) {
+  const paid = step.elements.some((element) => /^(clip|final):/.test(element) && paidClip(element));
   if (step.active) return h("span.badge", step.total > 1 ? t("badge_part", { n: step.made, total: step.total }) : t("badge_active"));
   if (step.failed) return h("span.badge.warn", t("badge_failed", { n: step.failed }));
   if (step.redo) return h("span.badge.warn", t("badge_redo", { n: step.redo }));
@@ -95,7 +93,7 @@ function stepsColumn(data) {
   };
   return project.phases.map((phase, i) => h("section", h("h2", t("phase", { n: i + 1, name: phase.title?.[app.language] ?? t(`phase_${phase.id}`) })),
     phase.steps.map((step) => h(`a.step${step.id === here ? ".here" : ""}`,
-      { href: `#/p/${project.id}/${step.id}`, "aria-current": step.id === here ? "step" : null }, sign(step), h("span", stepTitle(step)), badge(step, data)))));
+      { href: `#/p/${project.id}/${step.id}`, "aria-current": step.id === here ? "step" : null }, sign(step), h("span", stepTitle(step)), badge(step)))));
 }
 
 const currentStep = (project) => (place.step && project.screens[place.step] ? place.step : project.progress.step);
@@ -113,8 +111,10 @@ function context() {
 async function say(text) {
   const words = text.trim();
   if (!words) return;
+  const box = $("chat-box"), typed = box?.value.trim() === words;       // emptied at once: what is typed next is not lost
+  if (typed) { box.value = ""; app.drafts.delete("chat-box"); }
   const sent = await post("/api/messages", { text: words, project: place.project, context: context(), picture: watch?.picture() });
-  if (sent) { app.drafts.delete("chat-box"); const box = $("chat-box"); if (box) box.value = ""; }
+  if (!sent && typed && !$("chat-box")?.value) { app.drafts.set("chat-box", words); if ($("chat-box")) $("chat-box").value = words; }
 }
 
 function approval(card) {
@@ -190,6 +190,13 @@ function part(name, container, signature, build, gentle = false) {
   redraw(container, build());
 }
 
+/** The page follows the progress of the project, until somebody uses a step: then this step stays open. */
+function stay() {
+  if (place.step || !app.data.project) return;
+  place.step = currentStep(app.data.project);
+  history.replaceState(null, "", `#/p/${place.project}/${place.step}`);
+}
+
 function install(...nodes) {
   $("app").replaceChildren(...nodes);
   drawn = {};
@@ -217,7 +224,7 @@ function draw() {
   const project = data.project;
   if (!project || project.id !== place.project) return;
   const head = (mark, middle) => part("top", shell[0], [stateOf(), project.title, project.spent, project.budget, project.video, mark],
-    () => [back(), h("h1", project.title), middle(), h("span.push"), spentLine(project), claudeState()]);
+    () => [mark ? h("a", { href: linkTo(mark) }, t("back_steps")) : back(), h("h1", project.title), middle(), h("span.push"), spentLine(project), claudeState()]);
   if (place.screen === "watch") {
     const stage = project.elements[place.element] ? place.element : project.elements.edit?.current ? "edit" : "animatic";
     if (!watch || watch.stage !== stage) {
@@ -230,11 +237,11 @@ function draw() {
     return;
   }
   shell ??= install(h("header.top"), h("main.work", h("nav.panel.steps", { "aria-label": t("projects") }),
-    h("div.centre", h("div.screen"), h("div")), chat()));
+    h("div.centre", { onfocusin: stay, onpointerdown: stay, oninput: stay }, h("div.screen"), h("div")), chat()));
   const [left, centre, talk] = shell[1].children, step = currentStep(project);
   head("", () => h("span.quiet", shape(project.video)));
   part("steps", left, [project.phases, step, project.video_ais, project.shots.map((n) => project.elements[`clip:${n}`]?.current)], () => stepsColumn(data));
-  if (left.dataset.step !== step) { left.dataset.step = step; left.querySelector(".here")?.scrollIntoView({ block: "nearest" }); }
+  if (left.dataset.step !== step) { left.dataset.step = step; left.querySelector(".here")?.scrollIntoView({ block: "nearest", inline: "center" }); }
   const { progress, updated_at, spent, approvals, reserved, pretend, ...content } = project;
   const here = `${step} ${place.element ?? ""}`;
   if (drawn.here !== here) { drawn.here = here; delete drawn.screen; }
@@ -255,6 +262,7 @@ function move() {
 function follow(show) {
   if (!show || show.at <= shownAt || !place.project) return;
   shownAt = show.at;
+  if (document.activeElement?.closest(".centre") && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return;      // somebody is typing here
   const { step, shot, player } = show;
   if (player || show.screen === "watch") {
     if (place.screen !== "watch") location.hash = `#/p/${place.project}/watch`;
@@ -266,6 +274,11 @@ function follow(show) {
 }
 
 window.addEventListener("hashchange", move);
+$("dialog").addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" || event.isComposing || event.target.tagName !== "INPUT") return;
+  event.preventDefault();
+  $("dialog").querySelector("button.main")?.click();
+});
 $("dialog").addEventListener("close", () => $("dialog").classList.remove("wide"));
 
 await useLanguage(navigator.language.toLowerCase().startsWith("fr") ? "fr" : "en");

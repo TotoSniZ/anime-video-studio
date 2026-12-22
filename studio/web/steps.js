@@ -1,24 +1,55 @@
 // The centre of the screen: one function for each kind of step. The kind comes from my-workflow.json.
-import { act, app, closeDialog, create, currentOf, dialog, field, fileUrl, forget, h, icon, importFile, kindOf, linkTo, nameOf, partOf,
-  save, stepTitle, t, toast, typed } from "./core.js";
+import { act, app, closeDialog, confirmBox, create as start, currentOf, dialog, field, fileUrl, forget, h, icon, importFile, kindOf, linkTo, nameOf,
+  paidClip, partOf, pause, save, stepTitle, t, toast, typed } from "./core.js";
 import { costLine, estimate } from "./costs.js";
 import { circleDialog } from "./draw.js";
 
 const COLOUR = { validated: "good", review: "warn", provisional: "warn", redo: "warn", failed: "bad" };
 const TO_VALIDATE = ["review", "provisional"];
 const open = new Set();
-let project, ais;
+const last = {};              // the picture shown in each step: it does not change by itself
+let project, ais, here;
+const spot = () => `${project.id}/${here}`;
 
 const item = (element) => project.elements[element];
 const go = (element) => { location.hash = linkTo(element); };
 const taskOf = (element) => (project.tasks[kindOf(element)] === "convert" ? "video" : project.tasks[kindOf(element)]);
 const isClip = (element) => kindOf(element) === "clip";
 const named = (value) => value[app.language] ?? value.en ?? value;
-const paidFor = (element) => (isClip(element) ? project.video_ais[partOf(element)].paid : ais[taskOf(element)]?.paid);
+const paidFor = (element) => (["clip", "final"].includes(kindOf(element)) ? paidClip(element) : ais[taskOf(element)]?.paid);
 const waiting = (element) => TO_VALIDATE.includes(item(element).state);
 const ratio = () => ({ "--ratio": project.video.ratio.replace(":", "/") });
 const wide = () => (project.video.ratio === "16:9" ? ".landscape" : "");
-const validate = (elements, text, look = "button.main") => h(look, { onclick: () => act("validate", { elements }) }, text);
+
+/** A text typed but not saved would be ignored: say it instead of using the older one. */
+function unsaved(elements) {
+  const found = elements.find((e) => app.drafts.starting({ shot: `shot-${partOf(e)}-`, music: "music-text", character: `${e}-`, location: `${e}-` }[kindOf(e)] ?? `text-${e}`));
+  if (found) toast(t("save_first", { name: nameOf(found) }));
+  return Boolean(found);
+}
+const create = (elements, options) => (unsaved(elements) ? null : start(elements, options));
+const validate = (elements, text, look = "button.main") => h(look, { onclick: () => {
+  if (unsaved(elements)) return;
+  delete last[spot()];                                    // then the next one to validate is shown
+  act("validate", { elements });
+} }, text);
+
+/** Claude, or another window, has changed a text while it was being typed here. */
+function newer(texts) {
+  const ids = Object.keys(texts).filter((id) => app.drafts.older(id, texts[id] ?? ""));
+  if (!ids.length) return null;
+  const note = h("div.actions", h("span.warn", t("text_changed")), h("button.tiny", { onclick: () => {
+    for (const id of ids) { forget(id); const box = document.getElementById(id); if (box) box.value = texts[id] ?? ""; }
+    note.remove();
+  } }, t("text_see")));
+  return note;
+}
+
+function pick(elements, element, first) {
+  const chosen = elements.includes(element) ? element : elements.includes(last[spot()]) ? last[spot()] : elements.find(first) ?? elements[0];
+  last[spot()] = chosen;
+  return chosen;
+}
 const keep = (element) => h("button", { onclick: () => act("keep", { elements: [element] }) }, t("keep_anyway"));
 
 function explainError({ code, details = {} }) {
@@ -125,7 +156,7 @@ function groupButtons(elements) {
 // --- The screens -------------------------------------------------------------------------------------------
 function textBlock(element, title, rows) {
   const saved = currentOf(element)?.text ?? "", id = `text-${element}`;
-  return h("div.panel.stack", h("label", h("span", t(title)), field(id, saved, { rows })), whyRedo(element),
+  return h("div.panel.stack", h("label", h("span", t(title)), field(id, saved, { rows })), newer({ [id]: saved }), whyRedo(element),
     h("div.actions", h("button", { onclick: () => save(element, { text: typed(id, saved) }, () => { forget(id); toast(t("saved")); }) }, t("save")),
       waiting(element) ? validate([element], t("validate")) : null, item(element).state === "redo" ? keep(element) : null, stateLine(element)));
 }
@@ -150,22 +181,40 @@ function shotCard(number, position, count) {
   const every = [...SHORT, "difficulty", ...LONG, "location", "speaker", "characters"];
   const collect = () => {
     const found = Object.fromEntries(every.filter((name) => app.drafts.has(id(name))).map((name) => [name, app.drafts.get(id(name))]));
-    for (const name of ["duration_s", "difficulty"]) if (name in found) found[name] = Number(String(found[name]).replace(",", ".")) || 1;
+    for (const name of ["duration_s", "difficulty"]) if (name in found) found[name] = Number(String(found[name]).replace(",", "."));
     return found;
   };
+  const keepShot = () => {
+    const found = collect();
+    if ("duration_s" in found && !(found.duration_s >= 0.5 && found.duration_s <= 120)) return toast(t("e_bad_duration"));
+    return save(element, found, () => { forget(...every.map(id)); toast(t("saved")); });
+  };
   const place = (to) => { const shots = project.shots.filter((n) => n !== number); shots.splice(to, 0, number); act("order_shots", { order: shots }); };
-  return h("details", { open: open.has(number), ontoggle: (event) => (event.target.open ? open.add(number) : open.delete(number)) },
+  return h("details", { id: `plan-${number}`, open: open.has(number), ontoggle: (event) => (event.target.open ? open.add(number) : open.delete(number)) },
     h("summary", h("strong", t("kind_shot", { n: number })), h("span.quiet", `${data.duration_s} s`), h("span.cut", data.action), stateLine(element)),
-    h("div.stack", h("div.fields", SHORT.map((name) => text(name)), difficulty(), select("location", "location"), select("speaker", "character")),
+    h("div.stack", newer(Object.fromEntries([...SHORT, ...LONG].map((name) => [id(name), String(data[name] ?? "")]))),
+      h("div.fields", SHORT.map((name) => text(name)), difficulty(), select("location", "location"), select("speaker", "character")),
       LONG.map((name) => text(name, name === "dialogue" || name === "sound" ? {} : { rows: 2 })),
       h("div.actions", h("span.quiet.small", t("f_characters")), names("character").map((e) => h("label.tick", h("input", { type: "checkbox",
         checked: chosen().includes(partOf(e)), onchange: (event) => app.drafts.set(id("characters"),
           event.target.checked ? [...chosen(), partOf(e)] : chosen().filter((c) => c !== partOf(e))) }), h("span", nameOf(e))))),
-      h("div.actions", h("button.main", { onclick: () => save(element, collect(), () => { forget(...every.map(id)); toast(t("saved")); }) }, t("save")),
+      h("div.actions", h("button.main", { onclick: keepShot }, t("save")),
         waiting(element) ? validate([element], t("validate"), "button") : null,
         h("button", { disabled: !position, onclick: () => place(position - 1) }, t("move_up")),
         h("button", { disabled: position === count - 1, onclick: () => place(position + 1) }, t("move_down")),
-        h("button.link", { onclick: () => act("remove", { element }) }, t("remove_shot")))));
+        h("button.link", { onclick: () => removeAsk(element) }, t("remove_shot")))));
+}
+
+const removeAsk = (element) => confirmBox(t("remove_ask", { name: nameOf(element) }), t("remove"), () => act("remove", { element }));
+
+/** Open a new shot and bring it on screen, as soon as it is there. */
+async function reveal(number) {
+  open.add(number);
+  for (let i = 0; i < 40; i++) {
+    const node = document.getElementById(`plan-${number}`);
+    if (node) { node.open = true; node.scrollIntoView({ block: "nearest" }); document.getElementById(`shot-${number}-action`)?.focus(); return; }
+    await pause(100);
+  }
 }
 
 function script() {
@@ -175,18 +224,18 @@ function script() {
   project.shots.map((n, i) => shotCard(n, i, project.shots.length)),
   h("div.actions", h("button", { onclick: async () => {
     const made = await act("write", { element: "shot:new", data: {} });
-    if (made) open.add(Number(partOf(made.element)));
+    if (made) reveal(Number(partOf(made.element)));
   } }, icon("more"), t("add_shot")), ready.length ? validate(ready, t("validate_all")) : null),
   project.shots.length ? estimate(project) : null];
 }
 
 function newSheet(kind) {
-  const name = h("input", { "aria-label": t("name") });
+  const name = h("input", { "aria-label": t("name") }), step = here;
   const add = async () => {
-    if (!name.value.trim()) return;
+    if (!name.value.trim()) return toast(t("e_text"));
     closeDialog();
     const made = await act("write", { element: `${kind}:new`, data: { name: name.value.trim(), description: "" } });
-    if (made) go(made.element);
+    if (made) location.hash = `#/p/${project.id}/${step}/${encodeURIComponent(made.element)}`;      // the page may not know it yet
   };
   dialog(h("h2", t(`new_${kind}`)), h("label", h("span", t("name")), name),
     h("div.actions", h("button.main", { onclick: add }, t("add")), h("button", { onclick: closeDialog }, t("cancel"))));
@@ -194,7 +243,7 @@ function newSheet(kind) {
 }
 
 function sheets(elements, element) {
-  const chosen = elements.includes(element) ? element : elements.find(waiting) ?? elements[0];
+  const chosen = pick(elements, element, waiting);
   const list = (kind) => h("div.stack", h("div.row", h("h2", t(`${kind}s`)), h("button.tiny", { onclick: () => newSheet(kind) }, t(`new_${kind}`))),
     h(`div.grid${wide()}`, elements.filter((e) => kindOf(e) === kind).map((e) => tile(e, e === chosen))));
   if (!chosen) return [list("character"), list("location")];
@@ -206,8 +255,9 @@ function sheets(elements, element) {
   return [h("div.panel.big", version ? media(version, { className: "show" }) : h("p.quiet", t("no_version")),
     h("div.stack", h("div.title", h("h2", nameOf(chosen)), stateLine(chosen)), whyRedo(chosen),
       buttons(chosen, { four: true, picture: true, accept: "image/*" }), versionsRow(chosen),
+      newer(Object.fromEntries(names.map((name) => [id(name), data[name]]))),
       names.map((name) => h("label", h("span", t(label[name])), field(id(name), data[name], { description: { rows: 4 }, prompt: { rows: 2 } }[name] ?? {}))),
-      h("div.actions", h("button", { onclick: write }, t("save")), h("button.link", { onclick: () => act("remove", { element: chosen }) }, t("remove"))))),
+      h("div.actions", h("button", { onclick: write }, t("save")), h("button.link", { onclick: () => removeAsk(chosen) }, t("remove"))))),
   list("character"), list("location"), groupButtons(elements)];
 }
 
@@ -235,7 +285,7 @@ function sharing() {
 
 function shots(elements, element) {
   if (!elements.length) return h("p.quiet", t("e_no_shot"));
-  const chosen = elements.includes(element) ? element : elements.find((e) => !["validated", "todo"].includes(item(e).state)) ?? elements[0];
+  const chosen = pick(elements, element, (e) => !["validated", "todo"].includes(item(e).state));
   const kind = kindOf(chosen), version = currentOf(chosen);
   return [h(`div.grid${wide()}`, elements.map((e) => tile(e, e === chosen))), groupButtons(elements), kind === "clip" ? [sharing(), costLine(project)] : null,
     h("div.panel.big", version ? media(version, { className: "show", ...(kind === "image" ? {} : { controls: true }) }) : h("p.quiet", t(`state_${item(chosen).state}`)),
@@ -254,7 +304,7 @@ function audio(elements) {
         h("button.tiny", { onclick: () => save(`shot:${line.shot}`, { duration_s: Math.ceil((line.voice_s + 0.3) * 10) / 10 }) }, t("fit_shot"))) : null,
       buttons(element, { accept: "audio/*" }));
   }), music ? h("h2", t("kind_music")) : null, music ? h("div.panel.stack",
-    h("label", h("span", t("music_description")), field(id, saved, { placeholder: t("music_example") })),
+    h("label", h("span", t("music_description")), field(id, saved, { placeholder: t("music_example") })), newer({ [id]: saved }),
     h("div.actions", h("button", { onclick: () => save("music", { description: typed(id, saved) }, () => forget(id)) }, t("save")), stateLine("music")),
     sound("music"), whyRedo("music"), buttons("music", { accept: "audio/*" })) : null];
 }
@@ -299,12 +349,14 @@ const SCREENS = { text: (elements) => [textBlock("idea", "idea_text", 8), elemen
 
 export function stepScreen(data, name, element) {
   ({ project, ais } = data);
-  const steps = project.phases.flatMap((phase) => phase.steps), step = steps.find((one) => one.id === name), kind = project.screens[name];
+  here = name;
+  const steps = project.phases.flatMap((phase) => phase.steps), step = steps.find((one) => one.id === name), kind = project.screens[name], next = steps[steps.indexOf(step) + 1];
   const number = steps.filter((one) => !one.check).indexOf(step) + 1, ai = step.elements.length && !step.check ? ais[taskOf(step.elements[0])] : null;
   const body = kind === "script" ? script() : SCREENS[kind](step.elements, kind === "check" ? step : element);
   return [h("div.title", h("h1", number ? `${number}. ` : "", stepTitle(step)),
     step.total > 1 ? h("span.quiet", t("badge_part", { n: step.made, total: step.total })) : null,
-    ai && !isClip(step.elements[0]) ? h("span.quiet", `${ai.name[app.language] ?? ai.name.en ?? ai.name}, ${t(ai.access === "online" ? "online" : "on_pc")}, ${t(ai.paid ? "badge_paid" : "free")}`) : null), body];
+    ai && !["clip", "final"].includes(kindOf(step.elements[0])) ? h("span.quiet", `${ai.name[app.language] ?? ai.name.en ?? ai.name}, ${t(ai.access === "online" ? "online" : "on_pc")}, ${t(ai.paid ? "badge_paid" : "free")}`) : null), body,
+  step.done && next ? h("div.actions", h("a.button.accent", { href: `#/p/${project.id}/${next.id}` }, t("next_step", { name: stepTitle(next) }))) : null];
 }
 
 export function jobsPanel(data) {

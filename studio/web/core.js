@@ -1,7 +1,21 @@
 // Small helpers shared by every screen.
 export const $ = (id) => document.getElementById(id);
 export const pause = (ms) => new Promise((done) => setTimeout(done, ms));
-export const app = { data: null, texts: {}, language: "en", drafts: new Map() };
+
+/** What is typed but not saved: kept for each project, and when the page is loaded again. */
+class Drafts {
+  constructor() { try { this.all = new Map(JSON.parse(sessionStorage.getItem("drafts") ?? "[]")); } catch { this.all = new Map(); } }
+  key(id) { const [, screen, project] = location.hash.split("/"); return `${screen === "p" ? project : ""}|${id}`; }
+  has(id) { return this.all.has(this.key(id)); }
+  get(id) { return this.all.get(this.key(id))?.value; }
+  /** saved: the text it started from, to notice that somebody else changed it since. */
+  set(id, value, saved) { this.all.set(this.key(id), { value, saved: this.all.get(this.key(id))?.saved ?? saved }); this.keep(); }
+  delete(id) { this.all.delete(this.key(id)); this.keep(); }
+  older(id, saved) { const from = this.all.get(this.key(id))?.saved; return from !== undefined && from !== saved; }
+  starting(prefix) { return [...this.all.keys()].some((key) => key.startsWith(this.key(prefix))); }
+  keep() { try { sessionStorage.setItem("drafts", JSON.stringify([...this.all])); } catch { /* full: kept until the page closes */ } }
+}
+export const app = { data: null, texts: {}, language: "en", drafts: new Drafts() };
 
 /** h("div.card", { onclick }, child, "text"): text is never read as HTML. */
 export function h(tag, props = {}, ...children) {
@@ -51,6 +65,13 @@ export function nameOf(element) {
   return t(`kind_${kind}`, { n: partOf(element) });
 }
 
+/** Will this clip, or this shot in its final quality, be made by a paid AI? */
+export function paidClip(element) {
+  const { project, ais } = app.data, n = partOf(element), { versions, current } = project.elements[`clip:${n}`] ?? {};
+  const maker = kindOf(element) === "final" && versions?.find((version) => version.id === current)?.ai;
+  return Boolean(maker ? ais.video.all.find((ai) => ai.id === maker)?.paid : project.video_ais[n]?.paid);
+}
+
 export const stepTitle = (step) => step.title?.[app.language] ?? t(`step_${step.id}`);
 export const fileUrl = (path) => `/files/${app.data.project.id}/${path.split("/").map(encodeURIComponent).join("/")}`;
 
@@ -74,11 +95,18 @@ export function toast(text) {
   toastTimer = setTimeout(() => $("toast").classList.remove("shown"), 6000);
 }
 
-/** POST JSON. Shows the problem in plain words and returns null if it is refused. */
-export async function post(url, body = {}) {
+/** POST JSON. Shows the problem in plain words and returns null if it is refused. A double click sends it once. */
+const sending = new Map();
+export function post(url, body = {}) {
+  const text = JSON.stringify(body), key = `${url} ${text}`;
+  if (!sending.has(key)) sending.set(key, send(url, text).finally(() => sending.delete(key)));
+  return sending.get(key);
+}
+
+async function send(url, body) {
   let response;
   try {
-    response = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    response = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body });
   } catch { toast(t("not_sent")); return null; }
   const answer = await response.json().catch(() => ({ error: "unknown" }));
   if (!response.ok) { toast(explain(answer)); return null; }
@@ -105,7 +133,7 @@ export function field(id, saved, props = {}) {
   const node = h(props.rows ? "textarea" : "input", { ...props, id });
   node.value = app.drafts.get(id) ?? saved ?? "";
   node.addEventListener("input", () => {
-    if (node.value === (saved ?? "")) app.drafts.delete(id); else app.drafts.set(id, node.value);
+    if (node.value === (saved ?? "")) app.drafts.delete(id); else app.drafts.set(id, node.value, saved ?? "");
   });
   return node;
 }
@@ -114,11 +142,13 @@ export const forget = (...ids) => ids.forEach((id) => app.drafts.delete(id));
 
 /** Draw again without losing the cursor or the scroll. */
 export function redraw(container, ...children) {
-  const active = document.activeElement, id = container.contains(active) ? active.id : null;
+  const active = document.activeElement, inside = container.contains(active) && active !== container, id = inside ? active.id : null;
+  const alike = (node) => [...container.querySelectorAll(node.tagName)].filter((one) => one.textContent === node.textContent && one.ariaLabel === node.ariaLabel);
+  const rank = inside && !id ? alike(active).indexOf(active) : -1;
   const place = id && "selectionStart" in active ? [active.selectionStart, active.selectionEnd] : null, scroll = container.scrollTop;
   container.replaceChildren(...children.flat(3).filter(Boolean));
   container.scrollTop = scroll;
-  const again = id && document.getElementById(id);
+  const again = id ? document.getElementById(id) : rank >= 0 ? alike(active)[rank] : null;     // a button used with the keyboard
   if (again) { again.focus({ preventScroll: true }); if (place?.[0] != null) try { again.setSelectionRange(...place); } catch { /* number */ } }
 }
 

@@ -99,6 +99,7 @@ For each element: its `versions` (`id`, date, `file` or `text`, `ai`, and `input
 | `inputs` | Among `text`, `references`, `source_image` (retouch), `start_image`, `end_image` |
 | `max_references` | Number of reference pictures |
 | `duration_s` | Shortest and longest video, in seconds; `whole_seconds: true` if it only knows whole ones |
+| `render_time` | For a slow AI on this computer: `minutes` needed for `clip_s` seconds of video, and `on`, the graphics card of the example |
 | `draft`, `draft_days` | It makes a cheap draft that can be converted, and for how long |
 | `sound` | The video comes with its own sound |
 | `price` | In USD: `per_image`, `draft_per_s`, `final_per_s`, or `per_s`. Empty = free |

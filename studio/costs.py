@@ -48,6 +48,12 @@ def shot_cost(project, number, card, tries):
     return {name: round(count * draft + final, 4) for name, count in tries.items()}
 
 
+def minutes(project, number, card):
+    """Time this computer may need for one try, from the example written on the card."""
+    known = card.get("render_time")
+    return known["minutes"] / known["clip_s"] * project.shot(number)["duration_s"] if known else 0
+
+
 def add(costs):
     return {name: round(sum(cost[name] for cost in costs), 2) for name in ("low", "usual", "high")}
 
@@ -76,7 +82,9 @@ def costs(project, projects):
     for mode in ais.MODES:
         cards = [known[making.video_choice(project, n, mode, ready=True)["ai"]] for n in project.shots()]
         total = add([more, *(shot_cost(project, n, card, learned[making.demand(project, n)]) for n, card in zip(project.shots(), cards))])
-        sharing[mode] = {**total, "paid_shots": sum(ais.is_paid(card) for card in cards)}
+        sharing[mode] = {**total, "paid_shots": sum(ais.is_paid(card) for card in cards),
+                         "minutes": round(sum(minutes(project, n, card) for n, card in zip(project.shots(), cards))),
+                         "on": next((card["render_time"]["on"] for card in cards if card.get("render_time")), None)}
     for number in project.shots():
         choice, clip = making.video_choice(project, number), f"clip:{number}"
         planned = kept.get(str(number)) or shot_cost(project, number, known[choice["ai"]], learned[choice["level"]])

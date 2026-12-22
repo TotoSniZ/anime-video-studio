@@ -37,7 +37,7 @@ export async function toolsScreen(container, projectId) {
     return h("span.warn.small", t(app.texts[reason] ? reason : "not_installed"));
   };
   const choice = (task, ai, chosen = known.chosen[task]) => h("div.ai", h("input", { type: "radio", name: `${task}${ai.paid}`, id: `${task}-${ai.id}`, checked: chosen === ai.id, onchange: () => change({ task, ai: ai.id }) }),
-    h("label", { htmlFor: `${task}-${ai.id}` }, h("strong", named(ai.name)), h("span", `${t(ai.access === "online" ? "online" : "on_pc")}, ${cost(ai)}`,
+    h("label", { htmlFor: `${task}-${ai.id}` }, h("strong", named(ai.name)), h("span", `${t(ai.access === "online" ? "online" : "on_pc")}, ${cost(ai)}`, ai.render_time ? `, ${t("render_time", { minutes: ai.render_time.minutes, seconds: ai.render_time.clip_s, card: ai.render_time.on })}` : "",
       ai.paid ? `, ${t("checked_on", { date: new Date(ai.checked_on).toLocaleDateString(app.language) })}` : "")), readiness(ai));
   const video = () => {
     const mode = known.video.mode, all = known.ais.filter((ai) => ai.tasks.includes("video"));

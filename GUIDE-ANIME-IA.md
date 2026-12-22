@@ -146,7 +146,7 @@ Commande d’installation et de lancement, dans le dossier téléchargé. Un dou
 | Voix | Écoute et corrige | Voix de Windows ; VoxCPM2 | Windows testé, VoxCPM2 préparé |
 | Coût estimé du film | Lit le bas, la référence et le haut, puis compare le prévu et le réel, en dollars et en euros | Calcul à partir des plans, des tarifs et des essais ratés | Testé avec le simulateur |
 | Répartition des plans | Choisit automatique, tout gratuit ou tout payant ; peut changer l’IA d’un seul plan | Plans exigeants à l’IA payante, les autres à l’IA gratuite | Testé avec le simulateur |
-| Vidéo sur le PC | Regarde et corrige | Wan 2.2 14B | Un seul clip réel : 4 s en 576 × 1024, 22 minutes avec une carte de 16 Go partagée avec un autre programme |
+| Vidéo sur le PC | Regarde et corrige | Wan 2.2 14B | **Environ 11 minutes de rendu pour 4 secondes** avec une RTX 5080 (16 Go), en 576 × 1024. Estimation carte libre : le seul essai réel a pris 22 minutes, car un autre programme utilisait aussi la carte |
 | Musique sur le PC | Écoute et corrige | ACE-Step | Préparé, pas testé |
 | Dessiner | Trace la bonne pose, avec papier calque | IA d’image, puis IA vidéo | Prévu plus tard |
 

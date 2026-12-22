@@ -271,7 +271,7 @@ def create_app(studio):
         used = ais.settings().get("ais", {}).values()
         for card in (c for c in ais.cards().values() if not c.get("tests_only") or c["id"] in used):
             known.append({**{k: card.get(k) for k in ("id", "name", "tasks", "access", "price", "duration_s", "draft", "simulated",
-                                                      "checked_on", "key", "size_gb", "link", "licence")},
+                                                      "checked_on", "key", "size_gb", "link", "licence", "render_time")},
                           "paid": ais.is_paid(card), "status": await asyncio.to_thread(ais.status, card),
                           "install": card.get("install")})
         chosen, pair = ais.settings(), ais.video_pair()

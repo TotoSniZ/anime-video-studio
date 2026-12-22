@@ -77,6 +77,11 @@
   ],
   "size_gb": 38,
   "licence": "Apache 2.0",
+  "render_time": {
+    "clip_s": 4,
+    "minutes": 11,
+    "on": "RTX 5080"
+  },
   "usual_s": {
     "text": 660
   },

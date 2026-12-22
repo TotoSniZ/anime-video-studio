@@ -143,12 +143,15 @@ class Sharing(unittest.IsolatedAsyncioTestCase):
     async def test_estimate_then_planned_and_real(self):
         p, projects = self.p, self.projects
         found = costs.costs(p, projects)
-        self.assertEqual(found["modes"]["local"], {"low": 0, "usual": 0, "high": 0, "paid_shots": 0})
+        self.assertEqual(found["modes"]["local"], {"low": 0, "usual": 0, "high": 0, "paid_shots": 0, "minutes": 0, "on": None})
+        slow = {"render_time": {"clip_s": 4, "minutes": 11, "on": "card"}}
+        p.write("shot:1", {"duration_s": 4})
+        self.assertEqual((costs.minutes(p, 1, slow), costs.minutes(p, 1, {})), (11, 0))
         one = {"low": 3 * 0.066 + 3 * 0.246, "usual": 3 * 1.7 * 0.066 + 3 * 0.246, "high": 3 * 5 * 0.066 + 3 * 0.246}    # 3 s at least
         for name, price in one.items():
             self.assertAlmostEqual(found["modes"]["auto"][name], price, delta=0.006)
             self.assertAlmostEqual(found["modes"]["paid"][name], 3 * price, delta=0.006)
-        self.assertEqual((found["mode"], found["planned"], found["real"]), ("auto", {k: v for k, v in found["modes"]["auto"].items() if k != "paid_shots"}, 0))
+        self.assertEqual((found["mode"], found["planned"], found["real"]), ("auto", {k: v for k, v in found["modes"]["auto"].items() if k in ("low", "usual", "high")}, 0))
         ais.change_settings(ais={"video_paid": ONLINE})                      # without a key, the estimate is already useful
         self.assertGreater(costs.costs(p, projects)["modes"]["auto"]["usual"], 1)
         self.assertEqual(costs.costs(p, projects)["planned"]["usual"], 0)    # but today everything would be free

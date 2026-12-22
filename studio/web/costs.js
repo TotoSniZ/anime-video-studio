@@ -8,6 +8,8 @@ const cell = (amount) => {                         // the euros under the dollar
 };
 const range = ({ low, usual, high }) => (high ? t("cost_range", { low: money(low), high: money(high) }) : "");
 
+const spell = (minutes) => (minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, "0")}`);
+
 /** One line: « about 16 $, between 14 and 26 $ ». */
 export function costLine({ costs }) {
   const { usual } = costs.planned;
@@ -19,13 +21,14 @@ export function costLine({ costs }) {
 export function estimate({ costs }) {
   const line = (mode) => {
     const cost = costs.modes[mode], here = mode === costs.mode;
-    return h(`tr${here ? ".here" : ""}`, h("th", { scope: "row" }, t(`share_${mode}`), h("span.quiet.small", t("cost_paid_shots", { n: cost.paid_shots }))),
+    return h(`tr${here ? ".here" : ""}`, h("th", { scope: "row" }, t(`share_${mode}`), h("span.quiet.small", t("cost_paid_shots", { n: cost.paid_shots }), cost.minutes ? h("span", ", ", t("cost_time", { time: spell(cost.minutes) })) : null)),
       ["low", "usual", "high"].map((name) => h("td", cell(cost[name]))),
       h("td", here ? h("span.good.small", t("cost_present")) : h("button.tiny", { onclick: () => act("video_mode", { mode }) }, t("cost_choose"))));
   };
+  const timed = Object.values(costs.modes).find((mode) => mode.minutes);
   return h("section.panel.stack", h("h3", t("cost_title")), h("div.scroll", h("table.costs", h("thead", h("tr", ["cost_sharing", "cost_low", "cost_usual", "cost_high"]
     .map((name) => h("th", { scope: "col" }, t(name))), h("td"))), h("tbody", ["auto", "local", "paid"].map(line)))),
-  h("p.quiet.small", t("cost_note"), " ", costs.learned.own ? t("cost_own", { n: costs.learned.shots }) : t("cost_public", { n: costs.learned.enough })));
+  h("p.quiet.small", t("cost_note"), " ", timed ? `${t("cost_time_note", { card: timed.on })} ` : "", costs.learned.own ? t("cost_own", { n: costs.learned.shots }) : t("cost_public", { n: costs.learned.enough })));
 }
 
 /** Planned and real, shot by shot. */

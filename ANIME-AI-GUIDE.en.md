@@ -146,7 +146,7 @@ Command to install and start, in the downloaded folder. Double-clicking `start.b
 | Voices | Listens and corrects | Windows voices; VoxCPM2 | Windows tested, VoxCPM2 prepared |
 | Estimated cost of the film | Reads the low, usual and high costs, then compares planned and real, in dollars and euros | Calculation from the shots, the prices and the failed tries | Tested with the simulator |
 | Sharing of the shots | Chooses automatic, all free or all paid; can change the AI of a single shot | Demanding shots to the paid AI, the others to the free AI | Tested with the simulator |
-| Video on the PC | Watches and corrects | Wan 2.2 14B | One real clip only: 4 s at 576 × 1024, 22 minutes with a 16 GB card shared with another program |
+| Video on the PC | Watches and corrects | Wan 2.2 14B | **About 11 minutes of rendering for 4 seconds** with an RTX 5080 (16 GB), at 576 × 1024. Estimate with the card free: the only real try took 22 minutes, because another program was using the card too |
 | Music on the PC | Listens and corrects | ACE-Step | Prepared, not tested |
 | Draw | Traces the right pose, with tracing paper | Image AI, then video AI | Planned for later |
 

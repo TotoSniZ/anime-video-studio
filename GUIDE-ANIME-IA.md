@@ -240,6 +240,16 @@ Elle aide sur les sites web. Pour installer des logiciels, Claude Code reste plu
 
 Dans le Studio, le même Kling 4.5 passe aussi par [Higgsfield](https://open.higgsfield.ai/pricing), à 0,049 $ puis 0,197 $ la seconde le 22 décembre 2026, mais un brouillon n’y est gardé que 7 jours.
 
+**API ou abonnement Higgsfield ?** Les deux sont possibles, mais l’abonnement est moins pratique avec le Studio.
+
+| | API | Abonnement |
+| --- | --- | --- |
+| Avec le Studio | Automatique : une clé à saisir, puis les vidéos arrivent dans le projet | À la main : créer chaque clip sur le site, le télécharger, puis « Importer » dans le plan |
+| Paiement | À l’usage, solde valable un an | Chaque mois, crédits non utilisés perdus |
+| Intéressant pour | Quelques films, ou un rythme irrégulier | Plusieurs minutes de vidéo chaque mois |
+
+Aucune confirmation trouvée que les crédits de l’abonnement fonctionnent avec l’API. Au 22 décembre 2026, une promotion rend l’abonnement moins cher par seconde ; au tarif normal, l’abonnement Plus au mois (59 $) revient plus cher que l’API. Comparer avec les [prix du jour](https://higgsfield.ai/pricing).
+
 À la main, sans le Studio : [fal](https://fal.ai/kling-4.5). Il se paie à l’usage, sans abonnement, et sait transformer un brouillon validé en version 1080p.
 
 1. La personne crée elle-même son compte sur fal et y ajoute un petit montant, par exemple 20 $.

@@ -240,6 +240,16 @@ It helps on websites. To install software, Claude Code is faster and safer with 
 
 In the Studio, the same Kling 4.5 also goes through [Higgsfield](https://open.higgsfield.ai/pricing), at $0.049 then $0.197 per second on 22 December 2026, but a draft is kept for only 7 days.
 
+**Higgsfield API or subscription?** Both are possible, but the subscription is less convenient with the Studio.
+
+| | API | Subscription |
+| --- | --- | --- |
+| With the Studio | Automatic: enter a key once, then the videos arrive in the project | By hand: create each clip on the site, download it, then "Import" it in the shot |
+| Payment | By use, balance valid for one year | Every month, unused credits are lost |
+| Good for | A few films, or an irregular pace | Several minutes of video every month |
+
+No confirmation found that subscription credits work with the API. On 22 December 2026, a promotion makes the subscription cheaper per second; at the normal rate, the monthly Plus plan ($59) costs more than the API. Compare with [today's prices](https://higgsfield.ai/pricing).
+
 By hand, without the Studio: [fal](https://fal.ai/kling-4.5). It is pay-as-you-go, with no subscription, and can turn an approved draft into a 1080p version.
 
 1. The person creates their own fal account and adds a small amount, for example $20.

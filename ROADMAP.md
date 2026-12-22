@@ -71,6 +71,20 @@ To build:
 - Use a template of steps shared by someone else.
 - Night rendering: start all the free clips in the evening, with a summary in the morning.
 
+### Draw directly on a shot 🖐 (we are looking for someone who draws)
+
+Today, you can circle a defect and describe it, or import a picture corrected in your own software (Krita, Photoshop, Clip Studio...). You cannot draw in the Studio.
+
+**This tool must be designed by someone who draws, not only by a developer.** If you do, tell us how you work, even without writing any code: your comments and sketches are enough to begin.
+
+First ideas, to be changed by that person:
+- **Layers:** the shot below, the drawing above; show, hide, opacity, order.
+- **Tracing paper (onion skin):** see the previous and next pictures through the drawing.
+- **Basic tools:** brush with pen pressure, eraser, colour picker, selection, undo, zoom and rotation.
+- **From the drawing to the film:** a rough sketch guides the picture AI, which cleans it in the style of the film; or the finished drawing is kept exactly as it is. The clip is then made again from it, with its price shown before if it is paid.
+- **Open elsewhere:** send the layers to a drawing program and take them back.
+- The original is always kept, as for every version.
+
 ## 4. Speak every language 🖐
 
 | Part | English | French | Other languages |

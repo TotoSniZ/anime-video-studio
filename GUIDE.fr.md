@@ -43,7 +43,7 @@ Le Studio réunit tout le projet, de l’idée à la vidéo finale. Vous ne trav
 - **Correction :** vous mettez en pause, vous entourez, vous décrivez. Chaque couleur correspond à une remarque.
 - **Mode vocal :** vous regardez, vous dites « pause », vous décrivez le défaut.
 - **Retour en arrière :** avant de changer une étape validée, le Studio montre ce qui sera à refaire.
-- **Dessiner la correction, prévu plus tard :** vous tracerez la bonne pose par-dessus l’image, comme sur du papier calque.
+- **Dessiner la correction, prévu plus tard :** vous tracerez la bonne pose par-dessus l’image, comme sur du papier calque. On cherche quelqu’un qui dessine pour l’imaginer : voir la [feuille de route](ROADMAP.fr.md).
 
 ## Avant d’installer quoi que ce soit
 

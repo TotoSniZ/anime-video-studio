@@ -71,6 +71,20 @@ Points faibles connus :
 - Reprendre un modèle d'étapes partagé par quelqu'un d'autre.
 - Rendu de nuit : lancer tous les clips gratuits le soir, avec un résumé le matin.
 
+### Dessiner directement sur un plan 🖐 (on cherche quelqu'un qui dessine)
+
+Aujourd'hui, vous pouvez entourer un défaut et le décrire, ou importer une image corrigée dans votre propre logiciel (Krita, Photoshop, Clip Studio...). On ne peut pas dessiner dans le Studio.
+
+**Cet outil doit être imaginé par quelqu'un qui dessine, pas seulement par un développeur.** Si c'est votre cas, dites-nous comment vous travaillez, même sans écrire de code : vos commentaires et vos croquis suffisent pour commencer.
+
+Premières idées, à changer par cette personne :
+- **Calques :** le plan en dessous, le dessin au-dessus ; afficher, cacher, opacité, ordre.
+- **Papier calque (pelure d'oignon) :** voir les images d'avant et d'après à travers le dessin.
+- **Outils de base :** pinceau sensible à la pression du stylet, gomme, pipette, sélection, annuler, zoom et rotation.
+- **Du dessin au film :** un croquis guide l'IA d'image, qui le met au propre dans le style du film ; ou le dessin fini est gardé tel quel. Le clip est ensuite refait à partir de lui, avec son prix affiché avant s'il est payant.
+- **Ouvrir ailleurs :** envoyer les calques dans un logiciel de dessin, puis les reprendre.
+- L'original est toujours gardé, comme pour chaque version.
+
 ## 4. Parler toutes les langues 🖐
 
 | Partie | Anglais | Français | Autres langues |

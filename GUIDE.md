@@ -43,7 +43,7 @@ The Studio holds the whole project, from the idea to the final video. You work o
 - **Correction:** you pause, circle and describe. Each colour is one note.
 - **Voice mode:** you watch, say "pause", and describe the flaw.
 - **Going back:** before you change a validated step, the Studio shows what will have to be redone.
-- **Draw the correction, planned for later:** you will trace the right pose over the image, as on tracing paper.
+- **Draw the correction, planned for later:** you will trace the right pose over the image, as on tracing paper. We are looking for someone who draws to design it: see the [roadmap](ROADMAP.md).
 
 ## Before you install anything
 

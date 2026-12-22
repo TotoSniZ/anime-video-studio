@@ -15,7 +15,7 @@ import webbrowser
 
 import uvicorn
 
-from .config import DATA, DATABASE, DEFAULT_PORT, ROOT, RUNTIME, SESSION, read_json, write_json
+from .config import DATA, DATABASE, DEFAULT_PORT, ROOT, RUNTIME, SESSION, SETTINGS, read_json, write_json
 from .server import Studio, create_app
 from .store import Store
 
@@ -39,7 +39,9 @@ class Claude:
         self.session = session
         hook = subprocess.list2cmdline([sys.executable, "-m", "studio.stop_hook"]).replace("\\", "/")
         settings = {"hooks": {"Stop": [{"hooks": [{"type": "command", "command": hook, "timeout": 10}]}]}}
-        return [shutil.which("claude"), *identity,
+        chosen = read_json(SETTINGS) or {}             # nothing chosen: Claude Code's own default
+        options = [part for key in ("model", "effort") if chosen.get(key) for part in (f"--{key}", str(chosen[key]))]
+        return [shutil.which("claude"), *identity, *options,
                 "--setting-sources", "project",       # not the user's personal plugins and hooks
                 "--settings", json.dumps(settings),
                 "--strict-mcp-config", "--mcp-config", str(ROOT / ".mcp.json"),

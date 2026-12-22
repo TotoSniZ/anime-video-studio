@@ -8,6 +8,7 @@ DATA = Path(os.environ.get("STUDIO_DATA") or ROOT / "data")
 RUNTIME = DATA / "runtime.json"      # address and secret of the running Studio
 DATABASE = DATA / "messages.db"
 SESSION = DATA / "claude-session.json"
+SETTINGS = ROOT / "settings.json"     # personal choices, not in Git: {"model": "...", "effort": "..."}
 DEFAULT_PORT = 47800
 LONG_POLL_S = 20
 

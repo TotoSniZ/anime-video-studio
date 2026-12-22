@@ -107,7 +107,7 @@ The Studio adds nothing to the Windows startup or registry.
 ## Going further
 
 - [Terms of use and copyright](TERMS.md): you are responsible for what you create and publish.
-- [The complete guide](ANIME-AI-GUIDE.en.md), to create an anime episode.
+- [The complete guide](GUIDE.md), to create an anime episode.
 - [Add an AI](ADD-AN-AI.md), [file formats](FORMAT.md), [contribute](CONTRIBUTING.md), [report a security problem](SECURITY.md).
 - [Roadmap](ROADMAP.md): what is missing and where to help.
 - [Version history](CHANGELOG.md). [MIT](LICENSE) licence.

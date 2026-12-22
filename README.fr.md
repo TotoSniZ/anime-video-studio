@@ -106,7 +106,7 @@ Le Studio n'ajoute rien au démarrage de Windows ni au registre.
 ## Pour aller plus loin
 
 - [Conditions d'utilisation et droits d'auteur](TERMS.fr.md) : vous êtes responsable de ce que vous créez et publiez.
-- [Le guide complet](GUIDE-ANIME-IA.md), pour créer un épisode d'animé.
+- [Le guide complet](GUIDE.fr.md), pour créer un épisode d'animé.
 - [Ajouter une IA](ADD-AN-AI.fr.md), [format des fichiers](FORMAT.md) (en anglais), [contribuer](CONTRIBUTING.fr.md), [signaler un problème de sécurité](SECURITY.md).
 - [Feuille de route](ROADMAP.fr.md) : ce qui manque et où aider.
 - [Historique des versions](CHANGELOG.md). Licence [MIT](LICENSE).

@@ -1,5 +1,6 @@
 import asyncio
 import json
+import re
 import os
 import subprocess
 import sys
@@ -15,18 +16,24 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 import tests                                                       # noqa: E402,F401  (real projects stay out of reach)
-from studio.config import ROOT, write_json
+from studio.config import ROOT, languages, write_json
 from studio.launch import listen
 from studio.server import Studio, create_app
 from studio.store import Store
 
 
 class Texts(unittest.TestCase):
-    def test_same_keys_in_both_languages(self):
-        fr, en = (json.loads((ROOT / f"studio/web/locales/{name}.json").read_text(encoding="utf-8"))
-                  for name in ("fr", "en"))
-        self.assertEqual(fr.keys(), en.keys())
-        self.assertTrue(all(fr.values()) and all(en.values()))
+    def test_languages(self):
+        """English is complete. A translation may be unfinished, but never invents a text nor loses a {value}."""
+        read = lambda name: json.loads((ROOT / f"studio/web/locales/{name}.json").read_text(encoding="utf-8"))
+        english, values = read("en"), lambda text: sorted(set(re.findall(r"\{\w+\}", text)))
+        self.assertTrue(all(english.values()))
+        self.assertLessEqual({"en", "fr"}, languages().keys())
+        for name in languages():
+            for key, text in read(name).items():
+                self.assertIn(key, english, name)
+                self.assertTrue(text, f"{name}: {key}")
+                self.assertEqual(values(text), values(english[key]), f"{name}: {key}")
 
 
 class Storage(unittest.TestCase):

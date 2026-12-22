@@ -19,5 +19,5 @@ This section applies to the whole guide, and Claude applies it at every step. Th
 - **Risk:** published videos can be taken down. Studios have been suing a major image generator since June 2025, [with no decision on the merits as of 29 November 2026](https://removeyourmedia.com/2026/11/29/ai-video-generators-and-franchise-characters-2026-update/).
 - **Evidence:** keep your dated sketches, texts and choices, which help show the human part of the creation.
 
-These points are general information, not legal advice. If the two versions differ, the French one is the reference.
+These points are general information, not legal advice. If the two versions differ, the English one is the reference.
 

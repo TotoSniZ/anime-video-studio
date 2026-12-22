@@ -52,7 +52,7 @@ def plain(text):
 def command(text, language="fr"):
     """A command only if the whole sentence is one. « arrête le vent » stays a remark."""
     words = plain(text)
-    order = [language] + [other for other in COMMANDS if other != language]
+    order = sorted(COMMANDS, key=lambda other: other != language)
     for lang in order:
         polite = POLITE[lang]
         core = re.sub(rf"^(?:{polite} )+|(?: {polite})+$", "", words)

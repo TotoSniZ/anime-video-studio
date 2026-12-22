@@ -24,6 +24,11 @@ LONG_POLL_S = 20
 FORMAT = 1                           # number written in every project file
 
 
+def languages():
+    """The languages of the page: one file each in web/locales. English is the base: what a translation lacks is shown in English."""
+    return {path.stem: (read_json(path) or {}).get("language_name", path.stem) for path in sorted((ROOT / "studio/web/locales").glob("*.json"))}
+
+
 def read_json(path):
     try:
         return json.loads(Path(path).read_text(encoding="utf-8"))

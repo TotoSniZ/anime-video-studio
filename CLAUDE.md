@@ -42,6 +42,7 @@ sentence and offer an original one with the same spirit.
   can be replaced alone. `assistant.py`: what Claude receives. `web/`: the page, without any build step.
 - An AI = one card in `ai/` + one connector in `studio/connectors/`. Its name never appears anywhere else. See `ADD-AN-AI.md`.
 - Steps and links: `templates/*.json`, copied in each project as `my-workflow.json`. File formats: `FORMAT.md`.
-- Code, file names and JSON fields are in English. Displayed texts: `studio/web/locales/fr.json` and `en.json`, always both.
+- Code, file names and JSON fields are in English. Displayed texts: `studio/web/locales/`, one file for each language. English is the base and always complete; what a translation lacks is shown in English.
+- Documents: English is the reference (`GUIDE.md`); a translation has the language in its name (`GUIDE.fr.md`). A change of the software updates the guide in the same proposal.
 - Tests: `.venv\Scripts\python.exe -m unittest discover -t . -s tests`. Never test a paid AI without the owner's agreement.
 - Never read `~/.studio-ai` (access keys). Never publish without the owner's agreement.

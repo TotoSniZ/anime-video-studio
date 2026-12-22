@@ -1,5 +1,5 @@
 // The page: where we are, the updates from the Studio, the home screen and the conversation.
-import { $, act, app, closeDialog, confirmBox, dialog, explain, h, icon, lengthBox, lengthText, money, linkTo, moneys, nameOf, paidClip, pause, post, redraw, stepTitle, t, toast } from "./core.js";
+import { $, act, app, closeDialog, confirmBox, dialog, explain, h, icon, languageBox, lengthBox, lengthText, money, linkTo, moneys, nameOf, paidClip, pause, post, redraw, stepTitle, t, toast } from "./core.js";
 import { Microphone } from "./mic.js";
 import { jobsPanel, stepScreen } from "./steps.js";
 import { installLine, toolsScreen } from "./tools.js";
@@ -17,7 +17,8 @@ function where() {
 async function useLanguage(language) {
   if (app.language === language && app.texts.title) return;
   app.language = language;
-  app.texts = await (await fetch(`/web/locales/${language}.json`)).json();
+  const read = async (name) => (await fetch(`/web/locales/${name}.json`)).json();
+  app.texts = language === "en" ? await read("en") : { ...await read("en"), ...await read(language) };      // not translated yet: in English
   document.documentElement.lang = language;
   shell = null;
   watch?.close();
@@ -110,7 +111,7 @@ function stepsColumn(data) {
     if (step.done && !step.redo && !step.review) return icon("check");
     return h(`span.dot${!step.check && (step.review || step.redo || step.failed) ? ".warn" : ""}`);
   };
-  return project.phases.map((phase, i) => h("section", h("h2", t("phase", { n: i + 1, name: phase.title?.[app.language] ?? t(`phase_${phase.id}`) })),
+  return project.phases.map((phase, i) => h("section", h("h2", t("phase", { n: i + 1, name: phase.title?.[app.language] ?? phase.title?.en ?? t(`phase_${phase.id}`) })),
     phase.steps.map((step) => h(`a.step${step.id === here ? ".here" : ""}`,
       { href: `#/p/${project.id}/${step.id}`, "aria-current": step.id === here ? "step" : null }, sign(step), h("span", stepTitle(step)), badge(step)))));
 }
@@ -229,7 +230,7 @@ function draw() {
   if (place.screen === "home") {
     if (!data.projects) return;
     shell ??= install(h("header.top"), h("main.home"));
-    part("top", shell[0], [stateOf()], () => [h("h1", "Studio"), h("a.push", { href: "#/tools" }, t("tools_budget")), claudeState()]);
+    part("top", shell[0], [stateOf()], () => [h("h1", "Studio"), h("span.push"), languageBox((language) => post("/api/tools", { language })), h("a", { href: "#/tools" }, t("tools_budget")), claudeState()]);
     part("home", shell[1], [data.projects, data.settings], () => home(data));
     return;
   }
@@ -300,7 +301,7 @@ $("dialog").addEventListener("keydown", (event) => {
 });
 $("dialog").addEventListener("close", () => $("dialog").classList.remove("wide"));
 
-await useLanguage(navigator.language.toLowerCase().startsWith("fr") ? "fr" : "en");
+await useLanguage("en");
 move();
 while (true) {
   try {

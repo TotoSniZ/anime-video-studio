@@ -56,6 +56,9 @@ export function moneys(amount) {
 }
 
 export const clock = (seconds) => `${Math.floor(seconds / 60)}:${(seconds % 60).toFixed(1).padStart(4, "0")}`;
+export const languageBox = (change) => h("select", { "aria-label": t("language"), style: { width: "auto" }, onchange: (event) => change(event.target.value) },
+  Object.entries(app.data?.languages ?? { en: "English" }).map(([id, name]) => h("option", { value: id, lang: id, selected: id === app.language }, name)));
+
 // The length of the whole film: usual ones, or « 1:20 », « 80 », « 1 min 20 ».
 const LENGTHS = [15, 30, 45, 60, 90, 120, 180, 300, 600];
 export function lengthText(seconds) {
@@ -95,7 +98,7 @@ export function paidClip(element) {
   return Boolean(maker ? ais.video.all.find((ai) => ai.id === maker)?.paid : project.video_ais[n]?.paid);
 }
 
-export const stepTitle = (step) => step.title?.[app.language] ?? t(`step_${step.id}`);
+export const stepTitle = (step) => step.title?.[app.language] ?? step.title?.en ?? t(`step_${step.id}`);
 export const fileUrl = (path) => `/files/${app.data.project.id}/${path.split("/").map(encodeURIComponent).join("/")}`;
 
 export function currentOf(element) {

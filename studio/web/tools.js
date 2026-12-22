@@ -1,6 +1,6 @@
 // « Tools and budget »: one AI for each need, access keys, budget, language.
 import { comparison, estimate } from "./costs.js";
-import { app, confirmBox, h, money, post, redraw, t, toast } from "./core.js";
+import { app, confirmBox, h, languageBox, money, post, redraw, t, toast } from "./core.js";
 
 const named = (value) => value[app.language] ?? value.en ?? value;
 
@@ -68,8 +68,7 @@ export async function toolsScreen(container, projectId) {
     h("section.panel.stack", project ? number(`${t("budget_project")} (${project.title}, ${t("spent")} ${money(project.spent)})`, project.budget.max,
       (value) => post(`/api/projects/${projectId}/do/project_settings`, { budget: value })) : null,
     number(t("budget_max"), known.budget, (value) => change({ budget: value })), number(t("euro_rate"), app.data.settings.usd_per_euro, (value) => change({ usd_per_euro: value })), h("p.quiet.small", t("euro_note")), h("p.quiet.small", t("budget_note"))),
-    h("section.panel.stack", h("label", h("span", t("language")), h("select", { onchange: (event) => change({ language: event.target.value }) },
-      [["fr", "Français"], ["en", "English"]].map(([id, name]) => h("option", { value: id, selected: id === app.language }, name)))),
+    h("section.panel.stack", h("label", h("span", t("language")), languageBox((language) => change({ language }))),
     number(t("pause_back"), app.data.settings.pause_back_s, (value) => change({ pause_back_s: value }))),
     projectId ? h("a", { href: `#/p/${projectId}` }, t("close")) : null);
 }

@@ -1,4 +1,5 @@
 {
+  "language_name": "English",
   "back_steps": "Project steps",
   "restarting": "Claude is restarting…",
   "restart_failed": "Claude Code is closed. Close the Studio window, then start it again.",

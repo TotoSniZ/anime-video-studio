@@ -48,7 +48,18 @@ Today: a card in `ai/`, and often no code ([Add an AI](ADD-AN-AI.md)). To build:
 - Use a template of steps shared by someone else.
 - Night rendering: start all the free clips in the evening, with a summary in the morning.
 
-## 4. Check that it is better
+## 4. Speak every language 🖐
+
+| Part | English | French | Other languages |
+| --- | --- | --- | --- |
+| The page | Done, by default | Done | One file each, to be translated |
+| The guide and the documents | Done, the reference | Done | To be translated |
+| Spoken commands ("pause", "next shot") | Done | Done | To be written |
+| Voices and subtitles of the film | Depends on the voice chosen | Depends on the voice chosen | Depends on the voice chosen |
+
+Suggested first: Spanish, Portuguese, German, Japanese, Chinese, Korean. Then languages written from right to left, such as Arabic, which also need the page to be adapted. How to do it: [Translate](CONTRIBUTING.md#translate). To build: a table that shows how much of each translation is done, and which ones are late.
+
+## 5. Check that it is better
 
 A change of the workflow enters the official version if it improves one of these measures without spoiling the others: steps finished without help, the person's time, number of shots made again, cost, mark given to the result. The same small film (7 shots, 19 seconds) is the comparison for each version.
 

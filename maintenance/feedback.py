@@ -13,27 +13,31 @@ ASIDE = {"ranking", "duplicate", "needs-info", "off-topic", "wontfix", "invalid"
 QUERY = """query($owner:String!,$name:String!){repository(owner:$owner,name:$name){
  issues(first:100,states:OPEN,orderBy:{field:UPDATED_AT,direction:DESC}){nodes{number title url author{login}
   labels(first:20){nodes{name}} reactions(content:THUMBS_UP,first:100){nodes{user{login}}} comments(first:50){nodes{author{login}}}}}
+ pullRequests(first:100,states:OPEN,orderBy:{field:UPDATED_AT,direction:DESC}){nodes{number title url isDraft author{login}
+  labels(first:20){nodes{name}} reactions(content:THUMBS_UP,first:100){nodes{user{login}}} comments(first:50){nodes{author{login}}}}}
  discussions(first:100,states:OPEN,orderBy:{field:UPDATED_AT,direction:DESC}){nodes{number title url author{login} category{slug}
   labels(first:20){nodes{name}} upvoteCount comments(first:50){nodes{author{login}}}}}}}"""
 
 
 def sort(repository):
-    """Bugs seen by at least two people first, then ideas by number of votes. The rest is waiting for the community."""
-    groups = {"bugs": [], "ideas": [], "reports": [], "waiting": []}
-    for kind in ("issues", "discussions"):
+    """Bugs seen by at least two people first, then finished changes and ideas by number of votes. The rest is waiting for the community."""
+    groups = {"bugs": [], "changes": [], "ideas": [], "reports": [], "waiting": []}
+    for kind in ("issues", "pullRequests", "discussions"):
         for item in repository[kind]["nodes"]:
             labels = {label["name"].lower() for label in item["labels"]["nodes"]}
-            if labels & ASIDE or kind == "discussions" and item["category"]["slug"] != "ideas":
+            if labels & ASIDE or item.get("isDraft") or kind == "discussions" and item["category"]["slug"] != "ideas":
                 continue
             author = (item["author"] or {}).get("login")
             others = {(one["author"] or {}).get("login") for one in item["comments"]["nodes"]} - {author, None}
             others = {name for name in others if not name.endswith("[bot]")}
             votes = item["upvoteCount"] if kind == "discussions" else len({(one["user"] or {}).get("login") for one in item["reactions"]["nodes"]}
-                                                                          - {author})          # nobody confirms their own bug
+                                                                          - {author})          # nobody votes for their own message
             line = {"number": item["number"], "title": " ".join(item["title"].split())[:90].replace("|", "/").replace("@", "@\u200b"), "url": item["url"], "to_confirm": "to-confirm" in labels,
                     "votes": votes, "others": len(others), "ready": "confirmed" in labels}
             if "test-report" in labels:
                 groups["reports"].append(line)
+            elif kind == "pullRequests":
+                groups["changes" if votes >= 2 or line["ready"] else "waiting"].append(line)
             elif kind == "discussions":
                 groups["ideas" if votes + len(others) >= 2 or line["ready"] else "waiting"].append(line)
             else:
@@ -45,7 +49,7 @@ def sort(repository):
 
 def show(groups, most=10):
     text = []
-    for name, title in (("bugs", "Bugs seen by several people"), ("ideas", "Most wanted ideas"), ("reports", "Test reports")):
+    for name, title in (("bugs", "Bugs seen by several people"), ("changes", "Finished changes wanted by the community"), ("ideas", "Most wanted ideas"), ("reports", "Test reports")):
         text += [f"## {title}: {len(groups[name])}", "", "| Votes | Other people | Subject |", "| --- | --- | --- |"]
         text += [f"| {line['votes']} | {line['others']} | {line['title']} {line['url']} |" for line in groups[name][:most]] + [""]
     return "\n".join([*text, f"Not confirmed yet, left to the community: {len(groups['waiting'])}"])
@@ -61,7 +65,7 @@ def gh(*arguments, words=None):
 HEAD = """This list is made by a program, every day, from your votes. It decides nothing: the author chooses, about once a month.
 Cette liste est faite par un programme, chaque jour, à partir de vos votes. Elle ne décide rien : l'auteur choisit, environ une fois par mois.
 
-**Vote:** open an idea and click the arrow ↑, or put 👍 on a bug you also have. / **Votez :** ouvrez une idée et cliquez sur la flèche ↑, ou mettez 👍 sur un problème que vous avez aussi.
+**Vote:** open an idea and click the arrow ↑, or put 👍 on a bug you also have or on a finished change you want. / **Votez :** ouvrez une idée et cliquez sur la flèche ↑, ou mettez 👍 sur un problème que vous avez aussi ou sur un changement prêt que vous voulez.
 
 """
 

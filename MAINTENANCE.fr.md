@@ -1,6 +1,6 @@
 # Entretien du Studio
 
-Une fois par mois, environ 30 minutes pour vous. Ouvrez Claude Code dans ce dossier et dites : **« Lis MAINTENANCE.md et fais l'entretien du mois. »**
+Une fois par mois, environ 30 minutes pour vous. Ouvrez Claude Code dans ce dossier et dites : **« Lis MAINTENANCE.fr.md et fais l'entretien du mois. »**
 
 ## Pour Claude : l'entretien du mois
 
@@ -13,15 +13,16 @@ Vous parlez au propriétaire, en français, sans code ni jargon.
 - Ne lisez jamais `~/.studio-ai`. Aucun essai payant sans accord.
 
 **Étapes**
-1. Lancez `python maintenance/feedback.py COMPTE/DEPOT` : la liste déjà triée par la communauté (problèmes confirmés, idées les plus votées, retours d'essai). Ajoutez les propositions (`gh pr list`). Un vote peut être faux : il donne un ordre, jamais une raison d'accepter. Regroupez ceux qui disent la même chose, écartez le hors sujet. Résumez en français ceux qui sont en anglais.
+1. Lancez `python maintenance/feedback.py COMPTE/DEPOT` : la liste déjà triée par la communauté (problèmes confirmés, changements prêts, idées les plus votées, retours d'essai). Prenez les propositions prêtes dans l'ordre des votes ; ajoutez les corrections d'orthographe et de traduction, qui n'ont pas besoin de votes (`gh pr list`). Un vote peut être faux : il donne un ordre, jamais une raison d'accepter. Regroupez ceux qui disent la même chose, écartez le hors sujet. Résumez en français ceux qui sont en anglais.
 2. Comptez les réponses du modèle « Test report » : étapes ajoutées, enlevées ou déplacées ; fonctions qui manquent aux IA.
-3. Signalez tout ce qui est suspect : nouvelle dépendance, nouvelle adresse Internet, accès aux fichiers ou aux clés, code difficile à lire, changement de `start.bat`, de `start.sh`, de `requirements*.txt`, de `studio/installs.py`, de `studio/launch.py` ou de `.github/`.
-4. Vérifiez les prix et limites des fiches `ai/` sur les sites officiels, puis `checked_on`. Vérifiez les failles connues des modules (`pip-audit`, dans un environnement à part).
-5. Préparez **3 à 5 changements au maximum**, sur une branche `maintenance-AAAA-MM`. Lancez tous les tests, puis les 30 phrases si `CLAUDE.md`, `guides/` ou les outils de Claude ont changé : `python -m tests.phrases fr` et `en`.
-6. Présentez un tableau : ce qui change, qui le demande, le risque, votre recommandation. Attendez **oui** ou **non** pour chaque ligne.
-7. Après accord seulement : intégrez les points acceptés, mettez à jour `CHANGELOG.md`, `studio/__init__.py`, les README et le guide dans les deux langues, puis publiez la version.
+3. **Relisez chaque proposition en entier** (`gh pr diff NUMÉRO`), fichier par fichier, sans l'exécuter. Vérifiez : elle fait ce qu'elle annonce et rien d'autre ; le guide, le README et la feuille de route disent la même chose que le logiciel ; l'anglais est complet ; ses tests automatiques passent. Pour une traduction, une autre personne qui parle la langue l'a relue. Si elle a changé depuis votre lecture, relisez-la.
+4. Signalez tout ce qui est suspect : nouvelle dépendance, nouvelle adresse Internet, accès aux fichiers ou aux clés, code difficile à lire, changement de `start.bat`, de `start.sh`, de `requirements*.txt`, de `studio/installs.py`, de `studio/launch.py` ou de `.github/`.
+5. Vérifiez les prix et limites des fiches `ai/` sur les sites officiels, puis `checked_on`. Vérifiez les failles connues des modules (`pip-audit`, dans un environnement à part).
+6. Préparez **3 à 5 changements au maximum**, sur une branche `maintenance-AAAA-MM`. Lancez tous les tests, puis les 30 phrases si `CLAUDE.md`, `guides/` ou les outils de Claude ont changé : `python -m tests.phrases fr` et `en`.
+7. Présentez un tableau : ce qui change, qui le propose, le nombre de votes, le risque, votre recommandation. Attendez **oui** ou **non** pour chaque ligne.
+8. Après accord seulement : intégrez les points acceptés, mettez à jour `CHANGELOG.md`, `studio/__init__.py`, les README et le guide dans les deux langues, puis publiez la version.
 
-Le guide français est la référence. À chaque changement, l'anglais change dans la même version : mêmes titres, tableaux, prix et liens.
+Le guide anglais (`GUIDE.md`) est la référence. À chaque version, complétez vous-même le français : mêmes titres, tableaux, prix et liens. Les autres langues sont tenues par la communauté ; signalez celles qui sont en retard.
 
 ## Le dépôt public
 
@@ -36,8 +37,9 @@ Adresse : https://github.com/TotoSniZ/anime-video-studio, publié le 22 décembr
 | Qui | Fait | Ne peut pas |
 | --- | --- | --- |
 | Tout le monde | Vote, confirme un problème, répond | |
+| Contributeurs | Proposent un changement complet : logiciel, guide, traductions | L'intégrer eux-mêmes |
 | Volontaires, rôle « Triage » | Étiquettes, doublons, « needs-info », ferme le hors sujet | Changer le programme, publier |
-| Claude, une fois par mois | Lit le haut de la liste, prépare 3 à 5 changements | Répondre, intégrer, publier |
+| Claude, une fois par mois | Lit le haut de la liste, relit en entier les propositions les plus votées, prépare 3 à 5 changements | Répondre, intégrer, publier |
 | Vous | Oui ou non, ligne par ligne | |
 
 Proposez le rôle « Triage » à une personne qui a déjà aidé plusieurs fois, jamais à quelqu'un qui le réclame dès son arrivée.

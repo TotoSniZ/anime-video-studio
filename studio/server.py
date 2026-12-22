@@ -14,7 +14,7 @@ from starlette.routing import Route
 
 from . import ais, assistant, installs, media
 from .actions import Actions, view
-from .config import DATA, LONG_POLL_S, TEMPLATES, Problem, read_json
+from .config import DATA, LONG_POLL_S, TEMPLATES, Problem, languages, read_json
 from .jobs import Queue
 from .project import Projects, film_length, kind_of
 from .speech import recognizer
@@ -141,7 +141,7 @@ def create_app(studio):
         name, chosen = query.get("project") or None, ais.settings()
         result = {"version": studio.version, "claude": studio.claude_state(), "messages": studio.store.recent(name),
                   "queue": studio.queue.view(), "installs": studio.installs.view(),
-                  "settings": {"language": chosen.get("language"), "pause_back_s": chosen.get("pause_back_s", 0.8),
+                  "languages": languages(), "settings": {"language": chosen.get("language") or "en", "pause_back_s": chosen.get("pause_back_s", 0.8),
                                "welcomed": bool(chosen.get("welcomed")), "usd_per_euro": ais.usd_per_euro()}}
         if name:
             project = studio.projects.get(name)
@@ -185,7 +185,7 @@ def create_app(studio):
         title = " ".join(idea.split()[:7])[:60]
         length = data.get("duration_s") and film_length(data["duration_s"])
         project = studio.projects.create(title=title, idea=idea, template=data.get("template") or "anime",
-                                         language="en" if data.get("language") == "en" else "fr",
+                                         language=data["language"] if data.get("language") in languages() else "en",
                                          duration_s=length, budget=ais.settings().get("budget", 20))
         studio.store.add(idea, project.id, {"screen": "home", "step": "idea", "language": data.get("language"),
                                             "event": "new_project"})
@@ -270,7 +270,7 @@ def create_app(studio):
         if query.get("project") and query.get("playing"):
             project = studio.projects.get(query["project"])
             dialogues = [project.shot(n).get("dialogue") for n in project.shots()]
-        result = await asyncio.to_thread(recognizer.hear, raw, "en" if query.get("language") == "en" else "fr",
+        result = await asyncio.to_thread(recognizer.hear, raw, query["language"] if query.get("language") in languages() else "en",
                                          bool(query.get("playing")), dialogues)
         return reply(result)
 
@@ -312,7 +312,7 @@ def create_app(studio):
             ais.save_key(data["key"]["service"], str(data["key"].get("value", "")).strip())
         if "budget" in data:
             ais.change_settings(budget=min(max(float(data["budget"]), 0), 10_000))
-        if data.get("language") in ("fr", "en"):
+        if data.get("language") in languages():
             ais.change_settings(language=data["language"])
         if "pause_back_s" in data:
             ais.change_settings(pause_back_s=min(max(float(data["pause_back_s"]), 0), 5))

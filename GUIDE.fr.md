@@ -2,7 +2,7 @@
 
 **Version 1.9, pas encore testée de bout en bout.** Ce guide permet à une personne de créer un épisode d’animé en parlant à Claude Code. Un logiciel open source, le **Studio** ([Anime Video Studio](https://github.com/TotoSniZ/anime-video-studio), première version), réunit tout le projet, de l’idée à la vidéo finale, et relie les IA entre elles.
 
-English version: [ANIME-AI-GUIDE.en.md](ANIME-AI-GUIDE.en.md)
+English version: [GUIDE.md](GUIDE.md)
 
 ## L’ordre des étapes
 
@@ -774,10 +774,13 @@ Tout se passe sur GitHub, avec un compte gratuit. Pas de site ni d’outil en pl
 | --- | --- | --- |
 | Une idée | [Discussions, Ideas](https://github.com/TotoSniZ/anime-video-studio/discussions/categories/ideas) | Cherchez-la. Elle existe : cliquez sur la flèche ↑. Sinon, écrivez-la |
 | Un problème | [Issues](https://github.com/TotoSniZ/anime-video-studio/issues) | Il existe : mettez 👍 et votre ordinateur en commentaire. Sinon, remplissez le formulaire |
+| Un changement prêt : logiciel, **ce guide**, traduction | [Pull requests](https://github.com/TotoSniZ/anime-video-studio/pulls) | Il existe : essayez-le et mettez 👍. Sinon, proposez-le : [comment faire](https://github.com/TotoSniZ/anime-video-studio/blob/main/CONTRIBUTING.fr.md) |
 | Une question | [Discussions, Q&A](https://github.com/TotoSniZ/anime-video-studio/discussions/categories/q-a) | La communauté répond |
 | Un film à montrer | [Discussions, Show and tell](https://github.com/TotoSniZ/anime-video-studio/discussions/categories/show-and-tell) | Seulement votre travail, avec des personnages originaux |
 
-**Un classement public se met à jour chaque jour** à partir de ces votes, dans une Issue épinglée : problèmes confirmés par une autre personne d’abord, puis idées les plus votées. Personne ne peut confirmer son propre problème.
+**Un classement public se met à jour chaque jour** à partir de ces votes, dans une Issue épinglée : problèmes confirmés par une autre personne d’abord, puis changements prêts et idées les plus votés. Personne ne peut voter pour son propre problème ou changement.
+
+**Les contributeurs peuvent tout mettre à jour :** logiciel, guide, README, feuille de route, traductions. Ils décident comment faire ; la communauté vote ; Claude relit tout ; le propriétaire dit oui ou non.
 
 **Vous pouvez laisser Claude vous aider :** « Cherche si mon problème est déjà signalé, sinon prépare le texte. » Il vous le montre, et rien ne part sans votre accord.
 
@@ -786,7 +789,7 @@ Tout se passe sur GitHub, avec un compte gratuit. Pas de site ni d’outil en pl
 Le projet est entretenu bénévolement : aucune réponse ni aucun délai n’est garanti. Les retours sont examinés environ une fois par mois.
 
 1. **La communauté trie d’abord.** Une idée se propose dans les Discussions et monte avec les votes. Un problème attend qu’une deuxième personne le confirme. Des volontaires rangent les doublons.
-2. Claude prend le haut de la liste, regroupe les retours semblables et signale ce qui paraît suspect. Il prépare et teste les changements les plus demandés, sans les publier.
+2. Claude prend le haut de la liste, lit en entier chaque changement proposé, regroupe les retours semblables et signale ce qui paraît suspect. Il prépare et teste les changements les plus demandés, sans les publier.
 3. L’auteur accepte ou refuse chaque changement. Les votes donnent un ordre, pas une décision.
 4. Les changements acceptés entrent dans la version suivante, avec une ligne dans l’historique.
 

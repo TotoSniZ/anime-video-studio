@@ -2,7 +2,7 @@
 
 **Version 1.9, not yet tested end to end.** This guide lets one person make an anime episode by talking to Claude Code. An open source app, the **Studio** ([Anime Video Studio](https://github.com/TotoSniZ/anime-video-studio), first version), holds the whole project, from the idea to the final video, and connects all the AI tools.
 
-French version: [GUIDE-ANIME-IA.md](GUIDE-ANIME-IA.md)
+French version: [GUIDE.fr.md](GUIDE.fr.md)
 
 ## The order of the steps
 
@@ -774,10 +774,13 @@ Everything happens on GitHub, with a free account. No other site or tool.
 | --- | --- | --- |
 | An idea | [Discussions, Ideas](https://github.com/TotoSniZ/anime-video-studio/discussions/categories/ideas) | Search for it. It exists: click the arrow ↑. Otherwise, write it |
 | A bug | [Issues](https://github.com/TotoSniZ/anime-video-studio/issues) | It exists: put 👍 and your computer in a comment. Otherwise, fill in the form |
+| A finished change: software, **this guide**, translation | [Pull requests](https://github.com/TotoSniZ/anime-video-studio/pulls) | It exists: try it and put 👍. Otherwise, propose it: [how to do it](https://github.com/TotoSniZ/anime-video-studio/blob/main/CONTRIBUTING.md) |
 | A question | [Discussions, Q&A](https://github.com/TotoSniZ/anime-video-studio/discussions/categories/q-a) | The community answers |
 | A film to show | [Discussions, Show and tell](https://github.com/TotoSniZ/anime-video-studio/discussions/categories/show-and-tell) | Only your own work, with original characters |
 
-**A public ranking is updated every day** from these votes, in a pinned Issue: bugs confirmed by someone else first, then the ideas with the most votes. Nobody can confirm their own bug.
+**A public ranking is updated every day** from these votes, in a pinned Issue: bugs confirmed by someone else first, then the finished changes and the ideas with the most votes. Nobody can vote for their own bug or change.
+
+**Contributors may update everything:** software, guide, README, roadmap, translations. They decide how to do it; the community votes; Claude reads everything again; the owner says yes or no.
 
 **Claude can help you:** "Check whether my problem is already reported, otherwise prepare the text." It shows it to you, and nothing is sent without your approval.
 
@@ -786,7 +789,7 @@ Everything happens on GitHub, with a free account. No other site or tool.
 The project is maintained by volunteers: no reply or timescale is guaranteed. Feedback is reviewed about once a month, in French or English.
 
 1. **The community sorts first.** An idea is proposed in the Discussions and rises with votes. A bug waits until a second person confirms it. Volunteers put duplicates aside.
-2. Claude takes the top of the list, groups similar feedback and flags anything that looks suspicious. It prepares and tests the most requested changes, without publishing them.
+2. Claude takes the top of the list, reads each proposed change entirely, groups similar feedback and flags anything that looks suspicious. It prepares and tests the most requested changes, without publishing them.
 3. The author accepts or refuses each change. Votes give an order, not a decision.
 4. Accepted changes go into the next version, with a line in the history.
 
@@ -813,7 +816,7 @@ This section applies to the whole guide, and Claude applies it at every step. Th
 - **Risk:** published videos can be taken down. Studios have been suing a major image generator since June 2025, [with no decision on the merits as of 29 November 2026](https://removeyourmedia.com/2026/11/29/ai-video-generators-and-franchise-characters-2026-update/).
 - **Evidence:** keep your dated sketches, texts and choices, which help show the human part of the creation.
 
-These points are general information, not legal advice. If the two versions differ, the French one is the reference.
+These points are general information, not legal advice. If the two versions differ, the English one is the reference.
 
 ## Sources
 

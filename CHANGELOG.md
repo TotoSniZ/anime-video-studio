@@ -1,5 +1,11 @@
 # Changelog
 
+## Next version
+
+- English by default, for the page and the documents. French is chosen at the top of the home page.
+- One file for each language: a new one appears by itself, and what it lacks is shown in English.
+- Contributors may propose changes to everything, guide included; finished changes are ranked by votes.
+
 ## 0.1.0 (22 December 2026)
 
 First version.

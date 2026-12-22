@@ -48,7 +48,18 @@ Aujourd'hui : une fiche dans `ai/`, et souvent aucun code ([Ajouter une IA](ADD-
 - Reprendre un modèle d'étapes partagé par quelqu'un d'autre.
 - Rendu de nuit : lancer tous les clips gratuits le soir, avec un résumé le matin.
 
-## 4. Vérifier que c'est mieux
+## 4. Parler toutes les langues 🖐
+
+| Partie | Anglais | Français | Autres langues |
+| --- | --- | --- | --- |
+| La page | Fait, par défaut | Fait | Un fichier chacune, à traduire |
+| Le guide et les documents | Fait, la référence | Fait | À traduire |
+| Les ordres parlés (« pause », « plan suivant ») | Fait | Fait | À écrire |
+| Voix et sous-titres du film | Selon la voix choisie | Selon la voix choisie | Selon la voix choisie |
+
+Conseillées d'abord : espagnol, portugais, allemand, japonais, chinois, coréen. Ensuite les langues écrites de droite à gauche, comme l'arabe, qui demandent aussi d'adapter la page. Comment faire : [Traduire](CONTRIBUTING.fr.md#traduire). À construire : un tableau qui montre où en est chaque traduction, et lesquelles sont en retard.
+
+## 5. Vérifier que c'est mieux
 
 Un changement du workflow entre dans la version officielle s'il améliore une de ces mesures sans abîmer les autres : étapes terminées sans aide, temps de la personne, nombre de plans refaits, coût, note du résultat. Le même petit film (7 plans, 19 secondes) sert de comparaison à chaque version.
 

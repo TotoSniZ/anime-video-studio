@@ -103,8 +103,9 @@ class Project:
         project = cls(folder)
         if idea:
             project.write("idea", {"text": idea})
-        if model.get("style", {}).get(language):
-            project.write("style", {"text": model["style"][language]})
+        style = model.get("style", {})
+        if style.get(language) or style.get("en"):
+            project.write("style", {"text": style.get(language) or style["en"]})
         project.save()
         return project
 

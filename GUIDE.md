@@ -6,7 +6,7 @@ French version: [GUIDE.fr.md](GUIDE.fr.md)
 
 ## The order of the steps
 
-![Order of the steps: 4 phases, 12 steps and 4 human checkpoints](maquettes/step-order.en.png)
+![Order of the steps: 4 phases, 12 steps and 4 human checkpoints](docs/order/steps.png)
 
 The same thing as text. Claude uses this list as its reference:
 
@@ -23,39 +23,27 @@ This breakdown is a first proposal. Your tests will tell whether a step should b
 
 ## What the Studio looks like
 
-The Studio holds the whole project, from the idea to the final video. You work only in this window; your own Claude Code acts behind it. **These screenshots are real** (version 0.1.0). The pictures of the shots were made for free by an AI on a PC; the movements come from the simulator, which is for testing.
+The Studio holds the whole project, from the idea to the final video. You work only in this window; your own Claude Code acts behind it. **The Studio arrives empty:** no project, no character, no picture. Everything in it will come from you.
 
-**Home.** One question to get started, with your projects below.
+**Home.** One question to get started. Your projects will appear below.
 
-![Studio home: the question What video do you want to make and the list of projects](docs/screens/en-home.jpg)
+![Studio home, empty: the question What video do you want to create](docs/screens/en-home.jpg)
 
-**Full project.** Steps on the left, current work in the middle, Claude on the right. While an image is being generated, you carry on elsewhere.
+**Project.** Steps on the left, current work in the middle, Claude on the right. While an image is being generated, you carry on elsewhere.
 
-![Full project: steps on the left, shot images in the middle, conversation on the right](docs/screens/en-images.jpg)
-
-**Characters.** Talk to Claude, use the buttons, or import your own drawing.
-
-![Characters: portrait, buttons and editable description](docs/screens/en-characters.jpg)
+![New project: steps on the left, current step in the middle, conversation on the right](docs/screens/en-project.jpg)
 
 **Tools and budget.** Choose the AI tools, enter the access key and set the spending limit here.
 
 ![Tools and budget: one AI per task, with its price](docs/screens/en-tools.jpg)
 
-**Correction.** You pause, circle and describe. Each colour is one note. Shots and animatic are lined up at the bottom.
+**And also, once the project has started:**
 
-![Correction: video with a circled flaw, list of notes and timeline](docs/screens/en-watch.jpg)
-
-**Voice mode.** You watch, say "pause", and describe the flaw.
-
-![Voice mode: large video, microphone and last sentence heard](docs/screens/en-voice.jpg)
-
-**Going back.** Before you change a validated step, the Studio shows what will have to be redone.
-
-![Going back: list of what must be redone and what does not change](docs/screens/en-back.jpg)
-
-**Draw the correction, planned for later.** You trace the right pose over the image, as on tracing paper. This image is a mockup.
-
-![Drawing mockup: corrected pose in red over the shot](maquettes/dessin-plus-tard.png)
+- **Characters:** talk to Claude, use the buttons, or import your own drawing.
+- **Correction:** you pause, circle and describe. Each colour is one note.
+- **Voice mode:** you watch, say "pause", and describe the flaw.
+- **Going back:** before you change a validated step, the Studio shows what will have to be redone.
+- **Draw the correction, planned for later:** you will trace the right pose over the image, as on tracing paper.
 
 ## Before you install anything
 
@@ -128,7 +116,7 @@ After approval, start the installation and ask straight away: "What is your idea
 
 The Studio is the app that does everything in one place, from idea to export. The person speaks or clicks in the Studio; Claude Code receives the request, does the work and replies in the same place.
 
-**Status: first version 0.1.0, ready on Windows, published.** Mac and Linux are not tested.\
+**Status: first version 0.1.1, ready on Windows, published.** Mac and Linux are not tested.\
 **Official address: [github.com/TotoSniZ/anime-video-studio](https://github.com/TotoSniZ/anime-video-studio)**
 
 - **If the address is filled in:** propose installing from that address (about 100 MB, not counting Python, FFmpeg and the AIs). After approval, download it, read `README.md`, then start it. Without any AI installed, the free simulator lets you try every step.
@@ -313,7 +301,7 @@ Lead the conversation. The person gives an idea, however short, and Claude asks 
 | 2 | How long? | 15 s, 45 s, 3 min, other |
 | 3 | What visual style? | Modern anime, retro anime, black and white manga, from my own images |
 | 4 | Who are the characters? | My own creations, to invent, already in my folder |
-| 5 | What is the context? | Tournament, revenge, chance meeting, training |
+| 5 | What is the context? | Meeting, journey, secret, confrontation |
 | 6 | What mood? | Epic, dark, funny, moving |
 | 7 | How does it end? | One winner, a draw, a twist, to be continued |
 | 8 | What is the maximum budget? | $20, $40, other, free local tools only |
@@ -323,13 +311,12 @@ Lead the conversation. The person gives an idea, however short, and Claude asks 
 **Example**
 
 ```
-Person : Go on, make me a fight between a space warrior
-         and a bored hero who wins everything in one punch.
+Person : [your idea, in one sentence]
 Claude : For TikTok or Shorts, I suggest 45 seconds, vertical. Does that suit you?
 Person : Yes.
-Claude : In what context? Tournament (recommended), chance meeting or revenge?
+Claude : What mood? Moving (recommended), funny or dark?
 Person : You choose.
-Claude : Tournament it is. How does it end: a single blow, a draw or a twist?
+Claude : Moving it is. How does it end: well, badly, or with a twist?
 ```
 
 ### Rules

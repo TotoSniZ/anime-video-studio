@@ -1,5 +1,5 @@
 // Real screenshots of a running demo (tests/demo.py), with Chrome. Only for the documents: users never need Node.
-// node tests/screens.mjs fr docs/screens [--size=1440x900] home=/ "images=/#/p/duel-au-sommet/images|javascript to run first"
+// node tests/screens.mjs fr docs/screens [--size=1440x900] home=/ "project=/|javascript to run first"
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

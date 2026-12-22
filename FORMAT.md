@@ -5,12 +5,12 @@ Every file of the Studio is readable text (JSON or Markdown, UTF-8) and carries 
 ## A project folder
 
 ```
-projects/duel-at-the-summit/
+projects/my-project/
   my-workflow.json            the steps of this project
   state.json                  versions, validations, budget and spending
   idea.md  script.md  style.md
-  characters/kaen/            sheet.md, kaen-v1.png, kaen-v2.png
-  locations/peak/             sheet.md, peak-v1.png
+  characters/hero/            sheet.md, hero-v1.png, hero-v2.png
+  locations/place/             sheet.md, place-v1.png
   episodes/01/
     shots.json  corrections.json
     images/  audio/  clips/  final/  edit/       image-03-v2.png, voice-03-v1.wav...
@@ -20,7 +20,7 @@ A version is never overwritten: a new one gets the next number. Copying the fold
 
 ## Element names
 
-An element is `kind` or `kind:name`: `idea`, `script`, `style`, `music`, `animatic`, `edit`, `finish`, `export`, `handoff`, `character:kaen`, `location:peak`, and for shot 3 `shot:3`, `image:3`, `voice:3`, `clip:3`, `final:3`. Shot numbers never change, even when the order changes.
+An element is `kind` or `kind:name`: `idea`, `script`, `style`, `music`, `animatic`, `edit`, `finish`, `export`, `handoff`, `character:hero`, `location:place`, and for shot 3 `shot:3`, `image:3`, `voice:3`, `clip:3`, `final:3`. Shot numbers never change, even when the order changes.
 
 ## `my-workflow.json`: the steps
 
@@ -54,14 +54,14 @@ Remove a step, move it, or add a check by editing `phases`. The names of the ste
 
 ```json
 { "format": 1, "shots": [ {
-  "shot": 3, "duration_s": 3.0, "characters": ["kaen"], "location": "peak",
-  "framing": "close-up", "camera": "slow push-in", "action": "Kaen slowly draws his sword", "end_action": "",
-  "speaker": "kaen", "dialogue": "The mountain is in no hurry.", "sound": "wind",
+  "shot": 3, "duration_s": 3.0, "characters": ["hero"], "location": "place",
+  "framing": "close-up", "camera": "slow push-in", "action": "The character turns around", "end_action": "",
+  "speaker": "hero", "dialogue": "Words of the character", "sound": "wind",
   "prompt": "", "motion_prompt": "", "state": "validated"
 } ] }
 ```
 
-The list is in the order of the film. `dialogue` may hold several lines, one for each reply; `Kaen: Come.` names who speaks, otherwise it is `speaker`. `prompt` and `motion_prompt` are optional: tags for picture AIs that prefer them, and a description of the movement. `state` is written for other programs; the Studio computes it.
+The list is in the order of the film. `dialogue` may hold several lines, one for each reply; `Name: words.` names who speaks, otherwise it is `speaker`. `prompt` and `motion_prompt` are optional: tags for picture AIs that prefer them, and a description of the movement. `state` is written for other programs; the Studio computes it.
 
 `video` in `state.json` holds `ratio`, `duration_s` (wanted length of the film) and `duration_chosen` (the user set it).
 

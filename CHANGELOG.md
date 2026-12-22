@@ -1,7 +1,8 @@
 # Changelog
 
-## Next version
+## 0.1.1 (22 December 2026)
 
+- The Studio and the guide are blank: no example project, character or picture.
 - English by default, for the page and the documents. French is chosen at the top of the home page.
 - One file for each language: a new one appears by itself, and what it lacks is shown in English.
 - A form and a file to give to Claude (`FEEDBACK.md`) for people who already make AI videos, with or without the Studio.

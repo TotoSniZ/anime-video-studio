@@ -26,7 +26,7 @@ Le guide anglais (`GUIDE.md`) est la référence. À chaque version, complétez 
 
 ## Le dépôt public
 
-Adresse : https://github.com/TotoSniZ/anime-video-studio, publié le 22 décembre 2026. La sauvegarde privée de chaque nuit est un autre dépôt, qui n'est jamais rendu public.
+Adresse : https://github.com/TotoSniZ/anime-video-studio, publié le 22 décembre 2026.
 
 - **Envoyer une version :** seulement après accord, avec `git push public main`, quand tous les tests passent.
 - **À faire par le propriétaire :** la double authentification du compte ; plus tard, une **organisation** GitHub gratuite. Elle seule permet le rôle « Triage », pour des volontaires qui rangent les retours sans pouvoir toucher au programme. Le dépôt se transfère en gardant ses votes, et l'ancienne adresse redirige.
@@ -43,21 +43,6 @@ Adresse : https://github.com/TotoSniZ/anime-video-studio, publié le 22 décembr
 | Vous | Oui ou non, ligne par ligne | |
 
 Proposez le rôle « Triage » à une personne qui a déjà aidé plusieurs fois, jamais à quelqu'un qui le réclame dès son arrivée.
-
-## Faire connaître le projet
-
-Rien n'est publié sans votre accord. L'ordre compte : une première impression ne se refait pas.
-
-1. **Avant : une preuve.** Un vrai film de 30 à 45 secondes fait avec le Studio, et une vidéo de 60 secondes qui montre comment : l'idée dite à voix haute, la main à six doigts entourée, la correction, le film. Sans elle, attendez.
-2. **Avant : 5 à 10 essayeurs**, dont un sous Linux, un avec une carte AMD et une personne qui n'écrit pas de code. Corrigez ce qui les bloque.
-3. **Le dépôt :** README anglais d'abord, vidéo tout en haut, nom définitif, sujets GitHub (`ai-video`, `anime`, `comfyui`, `claude-code`, `local-ai`).
-4. **Les endroits, un par semaine,** pour avoir le temps de répondre : Reddit (r/comfyui, r/StableDiffusion, r/ClaudeAI ; lisez leurs règles sur l'autopromotion avant), les Discord de ComfyUI et de Claude, Hacker News en « Show HN » (il faut que chacun puisse l'essayer tout de suite, et ne jamais demander de votes), puis les groupes français d'animation et d'IA.
-5. **Des films courts, régulièrement :** YouTube Shorts et TikTok, avec le film et 10 secondes de coulisses. L'étiquette « contenu IA » est activée.
-6. **Laisser les autres en parler :** une page des films faits avec le Studio, avec l'accord de leurs auteurs. Écrire à quelques créateurs de tutoriels ComfyUI.
-
-Dites toujours que c'est vous qui l'avez fait, que les vidéos sont faites par IA et que Claude Code demande un compte. Le milieu de l'animation est partagé sur l'IA : personnages originaux seulement, aucun style d'artiste vivant mis en avant. Pas d'achat de votes, d'étoiles ou de commentaires.
-
-Ce qui compte n'est pas le nombre d'étoiles, mais le nombre de personnes qui terminent un film.
 
 ## Réglages du dépôt qui empêchent un changement automatique
 

@@ -4,7 +4,7 @@
 
 **Le Studio réunit tout un projet vidéo dans une page, de l'idée au film final.** Vous parlez ou cliquez dans cette page ; votre propre Claude Code travaille derrière, avec les IA que vous choisissez.
 
-Version 0.1.0, première version. Projet bénévole, sans garantie de réponse ni de délai.
+Version 0.1.1, première version. Projet bénévole, sans garantie de réponse ni de délai.
 
 ## Le plus simple : donnez-le à Claude
 
@@ -24,18 +24,17 @@ Claude regarde ce que votre ordinateur a déjà, montre ce qui manque avec les t
 
 ## L'ordre des étapes
 
-![4 phases, 12 étapes et 4 contrôles humains](maquettes/ordre-des-etapes.png)
+![4 phases, 12 étapes et 4 contrôles humains](docs/order/steps.fr.png)
 
 Vous pouvez avancer sur plusieurs étapes à la fois. Seule une création payante attend que tout ce qu'elle utilise soit validé.
 
 ## À quoi il ressemble
 
-Captures réelles. Les images des plans ont été créées par une IA sur un PC ; les mouvements viennent du simulateur gratuit.
+Captures réelles. Le Studio arrive vide : aucun projet d'exemple, tout vient de vous.
 
 | | |
 | --- | --- |
-| ![Accueil](docs/screens/fr-home.jpg) | ![Images des plans](docs/screens/fr-images.jpg) |
-| ![Personnages](docs/screens/fr-characters.jpg) | ![Regarder et corriger](docs/screens/fr-watch.jpg) |
+| ![Accueil](docs/screens/fr-home.jpg) | ![Nouveau projet](docs/screens/fr-project.jpg) |
 
 Pour corriger : lancez le film, mettez en pause, entourez le défaut, écrivez ou dites « la main a six doigts », puis « corrige tout ». Vous comparez l'avant et l'après, et vous gardez ce que vous préférez.
 

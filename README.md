@@ -4,7 +4,7 @@
 
 **The Studio brings a whole video project into one page, from the idea to the final film.** You talk or click in this page; your own Claude Code works behind it, with the AIs you choose.
 
-Version 0.1.0, first version. Volunteer project: no answer and no delay is guaranteed.
+Version 0.1.1, first version. Volunteer project: no answer and no delay is guaranteed.
 
 ## The simplest way: give it to Claude
 
@@ -24,19 +24,18 @@ Claude looks at what your computer already has, shows what is missing with the s
 
 ## The order of the steps
 
-![4 phases, 12 steps and 4 human checks](maquettes/step-order.en.png)
+![4 phases, 12 steps and 4 human checks](docs/order/steps.png)
 
 
 You can work on several steps at once. Only a paid creation waits until everything it uses is validated.
 
 ## What it looks like
 
-Real screenshots. The pictures of the shots were made by an AI on a PC; the movements come from the free simulator.
+Real screenshots. The Studio arrives empty: no example project, everything comes from you.
 
 | | |
 | --- | --- |
-| ![Home](docs/screens/en-home.jpg) | ![Pictures of the shots](docs/screens/en-images.jpg) |
-| ![Characters](docs/screens/en-characters.jpg) | ![Watch and correct](docs/screens/en-watch.jpg) |
+| ![Home](docs/screens/en-home.jpg) | ![New project](docs/screens/en-project.jpg) |
 
 To correct: play the film, pause, circle the defect, type or say "the hand has six fingers", then "fix everything". You compare before and after, and keep the one you prefer.
 

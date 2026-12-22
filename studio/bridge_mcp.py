@@ -117,13 +117,13 @@ async def read_guide(topic: str):
 
 @mcp.tool()
 async def look(project: str, element: str | None = None):
-    """Read the state of the project, or one element: idea, style, script, shots, shot:3, character:kaen, image:3, clip:3..."""
+    """Read the state of the project, or one element: idea, style, script, shots, shot:3, character:<id>, image:3, clip:3..."""
     return await use("look", project=project, element=element)
 
 
 @mcp.tool()
 async def look_at_picture(project: str, element: str, version: str | None = None, seconds: float | None = None):
-    """See a picture (image:3, character:kaen) or a film (clip:3, animatic, edit). Without `seconds`, a clip gives 4 moments."""
+    """See a picture (image:3, character:<id>) or a film (clip:3, animatic, edit). Without `seconds`, a clip gives 4 moments."""
     return await use("look_at_picture", project=project, element=element, version=version, seconds=seconds)
 
 
@@ -134,7 +134,7 @@ async def write(project: str, element: str, data: dict):
     idea, style, script: {"text"}. character:new, location:new or character:<id>: {"name", "description", "prompt", "voice"}.
     shot:new or shot:<n>: {"duration_s", "location": id, "characters": [ids], "framing", "camera", "action", "end_action",
     "speaker": id, "dialogue", "sound", "difficulty": 1-3, "prompt", "motion_prompt", "after": shot number}. music: {"description"}.
-    Several people speaking in one shot: one line each in "dialogue", "Kaen: Come.\\nYuki: No.". Only send the fields that change. Create characters and locations before the shots that use them.
+    Several people speaking in one shot: one line each in "dialogue", "First name: words.\\nOther name: words.". Only send the fields that change. Create characters and locations before the shots that use them.
     """
     return await use("write", project=project, element=element, data=data)
 

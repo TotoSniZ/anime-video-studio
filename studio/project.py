@@ -1,7 +1,7 @@
 """A video project: its files, its elements, and what depends on what.
 
 An element is anything that can be made, checked and made again: `idea`, `style`, `script`, `shot:3`,
-`character:kaen`, `location:peak`, `image:3`, `voice:3`, `music`, `animatic`, `clip:3`, `edit`, `final:3`,
+`character:hero`, `location:place`, `image:3`, `voice:3`, `music`, `animatic`, `clip:3`, `edit`, `final:3`,
 `finish`, `export`. The links between them come from my-workflow.json, never from this file.
 """
 import hashlib
@@ -152,7 +152,7 @@ class Project:
         return (self.current(f"shot:{number}") or {}).get("data", {})
 
     def lines(self, number):
-        """The dialogue of a shot, one line each. « Kaen: Come. » names who speaks, otherwise it is the speaker of the shot."""
+        """The dialogue of a shot, one line each. « Name: words. » names who speaks, otherwise it is the speaker of the shot."""
         shot, known = self.shot(number), {}
         for name in self.names("character"):
             known[name.lower()] = known[str(self.get(f"character:{name}").get("data", {}).get("name", name)).strip().lower()] = name

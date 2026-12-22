@@ -1,7 +1,8 @@
-"""A Studio with a ready-made seven-shot project, without spending anything.
+"""For the tests only, never installed with a user's projects: a Studio in a temporary folder, with an invented seven-shot project.
+With --blank, the empty Studio that a new user finds.
 With --claude, your own Claude Code listens to it.
 
-python -m tests.demo [fr|en] [--until edit] [--pictures comfyui-anime] [--claude]      then open http://127.0.0.1:47850/
+python -m tests.demo [fr|en] [--until edit] [--pictures comfyui-anime] [--claude] [--blank]      then open http://127.0.0.1:47850/
 """
 import asyncio
 import contextlib
@@ -84,7 +85,8 @@ async def main():
     running = asyncio.create_task(server.serve())
     until = sys.argv[sys.argv.index("--until") + 1] if "--until" in sys.argv else "edit"
     await asyncio.sleep(0.5)
-    await fill(studio, until)
+    if "--blank" not in sys.argv:
+        await fill(studio, until)
     process = None
     if "--claude" in sys.argv:
         write_json(RUNTIME, {"port": port, "token": studio.bridge_token})

@@ -6,7 +6,7 @@ English version: [GUIDE.md](GUIDE.md)
 
 ## L’ordre des étapes
 
-![Ordre des étapes : 4 phases, 12 étapes et 4 contrôles humains](maquettes/ordre-des-etapes.png)
+![Ordre des étapes : 4 phases, 12 étapes et 4 contrôles humains](docs/order/steps.fr.png)
 
 La même chose en texte. Cette liste sert de référence à Claude :
 
@@ -23,39 +23,27 @@ Ce découpage est une première proposition. Vos essais diront s’il faut ajout
 
 ## À quoi ressemble le Studio
 
-Le Studio réunit tout le projet, de l’idée à la vidéo finale. Vous ne travaillez que dans cette fenêtre ; votre propre Claude Code agit derrière. **Ces captures sont réelles** (version 0.1.0). Les images des plans ont été créées gratuitement par une IA sur un PC ; les mouvements viennent du simulateur, qui sert d’essai.
+Le Studio réunit tout le projet, de l’idée à la vidéo finale. Vous ne travaillez que dans cette fenêtre ; votre propre Claude Code agit derrière. **Le Studio arrive vide :** aucun projet, aucun personnage, aucune image. Tout ce qu’il contiendra vient de vous.
 
-**Accueil.** Une seule question pour commencer, et vos projets en dessous.
+**Accueil.** Une seule question pour commencer. Vos projets s’afficheront en dessous.
 
-![Accueil du Studio : la question Quelle vidéo voulez-vous créer et la liste des projets](docs/screens/fr-home.jpg)
+![Accueil du Studio, vide : la question Quelle vidéo voulez-vous créer](docs/screens/fr-home.jpg)
 
-**Projet complet.** Les étapes à gauche, le travail en cours au centre, Claude à droite. Pendant qu’une image se crée, vous avancez ailleurs.
+**Projet.** Les étapes à gauche, le travail en cours au centre, Claude à droite. Pendant qu’une image se crée, vous avancez ailleurs.
 
-![Projet complet : étapes à gauche, images des plans au centre, conversation à droite](docs/screens/fr-images.jpg)
-
-**Personnages.** Vous parlez à Claude, vous utilisez les boutons ou vous importez votre dessin.
-
-![Personnages : portrait, boutons et description modifiable](docs/screens/fr-characters.jpg)
+![Nouveau projet : étapes à gauche, étape en cours au centre, conversation à droite](docs/screens/fr-project.jpg)
 
 **Outils et budget.** Les IA, la clé d’accès et la limite de dépense se règlent ici.
 
 ![Outils et budget : une IA par besoin, avec son prix](docs/screens/fr-tools.jpg)
 
-**Correction.** Vous mettez en pause, vous entourez, vous décrivez. Chaque couleur correspond à une remarque. Les plans et l’animatique sont alignés en bas.
+**Et aussi, une fois le projet commencé :**
 
-![Correction : vidéo avec un défaut entouré, liste des remarques et ligne de temps](docs/screens/fr-watch.jpg)
-
-**Mode vocal.** Vous regardez, vous dites « pause », vous décrivez le défaut.
-
-![Mode vocal : grande vidéo, micro et dernière phrase entendue](docs/screens/fr-voice.jpg)
-
-**Revenir en arrière.** Avant de changer une étape validée, le Studio montre ce qui sera à refaire.
-
-![Retour en arrière : liste de ce qui est à refaire et de ce qui ne change pas](docs/screens/fr-back.jpg)
-
-**Dessiner la correction, prévu plus tard.** Vous tracez la bonne pose par-dessus l’image, comme sur du papier calque. Cette image est une maquette.
-
-![Maquette de l'écran de dessin : pose corrigée en rouge par-dessus le plan](maquettes/dessin-plus-tard.png)
+- **Personnages :** vous parlez à Claude, vous utilisez les boutons ou vous importez votre dessin.
+- **Correction :** vous mettez en pause, vous entourez, vous décrivez. Chaque couleur correspond à une remarque.
+- **Mode vocal :** vous regardez, vous dites « pause », vous décrivez le défaut.
+- **Retour en arrière :** avant de changer une étape validée, le Studio montre ce qui sera à refaire.
+- **Dessiner la correction, prévu plus tard :** vous tracerez la bonne pose par-dessus l’image, comme sur du papier calque.
 
 ## Avant d’installer quoi que ce soit
 
@@ -128,7 +116,7 @@ Après l’accord, lancer l’installation et demander aussitôt : « Quelle est
 
 Le Studio est le logiciel qui permet de tout faire au même endroit, de l’idée à l’export. La personne parle ou clique dans le Studio ; Claude Code reçoit la demande, fait le travail et répond au même endroit.
 
-**État : première version 0.1.0, prête sous Windows, publiée.** Mac et Linux ne sont pas testés.\
+**État : première version 0.1.1, prête sous Windows, publiée.** Mac et Linux ne sont pas testés.\
 **Adresse officielle : [github.com/TotoSniZ/anime-video-studio](https://github.com/TotoSniZ/anime-video-studio)**
 
 - **Si l’adresse est remplie :** proposer l’installation depuis cette adresse (environ 100 Mo, sans compter Python, FFmpeg et les IA). Après accord, télécharger, lire le `README.fr.md`, puis lancer. Sans IA installée, le simulateur gratuit permet d’essayer toutes les étapes.
@@ -313,7 +301,7 @@ Mener la conversation. La personne donne une idée, même très courte, et Claud
 | 2 | Quelle durée ? | 15 s, 45 s, 3 min, autre |
 | 3 | Quel style graphique ? | Animé moderne, animé rétro, manga en noir et blanc, à partir de mes images |
 | 4 | Qui sont les personnages ? | Mes créations, à inventer, déjà dans mon dossier |
-| 5 | Quel est le contexte ? | Tournoi, vengeance, rencontre surprise, entraînement |
+| 5 | Quel est le contexte ? | Rencontre, voyage, secret, affrontement |
 | 6 | Quelle ambiance ? | Épique, sombre, drôle, émouvante |
 | 7 | Comment ça se termine ? | Un vainqueur, égalité, retournement, suite à venir |
 | 8 | Quel budget maximum ? | 20 $, 40 $, autre, seulement du local gratuit |
@@ -323,13 +311,12 @@ Mener la conversation. La personne donne une idée, même très courte, et Claud
 **Exemple**
 
 ```
-Personne : Vas-y, crée-moi un combat entre un guerrier de l'espace
-           et un héros blasé qui gagne tout en un coup.
+Personne : [votre idée, en une phrase]
 Claude   : Pour TikTok ou Shorts, je conseille 45 secondes en vertical. Ça vous va ?
 Personne : Oui.
-Claude   : Dans quel contexte ? Tournoi (conseillé), rencontre surprise ou vengeance ?
+Claude   : Quelle ambiance ? Émouvante (conseillé), drôle ou sombre ?
 Personne : Choisis pour moi.
-Claude   : Va pour un tournoi. Comment ça finit : un seul coup, égalité ou retournement ?
+Claude   : Va pour émouvante. Comment ça se termine : bien, mal, ou avec un retournement ?
 ```
 
 ### Règles

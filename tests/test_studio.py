@@ -125,7 +125,7 @@ class Running(unittest.TestCase):
 
     def test_stop_hook_sends_claude_back(self):
         def hook():
-            return subprocess.run([sys.executable, "-m", "studio.stop_hook"], cwd=ROOT, capture_output=True, text=True,
+            return subprocess.run([sys.executable, "-m", "studio.hooks", "stop"], cwd=ROOT, capture_output=True, text=True,
                                   env={**os.environ, "STUDIO_DATA": str(self.data)}).stdout
         self.assertEqual(hook(), "")
         self.studio.bridge_id, self.studio.last_seen = "x", time.monotonic() + 60

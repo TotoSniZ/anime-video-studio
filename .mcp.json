@@ -3,6 +3,7 @@
     "studio": {
       "command": "${STUDIO_PYTHON:-python}",
       "args": ["-m", "studio.bridge_mcp"],
+      "alwaysLoad": true,
       "env": {
         "PYTHONPATH": "${STUDIO_ROOT:-.}",
         "PYTHONUTF8": "1",

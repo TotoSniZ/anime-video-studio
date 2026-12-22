@@ -37,14 +37,17 @@ class Claude:
             session = {"id": str(uuid.uuid4())}
             identity = ["--session-id", session["id"]]
         self.session = session
-        hook = subprocess.list2cmdline([sys.executable, "-m", "studio.stop_hook"]).replace("\\", "/")
-        settings = {"hooks": {"Stop": [{"hooks": [{"type": "command", "command": hook, "timeout": 10}]}]}}
+        hook = subprocess.list2cmdline([sys.executable, "-m", "studio.hooks"]).replace("\\", "/")
+        settings = {"hooks": {
+            "UserPromptSubmit": [{"hooks": [{"type": "command", "command": f"{hook} ready", "timeout": 40}]}],
+            "Stop": [{"hooks": [{"type": "command", "command": f"{hook} stop", "timeout": 10}]}]}}
         chosen = read_json(SETTINGS) or {}             # nothing chosen: Claude Code's own default
         options = [part for key in ("model", "effort") if chosen.get(key) for part in (f"--{key}", str(chosen[key]))]
         return [shutil.which("claude"), *identity, *options,
                 "--setting-sources", "project",       # not the user's personal plugins and hooks
                 "--settings", json.dumps(settings),
                 "--strict-mcp-config", "--mcp-config", str(ROOT / ".mcp.json"),
+                "--no-chrome",
                 "--tools", "",                        # no file or command access, only the Studio tools
                 "--allowedTools", "mcp__studio__wait_for_request,mcp__studio__reply_and_wait",
                 "--permission-mode", "dontAsk",       # never a question in a window nobody watches

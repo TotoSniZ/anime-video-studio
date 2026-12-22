@@ -38,8 +38,22 @@ Aujourd'hui : une fiche dans `ai/`, et souvent aucun code ([Ajouter une IA](ADD-
 - **Une liste commune de fiches**, chacune avec les ordinateurs où elle a marché (`tested_on`).
 - Une alerte quand le prix d'une fiche n'a pas été vérifié depuis trois mois.
 
-## 3. Améliorer le travail
+## 3. Améliorer le workflow
 
+**Le workflow actuel est un point de départ, sûrement pas le meilleur.** Il n'a jamais été testé de bout en bout avec des IA payantes. Chaque étape peut être remise en question : son ordre, ce qu'on demande à la personne, ce que Claude fait seul, les liaisons avec les IA.
+
+Points faibles connus :
+
+| Liaison | Aujourd'hui | À améliorer |
+| --- | --- | --- |
+| Claude ↔ Higgsfield | Par clé d'API, testée avec un faux service seulement. Avec l'abonnement, chaque clip se crée sur le site, se télécharge et s'importe à la main | L'essayer pour de vrai ; trouver plus simple pour l'abonnement, dans le respect des règles du service ; garder les brouillons plus longtemps que ses 7 jours |
+| Claude ↔ fal.ai | Par clé d'API, testée avec un faux service seulement | L'essayer pour de vrai, comparer qualité, temps et prix avec Higgsfield |
+| Claude ↔ ComfyUI | Images, clips et agrandissement vraiment essayés sur un ordinateur | Installation plus simple, autres cartes, recettes plus rapides |
+| Claude ↔ la personne | Questions, remarques sur l'image en pause, voix | Moins de questions et de clics, moins de plans à refaire |
+
+**Vous avez trouvé mieux ?** Partagez vos étapes (`my-workflow.json`) et votre retour d'essai : temps, coût, plans refaits.
+
+À construire :
 - Essayer pour de vrai Kling 4.5 avec un dialogue, et l'ouverture du montage dans DaVinci Resolve et Premiere Pro.
 - Garder le même visage d'un plan à l'autre : comparer les méthodes d'images de référence.
 - Une banque de bruitages libres, et des bruitages créés par une IA locale.

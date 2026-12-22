@@ -38,8 +38,22 @@ Today: a card in `ai/`, and often no code ([Add an AI](ADD-AN-AI.md)). To build:
 - **A shared list of cards**, each with the computers where it worked (`tested_on`).
 - A warning when the price on a card has not been checked for three months.
 
-## 3. Improve the work
+## 3. Improve the workflow
 
+**The current workflow is a starting point, certainly not the best one.** It has never been tested end to end with paid AIs. Every step may be questioned: its order, what is asked of the person, what Claude does alone, the links with the AIs.
+
+Known weak points:
+
+| Link | Today | To improve |
+| --- | --- | --- |
+| Claude ↔ Higgsfield | By API key, tested against a pretend service only. With the subscription, each clip is created on the site, downloaded and imported by hand | Try it for real; find a simpler way for the subscription, within the rules of the service; keep drafts longer than its 7 days |
+| Claude ↔ fal.ai | By API key, tested against a pretend service only | Try it for real, compare quality, time and price with Higgsfield |
+| Claude ↔ ComfyUI | Pictures, clips and enlargement really tried on one computer | Easier installation, other cards, faster recipes |
+| Claude ↔ the person | Questions, remarks on the paused picture, voice | Fewer questions and clicks, fewer shots to make again |
+
+**You found better?** Share your steps (`my-workflow.json`) and your test report: time, cost, shots made again.
+
+To build:
 - Really try Kling 4.5 with a dialogue, and opening the edit in DaVinci Resolve and Premiere Pro.
 - Keep the same face from shot to shot: compare the methods for reference pictures.
 - A library of free sound effects, and effects made by a local AI.

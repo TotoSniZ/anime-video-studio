@@ -751,6 +751,8 @@ Les corrections se font sur la vidéo montée, pas clip par clip.
 
 Il n’existe pas encore de méthode reconnue par tous pour créer un animé avec l’IA. Ce guide propose un point de départ. Le but est de trouver, par l’usage, la méthode qui marche le mieux, pour que les créateurs d’IA puissent s’y adapter.
 
+**Le workflow actuel n’est pas parfait.** Par exemple, la liaison entre Claude et Higgsfield n’a pas encore été essayée pour de vrai, et l’abonnement demande encore du travail à la main. Les points faibles connus sont dans la [feuille de route](ROADMAP.fr.md) : chacun peut proposer mieux.
+
 1. **Essayer :** chacun part des 12 étapes et les modifie.
 2. **Comparer :** les retours d’essai indiquent les étapes changées, le temps, le coût et la qualité.
 3. **Retenir :** un changement qui revient souvent et donne de meilleurs résultats entre dans la version officielle.

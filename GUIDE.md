@@ -751,6 +751,8 @@ Corrections are made on the edited video, not clip by clip.
 
 There is not yet a method recognised by everyone for making anime with AI. This guide offers a starting point. The goal is to find, through use, the method that works best, so that AI makers can adapt to it.
 
+**The current workflow is not perfect.** For example, the link between Claude and Higgsfield has not been tried for real yet, and the subscription still asks for work by hand. The known weak points are in the [roadmap](ROADMAP.md): anyone may propose better.
+
 1. **Try:** everyone starts from the 12 steps and changes them.
 2. **Compare:** test reports show the steps changed, the time, the cost and the quality.
 3. **Keep:** a change that comes up often and gives better results goes into the official version.

@@ -49,7 +49,7 @@ class Claude:
                 "--strict-mcp-config", "--mcp-config", str(ROOT / ".mcp.json"),
                 "--no-chrome",
                 "--tools", "",                        # no file or command access, only the Studio tools
-                "--allowedTools", "mcp__studio__wait_for_request,mcp__studio__reply_and_wait",
+                "--allowedTools", "mcp__studio",         # the Studio itself checks every action
                 "--permission-mode", "dontAsk",       # never a question in a window nobody watches
                 "--name", "Studio"]
 

@@ -1,16 +1,27 @@
-"""Paths and small helpers shared by the server, the bridge and the launcher."""
+"""Paths and small helpers shared by every part of the Studio."""
 import json
 import os
+import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = Path(os.environ.get("STUDIO_DATA") or ROOT / "data")
+PROJECTS = Path(os.environ.get("STUDIO_PROJECTS") or (DATA / "projects" if os.environ.get("STUDIO_DATA")
+                                                      else ROOT / "projects"))
 RUNTIME = DATA / "runtime.json"      # address and secret of the running Studio
 DATABASE = DATA / "messages.db"
+JOBS = DATA / "jobs.db"
 SESSION = DATA / "claude-session.json"
-SETTINGS = ROOT / "settings.json"     # personal choices, not in Git: {"model": "...", "effort": "..."}
+# Personal choices, not in Git: Claude's model and effort, the AI for each need, language...
+SETTINGS = Path(os.environ.get("STUDIO_SETTINGS") or ROOT / "settings.json")
+KEYS = Path(os.environ.get("STUDIO_KEYS") or Path.home() / ".studio-ai" / "keys.json")   # outside every project and Git
+AI_CARDS = ROOT / "ai"
+TEMPLATES = ROOT / "templates"
+GUIDES = ROOT / "guides"
 DEFAULT_PORT = 47800
 LONG_POLL_S = 20
+FORMAT = 1                           # number written in every project file
 
 
 def read_json(path):
@@ -20,10 +31,40 @@ def read_json(path):
         return None
 
 
-def write_json(path, value):
+def write_text(path, text):
     """Write to a temporary file first, so a crash never leaves half a file."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(".tmp")
-    temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8")
-    os.replace(temporary, path)
+    temporary = path.with_name(path.name + ".tmp")
+    with open(temporary, "w", encoding="utf-8", newline="\n") as file:
+        file.write(text)
+        file.flush()
+        os.fsync(file.fileno())
+    for attempt in range(20):        # Windows: an antivirus may hold the file for a moment
+        try:
+            os.replace(temporary, path)
+            return
+        except PermissionError:
+            if attempt == 19:
+                raise
+            import time
+            time.sleep(0.05)
+
+
+def write_json(path, value):
+    write_text(path, json.dumps(value, ensure_ascii=False, indent=2))
+
+
+def quiet_process():
+    """Options for a helper program: no window, and lower priority than the player."""
+    if sys.platform == "win32":
+        return {"creationflags": subprocess.CREATE_NO_WINDOW | subprocess.BELOW_NORMAL_PRIORITY_CLASS}
+    return {}
+
+
+class Problem(Exception):
+    """An error the user can understand. `code` is a key of the locale files."""
+
+    def __init__(self, code, **details):
+        super().__init__(code)
+        self.code, self.details = code, details

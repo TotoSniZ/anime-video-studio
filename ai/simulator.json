@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "id": "simulator",
+  "name": { "fr": "Simulateur", "en": "Simulator" },
+  "connector": "simulator",
+  "tasks": ["image", "video", "voice", "music"],
+  "access": "local",
+  "lane": "cpu",
+  "simulated": true,
+  "inputs": ["text", "references", "source_image", "start_image", "end_image"],
+  "max_references": 14,
+  "duration_s": [1, 60],
+  "draft": true,
+  "sound": true,
+  "price": {},
+  "checked_on": "2026-12-22"
+}

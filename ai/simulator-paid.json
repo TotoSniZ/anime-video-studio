@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "id": "simulator-paid",
+  "name": { "fr": "Simulateur payant (argent fictif)", "en": "Paid simulator (pretend money)" },
+  "connector": "simulator",
+  "tasks": ["video"],
+  "access": "online",
+  "lane": "online",
+  "simulated": true,
+  "inputs": ["text", "start_image", "end_image"],
+  "duration_s": [3, 45],
+  "draft": true,
+  "sound": true,
+  "price": { "draft_per_s": 0.066, "final_per_s": 0.246 },
+  "checked_on": "2026-12-22"
+}

@@ -1,0 +1,428 @@
+{
+  "format": 1,
+  "id": "anime",
+  "name": {
+    "fr": "Animé",
+    "en": "Anime"
+  },
+  "video": {
+    "ratio": "9:16",
+    "duration_s": 45
+  },
+  "style": {
+    "fr": "Animé moderne en 2D, traits nets, couleurs vives, ombres en aplats, lumière de cinéma.",
+    "en": "Modern 2D anime, clean lines, vivid colours, cel shading, cinematic light."
+  },
+  "questions": [
+    {
+      "id": "where",
+      "fr": "Où sera-t-elle publiée ?",
+      "en": "Where will it be published?",
+      "answers": {
+        "fr": [
+          "TikTok ou Shorts",
+          "YouTube",
+          "Juste pour moi"
+        ],
+        "en": [
+          "TikTok or Shorts",
+          "YouTube",
+          "Just for me"
+        ]
+      }
+    },
+    {
+      "id": "duration",
+      "fr": "Quelle durée ?",
+      "en": "How long?",
+      "answers": {
+        "fr": [
+          "15 s",
+          "45 s",
+          "3 min"
+        ],
+        "en": [
+          "15 s",
+          "45 s",
+          "3 min"
+        ]
+      }
+    },
+    {
+      "id": "style",
+      "fr": "Quel style graphique ?",
+      "en": "Which visual style?",
+      "answers": {
+        "fr": [
+          "Animé moderne",
+          "Animé rétro",
+          "Manga en noir et blanc",
+          "À partir de mes images"
+        ],
+        "en": [
+          "Modern anime",
+          "Retro anime",
+          "Black and white manga",
+          "From my images"
+        ]
+      }
+    },
+    {
+      "id": "characters",
+      "fr": "Qui sont les personnages ?",
+      "en": "Who are the characters?",
+      "answers": {
+        "fr": [
+          "À inventer",
+          "Mes créations"
+        ],
+        "en": [
+          "Invent them",
+          "My own creations"
+        ]
+      }
+    },
+    {
+      "id": "context",
+      "fr": "Quel est le contexte ?",
+      "en": "What is the setting?",
+      "answers": {
+        "fr": [
+          "Tournoi",
+          "Vengeance",
+          "Rencontre surprise",
+          "Entraînement"
+        ],
+        "en": [
+          "Tournament",
+          "Revenge",
+          "Chance meeting",
+          "Training"
+        ]
+      }
+    },
+    {
+      "id": "mood",
+      "fr": "Quelle ambiance ?",
+      "en": "Which mood?",
+      "answers": {
+        "fr": [
+          "Épique",
+          "Sombre",
+          "Drôle",
+          "Émouvante"
+        ],
+        "en": [
+          "Epic",
+          "Dark",
+          "Funny",
+          "Moving"
+        ]
+      }
+    },
+    {
+      "id": "ending",
+      "fr": "Comment ça se termine ?",
+      "en": "How does it end?",
+      "answers": {
+        "fr": [
+          "Un vainqueur",
+          "Égalité",
+          "Retournement",
+          "Suite à venir"
+        ],
+        "en": [
+          "A winner",
+          "A draw",
+          "A twist",
+          "To be continued"
+        ]
+      }
+    }
+  ],
+  "prompts": {
+    "character": "Original anime character. {description}. Front view, standing, full body, neutral pose, plain grey background, soft light. Style: {style}. No text, no logo.",
+    "location": "Empty anime background, no characters. {description}. Style: {style}. No text.",
+    "image": "{framing}. {action}. Characters: {characters}. Setting: {location}. Style: {style}. No text.",
+    "clip": "Animate the image. Action: {action}. Camera: {camera}. Face, clothes and setting stay identical. Style: {style}. No music, no text.",
+    "music": "{description}. Instrumental.",
+    "negative": "text, watermark, logo, extra fingers, deformed hands, nsfw, nudity"
+  },
+  "checks": {
+    "fr": [
+      "Même visage et même tenue partout",
+      "Aucune main ou texte déformé",
+      "Voix claires et synchronisées",
+      "Volume régulier"
+    ],
+    "en": [
+      "Same face and clothes everywhere",
+      "No deformed hand or text",
+      "Clear voices in sync",
+      "Even volume"
+    ]
+  },
+  "workflow": {
+    "phases": [
+      {
+        "id": "story",
+        "steps": [
+          {
+            "id": "idea",
+            "screen": "text",
+            "elements": [
+              "idea",
+              "style"
+            ]
+          },
+          {
+            "id": "script",
+            "screen": "script",
+            "elements": [
+              "script",
+              "shot"
+            ]
+          },
+          {
+            "id": "characters",
+            "screen": "sheets",
+            "elements": [
+              "character",
+              "location"
+            ]
+          },
+          {
+            "id": "check-story",
+            "screen": "check",
+            "check": true,
+            "elements": [
+              "idea",
+              "script",
+              "shot",
+              "character",
+              "location"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "animatic",
+        "steps": [
+          {
+            "id": "images",
+            "screen": "shots",
+            "elements": [
+              "image"
+            ]
+          },
+          {
+            "id": "audio",
+            "screen": "audio",
+            "elements": [
+              "voice",
+              "music"
+            ]
+          },
+          {
+            "id": "animatic",
+            "screen": "video",
+            "elements": [
+              "animatic"
+            ]
+          },
+          {
+            "id": "check-animatic",
+            "screen": "check",
+            "check": true,
+            "elements": [
+              "image",
+              "voice",
+              "music",
+              "animatic"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "draft",
+        "steps": [
+          {
+            "id": "clips",
+            "screen": "shots",
+            "elements": [
+              "clip"
+            ]
+          },
+          {
+            "id": "sorting",
+            "screen": "sorting",
+            "validates": true,
+            "elements": [
+              "clip"
+            ]
+          },
+          {
+            "id": "edit",
+            "screen": "video",
+            "elements": [
+              "edit"
+            ]
+          },
+          {
+            "id": "check-draft",
+            "screen": "check",
+            "check": true,
+            "elements": [
+              "clip",
+              "edit"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "final",
+        "steps": [
+          {
+            "id": "conversion",
+            "screen": "shots",
+            "elements": [
+              "final"
+            ]
+          },
+          {
+            "id": "finishing",
+            "screen": "video",
+            "elements": [
+              "finish"
+            ]
+          },
+          {
+            "id": "export",
+            "screen": "video",
+            "elements": [
+              "export"
+            ]
+          },
+          {
+            "id": "check-final",
+            "screen": "check",
+            "check": true,
+            "elements": [
+              "final",
+              "finish",
+              "export"
+            ]
+          }
+        ]
+      }
+    ],
+    "elements": {
+      "idea": {},
+      "style": {},
+      "script": {
+        "needs": [
+          "idea"
+        ]
+      },
+      "shot": {
+        "per": "shot"
+      },
+      "character": {
+        "per": "name",
+        "task": "image",
+        "needs": [
+          "self",
+          "style"
+        ]
+      },
+      "location": {
+        "per": "name",
+        "task": "image",
+        "needs": [
+          "self",
+          "style"
+        ]
+      },
+      "image": {
+        "per": "shot",
+        "task": "image",
+        "needs": [
+          "shot#visual",
+          "characters",
+          "location",
+          "style"
+        ]
+      },
+      "voice": {
+        "per": "shot",
+        "task": "voice",
+        "needs": [
+          "shot#dialogue",
+          "speaker"
+        ]
+      },
+      "music": {
+        "task": "music",
+        "needs": [
+          "self"
+        ]
+      },
+      "animatic": {
+        "task": "assemble",
+        "needs": [
+          "images",
+          "voices",
+          "music",
+          "shots#timing"
+        ]
+      },
+      "clip": {
+        "per": "shot",
+        "task": "video",
+        "needs": [
+          "image",
+          "shot#motion"
+        ],
+        "gates": [
+          "characters",
+          "location",
+          "animatic"
+        ]
+      },
+      "edit": {
+        "task": "assemble",
+        "needs": [
+          "clips",
+          "voices",
+          "music",
+          "shots#timing"
+        ]
+      },
+      "final": {
+        "per": "shot",
+        "task": "convert",
+        "needs": [
+          "clip"
+        ],
+        "gates": [
+          "edit"
+        ]
+      },
+      "finish": {
+        "task": "assemble",
+        "needs": [
+          "finals",
+          "voices",
+          "music",
+          "shots#timing"
+        ]
+      },
+      "export": {
+        "task": "assemble",
+        "needs": [
+          "finish"
+        ]
+      }
+    }
+  }
+}

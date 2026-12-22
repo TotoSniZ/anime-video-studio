@@ -8,17 +8,9 @@
 <link rel="stylesheet" href="/web/style.css">
 </head>
 <body>
-<header>
-  <h1 data-text="title"></h1>
-  <button id="restart" type="button" data-text="restart" hidden></button>
-  <p id="state" role="status"></p>
-</header>
-<main id="messages" aria-live="polite"></main>
-<form id="form">
-  <textarea id="text" rows="2" maxlength="20000" autofocus></textarea>
-  <button data-text="send"></button>
-  <p id="error" role="alert"></p>
-</form>
+<div id="app"></div>
+<dialog id="dialog"></dialog>
+<div id="toast" role="alert"></div>
 <script type="module" src="/web/app.js"></script>
 </body>
 </html>

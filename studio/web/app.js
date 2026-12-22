@@ -1,72 +1,292 @@
-const $ = (id) => document.getElementById(id);
-const language = navigator.language.toLowerCase().startsWith("fr") ? "fr" : "en";
-const texts = await (await fetch(`/web/locales/${language}.json`)).json();
-const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+// The page: where we are, the updates from the Studio, the home screen and the conversation.
+import { $, act, app, closeDialog, confirmBox, explain, h, icon, money, nameOf, pause, post, redraw, stepTitle, t, toast } from "./core.js";
+import { Microphone } from "./mic.js";
+import { jobsPanel, stepScreen } from "./steps.js";
+import { toolsScreen } from "./tools.js";
+import { Watch } from "./watch.js";
 
-document.documentElement.lang = language;
-for (const node of document.querySelectorAll("[data-text]")) node.textContent = texts[node.dataset.text];
-$("text").placeholder = texts.placeholder;
-$("text").setAttribute("aria-label", texts.placeholder);
+let shownAt = Date.now() / 1000, place = null, shell = null, watch = null, drawn = {}, poll = null, mic = null;
+let known = { version: -1, claude: "" };
 
-function line(kind, text) {
-  const node = document.createElement("p");
-  node.className = kind;
-  node.textContent = text;      // never HTML: an answer cannot run code in the page
+function where() {
+  const [screen = "", project, step, element] = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
+  if (screen === "p" && project) return { screen: step === "watch" ? "watch" : "project", project, step, element };
+  return { screen: screen === "tools" ? "tools" : "home", project: screen === "tools" ? project : undefined };
+}
+
+async function useLanguage(language) {
+  if (app.language === language && app.texts.title) return;
+  app.language = language;
+  app.texts = await (await fetch(`/web/locales/${language}.json`)).json();
+  document.documentElement.lang = language;
+  shell = null;
+  watch?.close();
+  watch = null;
+}
+
+const stateOf = () => (app.closed ? "closed" : app.data?.claude ?? "disconnected");
+function claudeState() {
+  const state = stateOf();
+  return h("span.row", h(`span.state.${state}`, { role: "status" }, state === "closed" ? t("studio_closed") : t(`claude_${state}`)),
+    ["not_listening", "disconnected"].includes(state)
+      ? h("button.tiny", { onclick: () => post("/api/restart-claude") }, t("restart")) : null);
+}
+
+function spentLine(project) {
+  return h("a.button", { href: `#/tools/${project.id}`, title: t("tools_budget") }, t("spent"), " ",
+    h("strong", `${money(project.spent)} ${t("of")} ${money(project.budget.max)}`), project.pretend ? h("span.quiet.small", t("pretend")) : null);
+}
+
+// --- Home -----------------------------------------------------------------------------------------
+function shape(video) {
+  const kind = { "9:16": "vertical", "4:5": "vertical", "16:9": "horizontal", "1:1": "square" }[video.ratio];
+  return `${video.duration_s} s, ${t(kind)}`;
+}
+
+async function begin() {
+  const idea = (app.drafts.get("idea-box") ?? "").trim();
+  if (!idea) return toast(t("e_text"));
+  const made = await post("/api/projects", { idea, language: app.language, template: app.drafts.get("template") });
+  if (made) { app.drafts.delete("idea-box"); location.hash = `#/p/${made.id}`; }
+}
+
+function home(data) {
+  const box = h("textarea", { id: "idea-box", rows: 3, placeholder: t("idea_example"), "aria-label": t("what_video"),
+    oninput: (event) => app.drafts.set("idea-box", event.target.value) });
+  box.value = app.drafts.get("idea-box") ?? "";
+  const chosen = app.drafts.get("template") ?? data.templates[0]?.id;
+  const template = h("select", { "aria-label": t("template"), style: { width: "auto" }, onchange: (event) => app.drafts.set("template", event.target.value) },
+    data.templates.map((one) => h("option", { value: one.id, selected: one.id === chosen }, one.name[app.language] ?? one.name.en)));
+  return [h("h1", t("what_video")), box,
+    h("div.actions", h("button.accent", { onclick: begin }, t("lets_go")), template, h("p.quiet.small", { style: { flex: "1 1 300px" } }, t("home_note"))),
+    data.settings.welcomed ? null : h("div.panel.row", h("p", t("rights_note")),
+      h("button.push", { onclick: () => post("/api/tools", { welcomed: true }) }, t("understood"))),
+    h("h2", t("your_projects")),
+    data.projects.length ? data.projects.map((project) => h("div.project-line",
+      h("div", h("a", { href: `#/p/${project.id}` }, project.title), h("p.quiet.small", shape(project.video), " · ",
+        project.progress.finished ? t("finished") : [project.progress.step_number
+          ? `${t("step_of", { n: project.progress.step_number, total: project.progress.steps })} : ` : "", t(`step_${project.progress.step}`)])),
+      h("span.quiet", `${t("spent")} ${money(project.spent)}`),
+      h("button.tiny", { onclick: () => confirmBox(t("archive_ask"), t("archive"), () => post(`/api/projects/${project.id}/archive`)) }, t("archive"))))
+      : h("p.quiet", t("no_project"))];
+}
+
+// --- Steps on the left ----------------------------------------------------------------------------
+function badge(step, data) {
+  const paid = step.elements.some((e) => ["clip", "final"].includes(e.split(":")[0])) && data.ais.video.paid;
+  if (step.active) return h("span.badge", step.total > 1 ? t("badge_part", { n: step.made, total: step.total }) : t("badge_active"));
+  if (step.failed) return h("span.badge.warn", t("badge_failed", { n: step.failed }));
+  if (step.redo) return h("span.badge.warn", t("badge_redo", { n: step.redo }));
+  if (step.check) return null;
+  if (step.review) return h("span.badge.warn", t("badge_review", { n: step.review }));
+  if (step.done) return null;
+  if (step.made && step.made < step.total) return h("span.badge", t("badge_part", { n: step.made, total: step.total }));
+  return paid ? h("span.badge.warn", t("badge_paid")) : h("span.badge", t("badge_open"));
+}
+
+function stepsColumn(data) {
+  const project = data.project, here = currentStep(project);
+  const sign = (step) => {
+    if (step.active) return h("span.dot.active");
+    if (step.done && !step.redo && !step.review) return icon("check");
+    return h(`span.dot${!step.check && (step.review || step.redo || step.failed) ? ".warn" : ""}`);
+  };
+  return project.phases.map((phase, i) => h("section", h("h2", t("phase", { n: i + 1, name: phase.title?.[app.language] ?? t(`phase_${phase.id}`) })),
+    phase.steps.map((step) => h(`a.step${step.id === here ? ".here" : ""}`,
+      { href: `#/p/${project.id}/${step.id}`, "aria-current": step.id === here ? "step" : null }, sign(step), h("span", stepTitle(step)), badge(step, data)))));
+}
+
+const currentStep = (project) => (place.step && project.screens[place.step] ? place.step : project.progress.step);
+
+// --- Conversation -----------------------------------------------------------------------------------
+function context() {
+  const project = app.data.project;
+  if (!project) return { language: app.language };
+  if (watch) return { ...watch.context(), language: app.language };
+  const element = place.element;
+  const shot = element && /^(shot|image|voice|clip|final):\d+$/.test(element) ? Number(element.split(":")[1]) : undefined;
+  return { step: currentStep(project), screen: project.screens[currentStep(project)], element, shot, language: app.language };
+}
+
+async function say(text) {
+  const words = text.trim();
+  if (!words) return;
+  const sent = await post("/api/messages", { text: words, project: place.project, context: context(), picture: watch?.picture() });
+  if (sent) { app.drafts.delete("chat-box"); const box = $("chat-box"); if (box) box.value = ""; }
+}
+
+function approval(card) {
+  const names = (card.elements ?? card.redo ?? []).map(nameOf).join(", ");
+  return h("div.card", h("strong", t(card.kind === "spend" ? "card_spend" : "card_change")),
+    card.kind === "change" ? h("p", nameOf(card.element), h("br"), h("span.quiet", t("back_redo"), " ", names)) : h("p", names),
+    card.price ? h("p", h("strong", money(card.price))) : null,
+    h("div.actions", h("button.accent.tiny", { onclick: () => act("answer_approval", { id: card.id, yes: true }) },
+      card.kind === "spend" ? t("paid_launch", { price: money(card.price) }) : t("accept")),
+    h("button.tiny", { onclick: () => act("answer_approval", { id: card.id, yes: false }) }, t("refuse"))));
+}
+
+function messages(data) {
+  const nodes = [], last = data.messages.at(-1);
+  for (const message of data.messages) {
+    nodes.push(h("p.user", message.text));
+    if (message.reply !== null) nodes.push(h("p.claude", message.reply));
+    else nodes.push(h("p.note", t(message.delivered_at ? "working" : "waiting")));
+  }
+  if (last?.reply && last.choices.length) nodes.push(h("div.actions", last.choices.map((choice) => h("button.tiny", { onclick: () => say(choice) }, choice))));
+  for (const card of data.project?.approvals ?? []) nodes.push(approval(card));
+  return nodes.length ? nodes : [h("p.note", t("empty"))];
+}
+
+async function dictate(button) {
+  if (mic) { mic.close(); mic = null; button.classList.remove("on"); return; }
+  button.classList.add("on");
+  toast(t("mic_loading"));
+  mic = new Microphone({ once: true, onsentence: ({ text }) => {
+    mic = null;
+    $("chat-mic")?.classList.remove("on");
+    if (text) say(text); else toast(t("heard_nothing"));
+  } });
+  try { await mic.open(); toast(t("listening")); } catch (error) {
+    mic = null;
+    button.classList.remove("on");
+    if (error.message !== "dictation") toast(t("mic_refused"));
+  }
+}
+
+function chat() {
+  const box = h("textarea", { id: "chat-box", rows: 2, placeholder: t("placeholder"), "aria-label": t("placeholder"),
+    oninput: (event) => app.drafts.set("chat-box", event.target.value),
+    onkeydown: (event) => {
+      if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); say(event.target.value); }
+    } });
+  box.value = app.drafts.get("chat-box") ?? "";
+  const list = h("div.messages", { "aria-live": "polite" });
+  const node = h("section.panel.chat", { "aria-label": "Claude" }, h("h2", "Claude"), list,
+    h("div.speakline", box, h("button.mic", { id: "chat-mic", "aria-label": t("speak"), title: t("speak"),
+      onclick: (event) => dictate(event.currentTarget) }, icon("mic"))));
+  let mark = "";
+  node.update = (data) => {
+    const now = JSON.stringify([data.messages, data.project?.approvals]);
+    if (now === mark) return;
+    mark = now;
+    list.replaceChildren(...messages(data));
+    list.scrollTop = list.scrollHeight;
+  };
   return node;
 }
 
-function showState(state) {
-  $("state").className = state;
-  $("state").textContent = state === "closed" ? texts.studio_closed : texts[`claude_${state}`];
-  $("restart").hidden = state !== "not_listening";
+// --- Drawing -----------------------------------------------------------------------------------------
+const busyWith = (container) => (container.contains(document.activeElement) && document.activeElement.tagName === "SELECT")
+  || [...container.querySelectorAll("audio, video[controls]")].some((media) => !media.paused);
+
+/** Draw a part again only if what it shows has changed. */
+function part(name, container, signature, build, gentle = false) {
+  const mark = JSON.stringify(signature);
+  if (drawn[name] === mark) return;
+  if (gentle && drawn[name] && drawn[name].startsWith(mark.slice(0, 1)) && busyWith(container)) { setTimeout(draw, 700); return; }
+  drawn[name] = mark;
+  redraw(container, build());
 }
 
-function showMessages(messages) {
-  const nodes = [];
-  for (const message of messages) {
-    nodes.push(line("user", message.text));
-    if (message.reply !== null) {
-      const seconds = (message.answered_at - message.created_at).toLocaleString(language, { maximumFractionDigits: 1 });
-      nodes.push(line("claude", message.reply), line("note", texts.seconds.replace("{n}", seconds)));
-    } else nodes.push(line("note", message.delivered_at ? texts.working : texts.waiting));
+function install(...nodes) {
+  $("app").replaceChildren(...nodes);
+  drawn = {};
+  return nodes;
+}
+
+function draw() {
+  const data = app.data;
+  if (!data || !app.texts.title) return;
+  const back = () => h("a", { href: "#/" }, t("projects"));
+  if (place.screen === "home") {
+    if (!data.projects) return;
+    shell ??= install(h("header.top"), h("main.home"));
+    part("top", shell[0], [stateOf()], () => [h("h1", "Studio"), h("a.push", { href: "#/tools" }, t("tools_budget")), claudeState()]);
+    part("home", shell[1], [data.projects, data.settings], () => home(data));
+    return;
   }
-  $("messages").replaceChildren(...(nodes.length ? nodes : [line("empty", texts.empty)]));
-  $("messages").scrollTop = $("messages").scrollHeight;
+  if (place.screen === "tools") {
+    shell ??= install(h("header.top"), h("main.tools"));
+    part("top", shell[0], [stateOf()], () => [back(), h("h1", t("tools_budget")), h("span.push"), claudeState()]);
+    const mark = JSON.stringify(data.installs);
+    if (drawn.tools !== mark) { drawn.tools = mark; toolsScreen(shell[1], place.project); }
+    return;
+  }
+  const project = data.project;
+  if (!project || project.id !== place.project) return;
+  const head = (mark, middle) => part("top", shell[0], [stateOf(), project.title, project.spent, project.budget, project.video, mark],
+    () => [back(), h("h1", project.title), middle(), h("span.push"), spentLine(project), claudeState()]);
+  if (place.screen === "watch") {
+    const stage = project.elements[place.element] ? place.element : project.elements.edit?.current ? "edit" : "animatic";
+    if (!watch || watch.stage !== stage) {
+      watch?.close();
+      watch = new Watch(stage, chat());
+      shell = install(h("header.top"), watch.node);
+    }
+    head(stage, () => watch.tabs());
+    watch.update(data);
+    return;
+  }
+  shell ??= install(h("header.top"), h("main.work", h("nav.panel.steps", { "aria-label": t("projects") }),
+    h("div.centre", h("div.screen"), h("div")), chat()));
+  const [left, centre, talk] = shell[1].children, step = currentStep(project);
+  head("", () => h("span.quiet", shape(project.video)));
+  part("steps", left, [project.phases, step, data.ais.video.paid], () => stepsColumn(data));
+  const { progress, updated_at, spent, approvals, reserved, pretend, ...content } = project;
+  const here = `${step} ${place.element ?? ""}`;
+  if (drawn.here !== here) { drawn.here = here; delete drawn.screen; }
+  part("screen", centre.children[0], [content, data.ais], () => stepScreen(data, step, place.element), true);
+  part("jobs", centre.children[1], [data.queue], () => jobsPanel(data));
+  talk.update(data);
 }
 
-async function send() {
-  const text = $("text").value.trim();
-  if (!text) return;
-  try {
-    const response = await fetch("/api/messages", {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }),
-    });
-    if (!response.ok) throw new Error();
-    $("text").value = "";
-    $("error").textContent = "";
-  } catch { $("error").textContent = texts.not_sent; }   // the text stays in the box
+function move() {
+  const next = where(), other = place?.project !== next.project;
+  if (!place || other || next.screen !== place.screen) { shell = null; watch?.close(); watch = null; closeDialog(); }
+  place = next;
+  if (other || next.screen === "home") { known = { version: -1, claude: "" }; poll?.abort(); }
+  draw();
 }
 
-$("form").addEventListener("submit", (event) => { event.preventDefault(); send(); });
-$("text").addEventListener("keydown", (event) => {
-  if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); send(); }
-});
-$("restart").addEventListener("click", () => fetch("/api/restart-claude", { method: "POST" }));
+/** Claude opened a step for the user. */
+function follow(show) {
+  if (!show || show.at <= shownAt || !place.project) return;
+  shownAt = show.at;
+  const { step, shot, player } = show;
+  if (player || show.screen === "watch") {
+    if (place.screen !== "watch") location.hash = `#/p/${place.project}/watch`;
+    setTimeout(() => watch?.order(player, shot), 600);
+  } else if (step) {
+    const kind = { images: "image", clips: "clip", sorting: "clip", conversion: "final" }[step];
+    location.hash = `#/p/${place.project}/${step}${shot && kind ? `/${kind}:${shot}` : ""}`;
+  }
+}
 
-let known = { version: -1, claude: "" };
-let closed = false;
+window.addEventListener("hashchange", move);
+$("dialog").addEventListener("close", () => $("dialog").classList.remove("wide"));
+
+await useLanguage(navigator.language.toLowerCase().startsWith("fr") ? "fr" : "en");
+move();
 while (true) {
   try {
-    const response = await fetch(`/api/updates?version=${known.version}&claude=${known.claude}`);
-    if (response.status === 403) { location.reload(); break; }     // the Studio restarted
+    poll = new AbortController();
+    const asked = place.project ?? "";
+    const query = new URLSearchParams({ version: known.version, claude: known.claude, project: asked });
+    const response = await fetch(`/api/updates?${query}`, { signal: poll.signal });
+    if (response.status === 403) { location.reload(); break; }      // the Studio restarted
     const next = await response.json();
-    showState(next.claude);
-    if (next.version !== known.version) showMessages(next.messages);
+    if (asked !== (place.project ?? "")) continue;
+    if (!response.ok) { toast(explain(next)); location.hash = "#/"; await pause(300); continue; }
+    app.data = next;
+    app.closed = false;
+    if (next.settings.language) await useLanguage(next.settings.language);
     known = next;
-    closed = false;
-  } catch {
-    if (!closed) showState("closed");
-    closed = true;
+    draw();
+    follow(next.show);
+  } catch (error) {
+    if (error.name === "AbortError") continue;
+    if (error instanceof TypeError && /fetch|network/i.test(error.message)) app.closed = true; else console.error(error);
+    if (app.closed) draw();
     known = { version: -1, claude: "" };
     await pause(1000);
   }

@@ -3,6 +3,9 @@
 **For you.** Drag this file into Claude, or paste its link. Claude does the rest and asks before each installation.
 **Pour vous.** Glissez ce fichier dans Claude, ou collez son lien. Claude fait la suite et demande votre accord avant chaque installation.
 
+**You already make AI videos?** You can also tell your experience, without installing anything: [form](https://github.com/TotoSniZ/anime-video-studio/issues/new?template=01-experience.yml), or say "I want to give feedback" to Claude after dropping this file.
+**Vous faites déjà des vidéos avec l'IA ?** Vous pouvez aussi raconter votre expérience, sans rien installer : [formulaire](https://github.com/TotoSniZ/anime-video-studio/issues/new?template=01-experience.yml), ou dites « Je veux donner mon retour » à Claude après avoir glissé ce fichier.
+
 Official address / Adresse officielle : https://github.com/TotoSniZ/anime-video-studio
 
 ---
@@ -10,6 +13,8 @@ Official address / Adresse officielle : https://github.com/TotoSniZ/anime-video-
 ## For Claude
 
 The person who gave you this file wants to use **Anime Video Studio**: a free, open source page on their own computer that takes a video from the idea to the final film, with their own Claude Code working behind it. They are probably not a developer. Do not summarise this file: do what follows, in their language, one step at a time, without jargon.
+
+**In your very first message, always say in one sentence that they can do two things:** install the Studio, or give feedback on the AI videos they already make, without installing anything. Continue with the installation unless they choose feedback; then follow `FEEDBACK.md` (https://github.com/TotoSniZ/anime-video-studio/blob/main/FEEDBACK.md).
 
 **First, where are you?**
 
@@ -25,7 +30,7 @@ The person who gave you this file wants to use **Anime Video Studio**: a free, o
 4. **Get the Studio** from the official address above, never from another one: `git clone`, or the ZIP of the latest release. Ask where to put it; suggest a folder in their documents that is not synchronised online.
 5. **Offer to check it:** read the code without running it and compare it with "What the Studio never does" in the README. Do it if they accept.
 6. **Start it in its own window**, not inside your session: on Windows they double-click `start.bat`; on Mac and Linux they run `sh start.sh` in a terminal. The first time takes one or two minutes, then a page opens in the browser. Claude Code may ask in that window whether the folder can be trusted: they answer themselves.
-7. **Your work ends here.** Another Claude, behind the page, takes over. Tell them: write the idea, choose the length, click the button. Without any AI installed, a free simulator lets them try every step.
+7. **Your work ends here.** Another Claude, behind the page, takes over. Tell them: write the idea, choose the length, click the button. Without any AI installed, a free simulator lets them try every step. Remind them that after their first film, or as soon as something blocks them, they can come back with this file and say "I want to give feedback".
 
 ### Rules
 
@@ -41,6 +46,7 @@ The project is improved by votes, on GitHub. If they have a remark, first search
 
 | They have | Where | What to do |
 | --- | --- | --- |
+| Experience of AI videos, even without the Studio | https://github.com/TotoSniZ/anime-video-studio/issues/new?template=01-experience.yml | Follow `FEEDBACK.md`: ask them the questions, one at a time |
 | An idea | https://github.com/TotoSniZ/anime-video-studio/discussions/categories/ideas | If it exists: vote with the arrow ↑. Otherwise: new discussion |
 | A bug | https://github.com/TotoSniZ/anime-video-studio/issues | If it exists: 👍 and their computer in a comment. Otherwise: new Issue |
 | A film they made | https://github.com/TotoSniZ/anime-video-studio/discussions/categories/show-and-tell | Only their own work, with original characters |

@@ -18,7 +18,9 @@ Claude regarde ce que votre ordinateur a déjà, montre ce qui manque avec les t
 
 ## Votre avis compte
 
-[Votez pour une idée](https://github.com/TotoSniZ/anime-video-studio/discussions/categories/ideas), [confirmez un problème](https://github.com/TotoSniZ/anime-video-studio/issues) ou [montrez votre film](https://github.com/TotoSniZ/anime-video-studio/discussions/categories/show-and-tell). Un classement public se met à jour chaque jour. Tout est expliqué dans [Contribuer](CONTRIBUTING.fr.md).
+**Vous avez déjà fait des vidéos avec l'IA, même sans le Studio ?** [Racontez comment ça s'est passé](https://github.com/TotoSniZ/anime-video-studio/issues/new?template=01-experience.yml) : deux réponses suffisent, sans code. Ou glissez [FEEDBACK.md](FEEDBACK.md) dans Claude, qui vous pose les questions.
+
+[Votez pour une idée](https://github.com/TotoSniZ/anime-video-studio/discussions/categories/ideas), [confirmez un problème](https://github.com/TotoSniZ/anime-video-studio/issues), [montrez votre film](https://github.com/TotoSniZ/anime-video-studio/discussions/categories/show-and-tell). Vous pouvez aussi [changer vous-même le logiciel ou le guide](CONTRIBUTING.fr.md#changer-le-logiciel-le-guide-ou-tout-le-reste). Un classement public se met à jour chaque jour. Tout est expliqué dans [Contribuer](CONTRIBUTING.fr.md).
 
 ## L'ordre des étapes
 

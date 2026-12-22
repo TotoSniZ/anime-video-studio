@@ -51,7 +51,7 @@ Known weak points:
 | Claude ↔ ComfyUI | Pictures, clips and enlargement really tried on one computer | Easier installation, other cards, faster recipes |
 | Claude ↔ the person | Questions, remarks on the paused picture, voice | Fewer questions and clicks, fewer shots to make again |
 
-**You found better?** Share your steps (`my-workflow.json`) and your test report: time, cost, shots made again.
+**You found better?** Share your steps (`my-workflow.json`) and your test report: time, cost, shots made again. You use other tools? [Your experience](https://github.com/TotoSniZ/anime-video-studio/issues/new?template=01-experience.yml) helps just as much.
 
 To build:
 - Really try Kling 4.5 with a dialogue, and opening the edit in DaVinci Resolve and Premiere Pro.

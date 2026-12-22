@@ -102,6 +102,8 @@ Reply in the person's language. The guide and the Studio exist in French and Eng
 3. **Find the tools already present** using the table of equivalents. Look at installed programs, available commands and the usual model folders. Do not open personal files.
 4. **Show the first message,** then wait for the answer. No installation or spending before approval.
 
+5. **Say that feedback is welcome:** in the first message, and again when a film is finished. They can tell their experience of AI videos even without installing anything. If they accept, follow [FEEDBACK.md](https://github.com/TotoSniZ/anime-video-studio/blob/main/FEEDBACK.md): ask the questions one at a time, write the text, show it, and let them post it.
+
 Without access to the computer, say so straight away and offer to prepare only the story, the sheets and the prompts.
 
 **First message to show**
@@ -115,6 +117,9 @@ Recommended setup: [online / hybrid / local], because [reason].
 Estimated cost for a 45-second video: [amount].
 
 May I install the items on this list?
+
+You already make AI videos? You can also just give your feedback, without installing
+anything: say "I want to give feedback" and I will ask you a few questions.
 ```
 
 After approval, start the installation and ask straight away: "What is your idea, in one sentence?" The other questions follow one at a time.
@@ -768,12 +773,22 @@ Anyone can copy the guide and the Studio, modify them and do what they want with
 - **One proposal per topic,** with the passage to change and the new text.
 - **Every command or link added is checked before publication,** because Claude can run it on readers' computers.
 
+### Giving feedback in 2 minutes, without changing anything
+
+For anyone who has already made videos with AI, with or without the Studio. Choose:
+
+- **With Claude:** drag this guide, `START-HERE.md` or [FEEDBACK.md](https://github.com/TotoSniZ/anime-video-studio/blob/main/FEEDBACK.md) into it and say **"I want to give feedback"**. It asks the questions, writes the text and shows it to you. Then you paste it in the form.
+- **Alone:** open [the form "My experience"](https://github.com/TotoSniZ/anime-video-studio/issues/new?template=01-experience.yml), answer the first two questions, click "Create". A free GitHub account is enough.
+
+The message is public: no names, addresses, folder paths or keys. The experiences are read about once a month, and what comes up often improves the workflow and this guide.
+
 ### Voting and giving your opinion
 
 Everything happens on GitHub, with a free account. No other site or tool.
 
 | You have | Where to go | What to do |
 | --- | --- | --- |
+| Experience of AI videos, even without the Studio | [The form "My experience"](https://github.com/TotoSniZ/anime-video-studio/issues/new?template=01-experience.yml) | Two answers are enough. Or drag [FEEDBACK.md](FEEDBACK.md) into Claude, which asks you the questions |
 | An idea | [Discussions, Ideas](https://github.com/TotoSniZ/anime-video-studio/discussions/categories/ideas) | Search for it. It exists: click the arrow ↑. Otherwise, write it |
 | A bug | [Issues](https://github.com/TotoSniZ/anime-video-studio/issues) | It exists: put 👍 and your computer in a comment. Otherwise, fill in the form |
 | A finished change: software, **this guide**, translation | [Pull requests](https://github.com/TotoSniZ/anime-video-studio/pulls) | It exists: try it and put 👍. Otherwise, propose it: [how to do it](https://github.com/TotoSniZ/anime-video-studio/blob/main/CONTRIBUTING.md) |

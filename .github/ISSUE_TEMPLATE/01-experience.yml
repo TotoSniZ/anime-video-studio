@@ -1,0 +1,34 @@
+name: My experience / Mon expérience
+description: You have already made videos with AI, with or without the Studio? Tell us. / Vous avez déjà fait des vidéos avec l'IA, avec ou sans le Studio ? Racontez.
+labels: [experience]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        No need to install the Studio or to write code. Two answers are enough. English or French, or your own language.
+        This message is public, and what it teaches may be summarised in the guide. Remove names, addresses, folder paths and keys.
+
+        Pas besoin d'installer le Studio ni d'écrire du code. Deux réponses suffisent. En français, en anglais ou dans votre langue.
+        Ce message est public, et ce qu'il apprend peut être résumé dans le guide. Retirez les noms, adresses, chemins de dossiers et clés.
+  - type: textarea
+    attributes:
+      label: "What did you make, and with which tools? / Qu'avez-vous fait, et avec quels outils ?"
+      placeholder: "30 s anime fight, Midjourney + Kling, edited in CapCut / Combat animé de 30 s, Midjourney + Kling, monté dans CapCut"
+    validations: { required: true }
+  - type: textarea
+    attributes:
+      label: "What wasted the most time or money? / Qu'est-ce qui vous a fait perdre le plus de temps ou d'argent ?"
+      placeholder: "The face changes in every shot / Le visage change à chaque plan"
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: "Your steps, in order / Vos étapes, dans l'ordre" }
+  - type: textarea
+    attributes: { label: "What works well: settings, order, trick, prompt / Ce qui marche bien : réglage, ordre, astuce, prompt" }
+  - type: textarea
+    attributes: { label: "What should the Studio do for you, or do differently? / Que devrait faire le Studio pour vous, ou faire autrement ?" }
+  - type: input
+    attributes: { label: "Length of the film, your time, cost, shots made again / Durée du film, votre temps, coût, plans refaits" }
+  - type: dropdown
+    attributes: { label: "Have you tried the Studio? / Avez-vous essayé le Studio ?", options: ["No / Non", "A little / Un peu", "A whole film / Un film entier"] }
+  - type: input
+    attributes: { label: "Link to your video, if you want / Lien vers votre vidéo, si vous voulez" }

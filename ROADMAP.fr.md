@@ -51,7 +51,7 @@ Points faibles connus :
 | Claude ↔ ComfyUI | Images, clips et agrandissement vraiment essayés sur un ordinateur | Installation plus simple, autres cartes, recettes plus rapides |
 | Claude ↔ la personne | Questions, remarques sur l'image en pause, voix | Moins de questions et de clics, moins de plans à refaire |
 
-**Vous avez trouvé mieux ?** Partagez vos étapes (`my-workflow.json`) et votre retour d'essai : temps, coût, plans refaits.
+**Vous avez trouvé mieux ?** Partagez vos étapes (`my-workflow.json`) et votre retour d'essai : temps, coût, plans refaits. Vous utilisez d'autres outils ? [Votre expérience](https://github.com/TotoSniZ/anime-video-studio/issues/new?template=01-experience.yml) aide tout autant.
 
 À construire :
 - Essayer pour de vrai Kling 4.5 avec un dialogue, et l'ouverture du montage dans DaVinci Resolve et Premiere Pro.

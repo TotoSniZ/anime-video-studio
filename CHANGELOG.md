@@ -4,6 +4,7 @@
 
 - English by default, for the page and the documents. French is chosen at the top of the home page.
 - One file for each language: a new one appears by itself, and what it lacks is shown in English.
+- A form and a file to give to Claude (`FEEDBACK.md`) for people who already make AI videos, with or without the Studio.
 - Contributors may propose changes to everything, guide included; finished changes are ranked by votes.
 
 ## 0.1.0 (22 December 2026)

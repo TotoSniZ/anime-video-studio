@@ -4,10 +4,13 @@
 
 Anyone may copy the Studio and do what they want with it, under the MIT licence. The author keeps the official version and is the only one who accepts changes in it. This is a volunteer project: feedback is read about once a month, with no guaranteed answer or delay.
 
+**Two ways to help, as you like:** give feedback, without touching anything, or change the project yourself.
+
 **Where to write**
 
 | You have | Where | What moves it forward |
 | --- | --- | --- |
+| Experience of AI videos, with or without the Studio | [The form "My experience"](https://github.com/TotoSniZ/anime-video-studio/issues/new?template=01-experience.yml), or [FEEDBACK.md](FEEDBACK.md) given to Claude | It is read with the others; 👍 = "same for me" |
 | An idea | Discussions, Ideas category | Votes ↑. Search first: a vote is better than a repeat |
 | A bug | Issues, "Bug / Problème" | A second person confirms it: 👍 and their computer in a comment |
 | A film you tried, or a 🖐 computer of the [roadmap](ROADMAP.md) | Issues, "Test report" | It is counted with the others |

@@ -21,7 +21,7 @@ QUERY = """query($owner:String!,$name:String!){repository(owner:$owner,name:$nam
 
 def sort(repository):
     """Bugs seen by at least two people first, then finished changes and ideas by number of votes. The rest is waiting for the community."""
-    groups = {"bugs": [], "changes": [], "ideas": [], "reports": [], "waiting": []}
+    groups = {"experiences": [], "bugs": [], "changes": [], "ideas": [], "reports": [], "waiting": []}
     for kind in ("issues", "pullRequests", "discussions"):
         for item in repository[kind]["nodes"]:
             labels = {label["name"].lower() for label in item["labels"]["nodes"]}
@@ -34,7 +34,9 @@ def sort(repository):
                                                                           - {author})          # nobody votes for their own message
             line = {"number": item["number"], "title": " ".join(item["title"].split())[:90].replace("|", "/").replace("@", "@\u200b"), "url": item["url"], "to_confirm": "to-confirm" in labels,
                     "votes": votes, "others": len(others), "ready": "confirmed" in labels}
-            if "test-report" in labels:
+            if "experience" in labels:
+                groups["experiences"].append(line)
+            elif "test-report" in labels:
                 groups["reports"].append(line)
             elif kind == "pullRequests":
                 groups["changes" if votes >= 2 or line["ready"] else "waiting"].append(line)
@@ -49,7 +51,8 @@ def sort(repository):
 
 def show(groups, most=10):
     text = []
-    for name, title in (("bugs", "Bugs seen by several people"), ("changes", "Finished changes wanted by the community"), ("ideas", "Most wanted ideas"), ("reports", "Test reports")):
+    for name, title in (("bugs", "Bugs seen by several people"), ("changes", "Finished changes wanted by the community"), ("ideas", "Most wanted ideas"), ("experiences", "Experiences of people who make AI videos"),
+                        ("reports", "Test reports")):
         text += [f"## {title}: {len(groups[name])}", "", "| Votes | Other people | Subject |", "| --- | --- | --- |"]
         text += [f"| {line['votes']} | {line['others']} | {line['title']} {line['url']} |" for line in groups[name][:most]] + [""]
     return "\n".join([*text, f"Not confirmed yet, left to the community: {len(groups['waiting'])}"])
@@ -64,6 +67,8 @@ def gh(*arguments, words=None):
 
 HEAD = """This list is made by a program, every day, from your votes. It decides nothing: the author chooses, about once a month.
 Cette liste est faite par un programme, chaque jour, à partir de vos votes. Elle ne décide rien : l'auteur choisit, environ une fois par mois.
+
+**You have already made AI videos? / Vous avez déjà fait des vidéos avec l'IA ?** https://github.com/TotoSniZ/anime-video-studio/issues/new?template=01-experience.yml
 
 **Vote:** open an idea and click the arrow ↑, or put 👍 on a bug you also have or on a finished change you want. / **Votez :** ouvrez une idée et cliquez sur la flèche ↑, ou mettez 👍 sur un problème que vous avez aussi ou sur un changement prêt que vous voulez.
 
